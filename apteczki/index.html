@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a131f">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="VA RESPAWN">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-512.png"><link rel="icon" href="icon-512.png">
+<title>VA RESPAWN</title>
+<link rel=stylesheet href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@600;700&display=swap">
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<style>
+:root{--bg:#0a131f;--card:rgba(17,29,44,.62);--ln:rgba(45,62,83,.85);--tx:#f8fafc;--mut:#afbfcf;--pri:#1ab9e6;--gold:#eab308;--ok:#22c55e;--crit:#ef4444;--warn:#f97316;--rad:#a855f7;--disp:Orbitron,'Segoe UI',Inter,sans-serif;--num:Rajdhani,'Segoe UI',Inter,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;color:var(--tx);font:15px/1.4 'Segoe UI',Inter,system-ui,sans-serif;background:radial-gradient(120% 60% at 50% -10%,rgba(26,185,230,.16),transparent 60%),radial-gradient(80% 40% at 100% 100%,rgba(26,185,230,.06),transparent 70%),var(--bg);background-attachment:fixed;min-height:100vh}
+.wrap{max-width:760px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-right)) 70px max(16px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:12px}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.brand{font-family:var(--disp);font-weight:900;letter-spacing:.08em;font-size:20px}.brand b{color:var(--pri)}
+.seg{display:flex;gap:4px;padding:4px;border-radius:12px;background:rgba(17,29,44,.5);border:1px solid var(--ln)}
+.chip{display:flex;align-items:center;gap:5px;padding:5px 8px;border-radius:9px;font-size:11px;font-weight:700;color:var(--mut)}
+.chip.on{color:var(--pri);background:rgba(26,185,230,.16);box-shadow:inset 0 0 0 1px rgba(26,185,230,.45)}
+.chip.bad{color:#fca5a5;background:rgba(239,68,68,.12)}
+.chip svg.i{width:14px;height:14px}
+.hello{text-align:center;padding:6px 0 2px}.hello .k{font-family:var(--disp);font-size:11px;letter-spacing:.22em;color:var(--pri);font-weight:700}.hello .s{color:var(--mut);font-size:13px;margin-top:3px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:14px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.card.gold{border-color:rgba(234,179,8,.42);box-shadow:0 0 28px -10px rgba(234,179,8,.35)}
+.card.pri{border-color:rgba(26,185,230,.42);box-shadow:0 0 28px -10px rgba(26,185,230,.4)}
+.lbl{display:flex;align-items:center;gap:7px;font-family:var(--disp);font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--pri);margin-bottom:12px}
+.lbl.gold{color:var(--gold)}.lbl .r{margin-left:auto;font-family:'Segoe UI',Inter,sans-serif;letter-spacing:.02em;text-transform:none;font-size:12px;color:var(--mut);font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--ln);background:rgba(10,19,31,.7);color:var(--tx);padding:10px 14px;border-radius:12px;font:600 14px 'Segoe UI',Inter,sans-serif;cursor:pointer;transition:background .15s,border-color .15s}
+.btn:hover{border-color:rgba(26,185,230,.55)}.btn:active{transform:translateY(1px)}.btn:disabled{opacity:.4}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#04121c}
+.btn.red{background:rgba(239,68,68,.14);border-color:rgba(239,68,68,.5);color:#fecaca}
+.btn.big{flex:1;min-width:130px;padding:15px;font-size:16px;font-weight:700}
+.btn.sm{padding:7px 11px;font-size:12px;border-radius:10px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{border-radius:12px;padding:8px 6px;text-align:center;border:1px solid}
+.tile .k{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.tile .v{font-family:var(--num);font-size:22px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.t-pri{background:rgba(26,185,230,.1);border-color:rgba(26,185,230,.4);color:#7dd8f3}.t-pri .v{color:var(--pri)}
+.t-red{background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.4);color:#fca5a5}.t-red .v{color:#fecaca}
+.t-ok{background:rgba(34,197,94,.1);border-color:rgba(34,197,94,.4);color:#86efac}.t-ok .v{color:#bbf7d0}
+.timer{font-family:var(--disp);font-weight:900;font-size:34px;letter-spacing:.06em;color:var(--tx);font-variant-numeric:tabular-nums}
+.st{font-size:13px;color:var(--mut)}
+.dev{display:flex;gap:11px;align-items:flex-start;padding:11px;border-radius:13px;border:1px solid var(--ln);background:rgba(10,19,31,.45)}
+.dev+.dev{margin-top:8px}.dev .ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none;border:1px solid}
+.dev .nm{font-weight:700}.dev .nm a{color:var(--tx);text-decoration:none;border-bottom:1px dashed var(--mut)}
+.dev .meta{font-size:12px;color:var(--mut);margin:2px 0 8px}
+.dev .bt{margin-left:auto;font-family:var(--num);font-weight:700;font-size:17px}
+.tag{font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:2px 6px;border-radius:6px;margin-left:6px;vertical-align:2px}
+.tag.ta{background:rgba(26,185,230,.16);color:var(--pri)}.tag.m{background:rgba(234,179,8,.16);color:var(--gold)}.tag.n{background:rgba(168,85,247,.18);color:#d8b4fe}
+.bar{display:grid;grid-template-columns:repeat(9,1fr);gap:5px;margin:12px 0 4px}.cell{height:22px;border-radius:6px;background:#060d16;border:1px solid #1b2a3c;transition:background .2s}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.mode{display:flex;align-items:center;gap:9px;text-align:left;padding:11px 12px;border-radius:12px;border:1px solid var(--ln);background:rgba(10,19,31,.6);color:var(--tx);font:600 13px 'Segoe UI',Inter,sans-serif;cursor:pointer}
+.mode i{width:10px;height:10px;border-radius:50%;flex:none}
+.mode.act{border-color:var(--mc);background:color-mix(in srgb,var(--mc) 14%,transparent);box-shadow:0 0 18px -6px var(--mc)}
+.mode:last-child{grid-column:1/-1}
+.note{font-size:12px;color:var(--mut);margin-top:10px}
+label{display:block;font-size:12px;color:var(--mut);margin:0 0 5px}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:12px}.f>div{min-width:0}
+input,select{width:100%;padding:10px;border-radius:10px;border:1px solid var(--ln);background:#0d1826;color:var(--tx);font-size:15px}
+input[type=range]{padding:0;accent-color:var(--pri)}
+.val{color:var(--pri);font-weight:700}
+.pre{display:flex;gap:10px;align-items:center;padding:10px;border-radius:12px;border:1px solid var(--ln);background:rgba(10,19,31,.45)}
+.pre+.pre{margin-top:8px}.pre .n{font-family:var(--disp);font-size:16px;font-weight:900;color:var(--gold);width:22px;text-align:center}
+.pre .d{flex:1;font-size:12px;color:var(--mut);min-width:0}
+details.card{padding:0}details.card>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:13px 14px;cursor:pointer;font-weight:600}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary .ic{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:rgba(26,185,230,.12);border:1px solid rgba(26,185,230,.35);color:var(--pri)}
+details.card>summary:after{content:'›';margin-left:auto;color:var(--mut);font-size:20px;transition:transform .2s}
+details.card[open]>summary:after{transform:rotate(90deg)}
+details.card>.in{padding:0 14px 14px}
+pre{background:#060d16;border:1px solid var(--ln);border-radius:10px;padding:10px;font-size:12px;max-height:220px;overflow:auto;margin:0;color:#b9d0e4;white-space:pre-wrap}
+.foot{text-align:center;font-size:11px;color:#5b7189;letter-spacing:.08em}
+@media(max-width:420px){.timer{font-size:30px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+button{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--ln);background:rgba(10,19,31,.7);color:var(--tx);padding:10px 14px;border-radius:12px;font:600 14px 'Segoe UI',Inter,sans-serif;cursor:pointer}
+button.big{flex:1;min-width:130px;padding:15px;font-size:16px;font-weight:700}button.go{background:var(--pri);border-color:var(--pri);color:#04121c}button.stop{background:rgba(239,68,68,.14);border-color:rgba(239,68,68,.5);color:#fecaca}
+button.sm{padding:7px 11px;font-size:12px;border-radius:10px}
+.ct{font-family:var(--disp);font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--pri);margin-bottom:12px}
+.hdr{display:flex;align-items:center;gap:10px;flex-wrap:wrap}h1{font-family:var(--disp);font-weight:900;letter-spacing:.08em;font-size:20px;margin:0}h1 b{color:var(--pri)}
+.badge{font-size:11px;font-weight:700;padding:5px 9px;border-radius:9px;color:var(--mut);background:rgba(17,29,44,.5);border:1px solid var(--ln)}.badge.on{color:var(--pri);background:rgba(26,185,230,.16);border-color:rgba(26,185,230,.45)}.badge.off{color:#fca5a5;background:rgba(239,68,68,.12)}
+.sub{color:var(--mut);font-size:12px}.g2,.g3{display:grid;grid-template-columns:1fr 1fr;gap:12px}.g2>div,.g3>div{min-width:0}label{margin:0 0 5px}
+.pr{padding:11px;border-radius:13px;border:1px solid var(--ln);background:rgba(10,19,31,.45)}.pr+.pr{margin-top:8px}
+.pill{font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:2px 6px;border-radius:6px;margin-left:6px;background:rgba(234,179,8,.16);color:var(--gold)}
+.big-t{font-family:var(--disp);font-weight:900;font-size:30px}
+.card:first-of-type{}
+</style></head><body>
+<div class="wrap">
+<div class="hdr"><h1>VA <b>RESPAWN</b></h1><span class="badge" id="conn">rozłączony</span><span class="sub">panel zdalny (przez internet)</span></div>
+
+<div class="card" id="setup">
+ <div class="ct">Połączenie</div>
+ <div class="g2"><div><label>Klucz grupy (z panelu apteczki)</label><input id="gk" placeholder="z panelu apteczki → Internet"></div>
+ <div><label>Serwer (WebSocket)</label><input id="url" value="wss://broker.hivemq.com:8884/mqtt"></div>
+ <div><label>Użytkownik (opcjonalnie)</label><input id="usr"></div><div><label>Hasło</label><input id="pwd" type="password"></div></div>
+ <div class="row" style="margin-top:10px"><button onclick="connect()">Połącz</button><span class="sub" id="cinfo"></span></div>
+</div>
+
+<div class="card gold">
+ <div class="ct" style="color:var(--gold)">Runda – cała grupa</div>
+ <div class="row"><button class="big go" onclick="round(1)">START rundy</button><button class="big stop" onclick="round(0)">KONIEC rundy</button></div>
+ <div class="row" style="margin-top:10px;justify-content:space-between"><div class="big-t" id="rtime"></div>
+ <div style="min-width:160px"><label style="margin-top:0">Czas rundy</label><select id="rlen"><option value="0">bez limitu</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">60 min</option></select></div></div>
+</div>
+
+<div class="card">
+ <div class="ct">Apteczki (<span id="cnt">0</span>)</div>
+ <div id="list" class="sub">Czekam na apteczki… (wysyłają stan co 2,5 s)</div>
+ <div class="row" style="margin-top:12px"><button onclick="send('FIRE')">Respawn całej grupy</button><button onclick="send('ACT;dst=*;a=recharge')">Doładuj wszystkie</button><button onclick="send('ACT;dst=*;a=sleep')">Uśpij wszystkie</button><button onclick="send('ACT;dst=*;a=wake')">Obudź wszystkie</button></div>
+</div>
+
+<div class="card">
+ <div class="ct">Ustawienia dla grupy</div>
+ <div class="g3">
+  <div><label>Tryb</label><select id="wm"><option value="">bez zmian</option><option value="0">Respawn AUTO</option><option value="1">Respawn RĘCZNY</option><option value="2">AUTO + amunicja</option><option value="3">AUTO + leczenie + amunicja</option><option value="4">RADIACJA</option></select></div>
+  <div><label>Moc IR (1–7)</label><input id="power" type="number" min="1" max="7" placeholder="bez zmian"></div>
+  <div><label>Co ile [ms]</label><input id="int" type="number" placeholder="bez zmian"></div>
+  <div><label>Ładunki (0 = bez limitu, max 200)</label><input id="chg" type="number" min="0" max="200" placeholder="bez zmian"></div>
+  <div><label>Radiacja [HP]</label><input id="rad" type="number" min="1" max="100" placeholder="bez zmian"></div>
+  <div><label>Dla</label><select id="dst"><option value="*">wszystkich</option></select></div>
+ </div>
+ <div class="row" style="margin-top:10px"><button onclick="sendCfg()">Wyślij ustawienia</button></div>
+</div>
+<div class="card"><div class="ct">Log</div><pre id="log">-</pre></div>
+</div>
+<script>
+var cli=null, devs={}, rEnd=0, logs=[];
+var WS=['AUTO','RĘCZNY','AUTO+amo','AUTO+lecz+amo','RADIACJA'], MC=['#1ab9e6','#cbd5e1','#eab308','#22c55e','#a855f7','#f97316'];
+function $(i){return document.getElementById(i)}
+function L(s){logs.unshift(new Date().toLocaleTimeString()+'  '+s);logs=logs.slice(0,40);$('log').textContent=logs.join('\n')}
+function F(m,k){var r=(';'+m).match(new RegExp(';'+k+'=([^;]*)'));return r?r[1]:''}
+try{['gk','url','usr'].forEach(function(k){var v=localStorage.getItem('va_'+k);if(v)$(k).value=v})}catch(e){}
+(function(){var h=location.hash.replace(/^#/,'');var m=h.match(/(?:^|&)g=([^&]+)/);if(m)$('gk').value=decodeURIComponent(m[1]);})();
+function keepHash(){var g=$('gk').value.trim();if(g&&location.hash!=='#g='+encodeURIComponent(g)){try{history.replaceState(null,'','#g='+encodeURIComponent(g))}catch(e){location.hash='g='+encodeURIComponent(g)}}}
+function topic(){return 'vaapteczki/'+$('gk').value.trim()+'/bus'}
+function connect(){
+ if(!$('gk').value.trim()){$('cinfo').textContent='Podaj klucz grupy.';return}keepHash();
+ try{['gk','url','usr'].forEach(function(k){localStorage.setItem('va_'+k,$(k).value)})}catch(e){}
+ if(cli)cli.end(true);devs={};
+ cli=mqtt.connect($('url').value.trim(),{clientId:'panel-'+Math.random().toString(16).slice(2,8),username:$('usr').value||undefined,password:$('pwd').value||undefined,reconnectPeriod:3000,connectTimeout:8000});
+ cli.on('connect',function(){$('conn').textContent='połączony';$('conn').className='badge on';cli.subscribe(topic());L('Połączono, grupa '+$('gk').value)});
+ cli.on('close',function(){$('conn').textContent='rozłączony';$('conn').className='badge off'});
+ cli.on('error',function(e){$('cinfo').textContent='Błąd: '+e.message});
+ cli.on('message',function(t,p){var m=p.toString(),ty=m.split(';')[0];
+  if(ty==='HB'){var n=F(m,'name');devs[n]={name:n,wm:+F(m,'wm'),power:+F(m,'power'),batt:+F(m,'batt'),run:+F(m,'run'),chl:+F(m,'chl'),chm:+F(m,'chm'),cr:+F(m,'cr'),ip:F(m,'ip'),sync:+F(m,'sync'),fw:F(m,'fw'),zz:+F(m,'zz'),t:Date.now()};render()}
+  else if(F(m,'src')!=='panel')L(m.replace(/;id=[^;]*/,''))})}
+function send(m){if(!cli||!cli.connected){L('Najpierw połącz');return}var parts=m.split(';');var full=parts[0]+';src=panel'+(parts.length>1?';'+parts.slice(1).join(';'):'')+';id='+(Math.random()*4294967295>>>0).toString(16);cli.publish(topic(),full);L('→ '+full.replace(/;id=[^;]*/,''))}
+function round(on){var len=+$('rlen').value;send('RUN;on='+on+';len='+len);rEnd=on&&len?Date.now()+len*60000:0}
+function sendCfg(){var m='CFG;dst='+$('dst').value;['wm','power','int','chg','rad'].forEach(function(k){if($(k).value!=='')m+=';'+k+'='+$(k).value});send(m)}
+function bc(b){return b>60?'var(--ok)':(b>25?'var(--warn)':'var(--crit)')}
+function render(){var now=Date.now(),a=Object.values(devs).filter(function(d){return now-d.t<10000}).sort(function(x,y){return x.name<y.name?-1:1});
+ $('cnt').textContent=a.length;
+ $('list').innerHTML=a.length?a.map(function(d){return '<div class="pr"><div class="row" style="justify-content:space-between"><b>'+d.name+(d.sync?'<span class="pill">master</span>':'')+'</b><span style="color:'+bc(d.batt)+';font-weight:700">'+d.batt+'%</span></div>'
+  +'<div class="sub" style="margin:3px 0 6px"><span style="color:'+MC[d.wm]+'">'+WS[d.wm]+'</span> · '+(d.zz?'UŚPIONA':(d.run?'runda':'STOP'))+' · moc '+d.power+' · ładunki '+(d.chm>0?d.chl+'/'+d.chm:'∞')+' · wysłane '+d.cr+' · '+d.ip+'</div>'
+  +'<div class="row"><button class="sm" onclick="send(\'ACT;dst='+d.name+';a=find\')">Znajdź</button><button class="sm" onclick="send(\'ACT;dst='+d.name+';a=recharge\')">Doładuj</button><button class="sm" onclick="send(\'ACT;dst='+d.name+';a=respawn\')">Respawn</button></div></div>'}).join(''):'Czekam na apteczki…';
+ var sel=$('dst'),cur=sel.value;sel.innerHTML='<option value="*">wszystkich</option>'+a.map(function(d){return '<option>'+d.name+'</option>'}).join('');sel.value=cur||'*';}
+setInterval(function(){render();if(rEnd){var s=Math.max(0,Math.round((rEnd-Date.now())/1000));$('rtime').textContent=Math.floor(s/60)+':'+('0'+s%60).slice(-2);if(!s)rEnd=0}else $('rtime').textContent=''},1000);
+connect();
+</script></body></html>
