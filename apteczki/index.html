@@ -66,6 +66,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .mode i{width:10px;height:10px;border-radius:50%;flex:none}
 .mode.act{border-color:var(--mc);background:color-mix(in srgb,var(--mc) 15%,transparent);box-shadow:0 0 18px -6px var(--mc)}
 .mode:last-child{grid-column:1/-1}#funs .mode:last-child{grid-column:auto}
+.tr{display:flex;align-items:center;gap:8px;padding:9px 11px;border-radius:11px;border:1px solid var(--ln);background:rgba(10,19,31,.45);cursor:pointer;font-size:13px}.tr+.tr{margin-top:6px}.tr.act{border-color:var(--gold);box-shadow:0 0 14px -6px var(--gold)}.tr b{font-family:var(--num);font-size:15px;width:26px}.tr .dt{width:10px;height:10px;border-radius:50%}.tr .w{margin-left:auto;color:var(--mut);font-size:11px}
 .tg{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--ln);background:rgba(10,19,31,.45)}
 .tg+.tg{margin-top:6px}.tg span{font-size:14px}
 .sw{position:relative;width:46px;height:26px;border-radius:999px;background:#1e2d3f;border:1px solid var(--ln);cursor:pointer;flex:none;transition:background .15s}
@@ -129,6 +130,16 @@ pre{background:#060d16;border:1px solid var(--ln);border-radius:10px;padding:10p
  <div class="q"><div class="qlab">Czas rundy<span class="v" id="rtime"></span></div><div class="chips" id="chRlen"></div></div>
 </div>
 
+<!-- turniej -->
+<div class="card" id="cTour">
+ <div class="lbl gold"><svg class="i" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg>Turniej – bazy drużyn<span class="r" id="tInfo"></span></div>
+ <div class="q"><div class="qlab">Liczba drużyn</div><div class="chips" id="chTn"></div></div>
+ <div class="q"><div class="qlab">Rundy (każda drużyna z każdą)</div><div id="tRounds"></div></div>
+ <div class="row" style="margin-top:12px"><button class="btn pri" style="flex:1" onclick="tNext()">Następna runda – ustaw bazy</button><button class="btn" onclick="act('swap')">Zamień strony</button></div>
+ <div class="note" id="tNow"></div>
+ <div class="note">Apteczki w trybie BAZA DRUŻYNY z ustawioną stroną (Baza 1 / Baza 2 – panel apteczki) same przyjmą kolory pary. START i KONIEC rundy jak zwykle wyżej.</div>
+</div>
+
 <!-- stan -->
 <div class="card" id="cState">
  <div class="lbl" id="sTitle">Stan</div>
@@ -159,7 +170,7 @@ pre{background:#060d16;border:1px solid var(--ln);border-radius:10px;padding:10p
 <div class="card">
  <div class="lbl"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Fun – efekty paska<span class="r" id="fFor"></span></div>
  <div class="modes" id="funs"></div>
- <div class="note">Gra działa dalej – stan gry pokazuje dioda baterii. Strobo: uwaga na osoby wrażliwe na migające światło. Wymaga firmware 1.0.8.</div>
+ <div class="note">Gra działa dalej – stan gry pokazuje dioda baterii. Strobo: uwaga na osoby wrażliwe na migające światło. Nowe efekty (od Bicia serca) wymagają firmware 1.0.9; efekty są zsynchronizowane czasem na wszystkich apteczkach.</div>
 </div>
 
 <!-- ustawienia -->
@@ -231,7 +242,7 @@ function connect(){
  cli.on('error',function(e){$('cinfo').textContent='Błąd: '+e.message;L('Błąd: '+e.message)});
  cli.on('message',function(t,p){var m=p.toString(),ty=m.split(';')[0];
   if(ty==='HB'){var n=F(m,'name');if(!n)return;devs[n]={name:n,ip:F(m,'ip'),wm:N(m,'wm'),power:N(m,'power'),batt:N(m,'batt'),sync:N(m,'sync'),run:N(m,'run'),chl:N(m,'chl'),chm:N(m,'chm'),cr:N(m,'cr'),fw:F(m,'fw').replace('-pcbv6',''),zz:N(m,'zz'),
-    int:N(m,'int'),rad:N(m,'rad'),bri:N(m,'bri'),bp:N(m,'bp'),jg:N(m,'jg'),lk:N(m,'lk'),rl:N(m,'rl'),mv:N(m,'mv'),slp:N(m,'slp'),fun:N(m,'fun'),tm:N(m,'tm'),tk:N(m,'tk'),t:Date.now()};render()}
+    int:N(m,'int'),rad:N(m,'rad'),bri:N(m,'bri'),bp:N(m,'bp'),jg:N(m,'jg'),lk:N(m,'lk'),rl:N(m,'rl'),mv:N(m,'mv'),slp:N(m,'slp'),fun:N(m,'fun'),tm:N(m,'tm'),bs:N(m,'bs'),tk:N(m,'tk'),t:Date.now()};render()}
   else if(F(m,'src')!=='panel')L(m.replace(/;id=[^;]*/,''))})}
 function send(m){if(!cli||!cli.connected){toast('Brak połączenia');return false}
  var p=m.split(';'),full=p[0]+';src=panel'+(p.length>1?';'+p.slice(1).join(';'):'')+';id='+(Math.random()*4294967295>>>0).toString(16);
@@ -256,6 +267,11 @@ function setPow(v){cfg('power',v,'Moc '+v)}function setInt(v){cfg('int',v,'Co '+
 function setChg(v){cfg('chg',v,v?('Ładunki '+v):'Ładunki bez limitu')}function setRad(v){cfg('rad',v,'Radiacja '+v+' HP')}
 function setBri(v){cfg('bri',v,'Jasność '+v)}function setSlp(v){cfg('slp',v,v?('Wygaszanie po '+v+' min'):'Bez wygaszania')}
 function setWm(v){cfg('wm',v,WS[v])}
+/* turniej: kolejnosc jak 27.10.2026 (baza 1 / baza 2) */
+var TOUR={3:[[0,1],[2,0],[1,2]],4:[[0,1],[3,2],[2,0],[1,3],[3,0],[2,1]]};var tN=+(ls('tn')||4),tR=+(ls('tr')||-1);
+function setTn(v){tN=v;tR=-1;ls('tn',v);ls('tr',-1);render()}
+function tSet(i){var p=TOUR[tN][i];if(send('CFG;dst=*;pair='+p[0]+''+p[1])){tR=i;ls('tr',i);toast('Runda '+(i+1)+': Baza 1 '+TN[p[0]]+', Baza 2 '+TN[p[1]]);render()}}
+function tNext(){var n=TOUR[tN].length;tSet((tR+1)%n)}
 function setFun(v){cfg('fun',v,'Fun: '+FUN[v])}
 var r0=ls('rlen');if(r0!==null)rlen=+r0;
 
@@ -286,6 +302,10 @@ function render(){
   var fws={};on.forEach(function(d){fws[d.fw]=1});$('smeta').textContent=on.length?('firmware: '+Object.keys(fws).join(', ')):'Brak apteczek online – sprawdź, czy mają internet i ten sam klucz grupy.';
  }
  $('aFor').textContent=$('sFor').textContent=$('fFor').textContent='dla: '+tgtName();
+ chips('chTn',[[3,'3 drużyny'],[4,'4 drużyny']],tN,'setTn');
+ $('tRounds').innerHTML=TOUR[tN].map(function(p,i){var w=[0,1,2,3].slice(0,tN).filter(function(x){return x!==p[0]&&x!==p[1]});return '<div class="tr'+(i===tR?' act':'')+'" onclick="tSet('+i+')"><b>R'+(i+1)+'</b><i class="dt" style="background:'+TC[p[0]]+'"></i>'+TN[p[0]]+' <span style="color:var(--mut)">vs</span> <i class="dt" style="background:'+TC[p[1]]+'"></i>'+TN[p[1]]+'<span class="w">sala: '+w.map(function(x){return TN[x]}).join(', ')+'</span></div>'}).join('');
+ var bases=on.filter(function(d){return d.wm===5});$('tInfo').textContent=bases.length?(bases.length+' baz'):'brak baz';
+ $('tNow').textContent=bases.length?('Teraz: '+bases.map(function(d){return d.name+(d.bs?' (baza '+d.bs+')':'')+' = '+TN[d.tm]}).join(' · ')):'Żadna apteczka nie jest w trybie BAZA DRUŻYNY.';
  var fu=common('fun');$('funs').innerHTML=FUN.map(function(n,i){return '<button class="mode'+(fu===i?' act':'')+'" style="--mc:'+FUNC[i]+'" onclick="setFun('+i+')"><i style="background:'+(i===5?'linear-gradient(90deg,#ef4444,#eab308,#22c55e,#3b82f6,#a855f7)':FUNC[i])+'"></i>'+n+'</button>'}).join('');
  /* ustawienia */
  var wm=common('wm');
@@ -300,7 +320,7 @@ function render(){
  $('lInfo').textContent=on.length+' online';
  $('list').innerHTML=a.length?a.map(function(d){var o=online(d);
   return '<div class="dev'+(target===d.name?' act':'')+(o?'':' offl')+'" onclick="pick(\''+esc(d.name)+'\')"><div style="min-width:0"><div class="nm">'+esc(d.name)+(d.sync?'<span class="tag">master</span>':'')+'</div>'
-   +'<div class="ms"><span style="color:'+MC[d.wm]+'">'+(WSS[d.wm]||'-')+'</span>'+(d.wm===5&&d.tm!=null?' <b style="color:'+TC[d.tm]+'">'+TN[d.tm]+(d.tk?' · ochrona':'')+'</b>':'')+' · '+(o?(d.zz?'UŚPIONA':(d.run?'runda':'STOP')):'offline')+' · moc '+d.power+' · ładunki '+(d.chm>0?d.chl+'/'+d.chm:'∞')+' · wysłane '+d.cr+'</div></div>'
+   +'<div class="ms"><span style="color:'+MC[d.wm]+'">'+(WSS[d.wm]||'-')+'</span>'+(d.wm===5&&d.tm!=null?' <b style="color:'+TC[d.tm]+'">'+(d.bs?'Baza '+d.bs+' · ':'')+TN[d.tm]+(d.tk?' · ochrona':'')+'</b>':'')+' · '+(o?(d.zz?'UŚPIONA':(d.run?'runda':'STOP')):'offline')+' · moc '+d.power+' · ładunki '+(d.chm>0?d.chl+'/'+d.chm:'∞')+' · wysłane '+d.cr+'</div></div>'
    +'<div class="bt"><div style="font:700 18px var(--num);color:'+bcol(d.batt)+'">'+d.batt+'%</div><div class="bb"><b style="width:'+Math.max(3,d.batt)+'%;background:'+bcol(d.batt)+'"></b></div></div></div>'}).join('')
   :'<div class="empty">Czekam na apteczki… (zgłaszają się co 2,5 s)</div>';
 }
