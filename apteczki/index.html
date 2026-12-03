@@ -7,111 +7,210 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-512.png"><link rel="icon" href="icon-512.png">
 <title>VA RESPAWN</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@600;700&display=swap">
-<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<!-- UX r3: SRI – sha384 policzone z npm pack mqtt@5.10.1 (dist/mqtt.min.js), identyczne z plikiem z unpkg -->
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js" integrity="sha384-u4uqeACkFcoKl57rBQJHVGDd1pqhW4w8X3WjTu1ZksPdxoLqdt34jpoNkJisE25W" crossorigin="anonymous"></script>
 <style>
-:root{--bg:#0a131f;--card:rgba(17,29,44,.66);--ln:rgba(45,62,83,.85);--tx:#f8fafc;--mut:#9fb2c6;--pri:#1ab9e6;--gold:#eab308;--ok:#22c55e;--crit:#ef4444;--warn:#f97316;--rad:#a855f7;--disp:Orbitron,'Segoe UI',system-ui,sans-serif;--num:Rajdhani,'Segoe UI',system-ui,sans-serif}
+/* UX r1: kolor zakresu – ZLOTY = cala grupa, CYJAN = jedna apteczka */
+:root{--bg:#0a131f;--card:rgba(17,29,44,.94);--ln:rgba(45,62,83,.85);--tx:#f8fafc;--mut:#a9bbcf;--pri:#1ab9e6;--gold:#eab308;--ok:#22c55e;--crit:#ef4444;--warn:#f97316;--rad:#a855f7;--disp:Orbitron,'Segoe UI',system-ui,sans-serif;--num:Rajdhani,'Segoe UI',system-ui,sans-serif;--sc:var(--gold);--scbg:rgba(234,179,8,.13);--hh:52px}
+body[data-scope=one]{--sc:var(--pri);--scbg:rgba(26,185,230,.13)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{background:var(--bg)}
-body{margin:0;color:var(--tx);font:15px/1.4 'Segoe UI',Inter,system-ui,sans-serif;background:radial-gradient(120% 55% at 50% -10%,rgba(26,185,230,.16),transparent 60%),var(--bg);background-attachment:fixed;min-height:100vh}
-.wrap{max-width:780px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+body{margin:0;color:var(--tx);font:15px/1.4 'Segoe UI',Inter,system-ui,sans-serif;background:radial-gradient(120% 55% at 50% -10%,rgba(26,185,230,.14),transparent 60%) no-repeat,var(--bg);min-height:100vh}
+/* UX r2: bez backdrop-filter i background-attachment:fixed (koszt GPU przy przewijaniu) */
+.wrap{max-width:780px;margin:0 auto;padding:0 16px calc(40px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
 svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button{font-family:inherit}
 /* naglowek */
-.top{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5;padding:8px 0;background:linear-gradient(var(--bg) 70%,transparent)}
-.brand{font-family:var(--disp);font-weight:900;letter-spacing:.08em;font-size:19px;white-space:nowrap}.brand b{color:var(--pri)}
-.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:6px 10px;border-radius:999px;color:var(--mut);background:rgba(17,29,44,.7);border:1px solid var(--ln);white-space:nowrap}
-.pill i{width:8px;height:8px;border-radius:50%;background:#64748b}
+.top{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:6;height:var(--hh);padding-top:env(safe-area-inset-top);background:var(--bg);margin:0 -16px;padding-left:16px;padding-right:16px;border-bottom:1px solid rgba(45,62,83,.5)}
+.brand{font-family:var(--disp);font-weight:900;letter-spacing:.08em;font-size:18px;white-space:nowrap}.brand b{color:var(--pri)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:6px 10px;border-radius:999px;color:var(--mut);background:rgba(17,29,44,.7);border:1px solid var(--ln);white-space:nowrap}
+.pill i{width:9px;height:9px;border-radius:50%;background:#64748b}
 .pill.on{color:#bbf7d0;border-color:rgba(34,197,94,.45)}.pill.on i{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.pill.part{color:#fed7aa;border-color:rgba(249,115,22,.5)}.pill.part i{background:var(--warn)}
 .pill.wait i{background:var(--gold);animation:bl 1s infinite}.pill.off{color:#fecaca;border-color:rgba(239,68,68,.45)}.pill.off i{background:var(--crit)}
 @keyframes bl{50%{opacity:.25}}
-.ibtn{margin-left:auto;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;border:1px solid var(--ln);background:rgba(17,29,44,.7);color:var(--mut);cursor:pointer}
+.ibtn{margin-left:auto;min-width:44px;height:44px;padding:0 10px;border-radius:12px;display:flex;align-items:center;gap:6px;justify-content:center;border:1px solid var(--ln);background:rgba(17,29,44,.7);color:var(--mut);cursor:pointer;font:600 13px 'Segoe UI',system-ui,sans-serif}
 /* karty */
-.card{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:14px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-.card.gold{border-color:rgba(234,179,8,.42);box-shadow:0 0 28px -12px rgba(234,179,8,.4)}
-.lbl{display:flex;align-items:center;gap:7px;font-family:var(--disp);font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--pri);margin-bottom:12px}
-.lbl.gold{color:var(--gold)}.lbl .r{margin-left:auto;font-family:'Segoe UI',system-ui,sans-serif;letter-spacing:.02em;text-transform:none;font-size:12px;color:var(--mut);font-weight:600}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:14px}
+.card.gold,.card.gfix{border-color:rgba(234,179,8,.55);box-shadow:0 0 28px -14px rgba(234,179,8,.5)}
+.card.scp{border-color:color-mix(in srgb,var(--sc) 60%,transparent);box-shadow:0 0 26px -14px var(--sc)}
+.lbl{display:flex;align-items:center;flex-wrap:wrap;gap:7px;font-family:var(--disp);font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--tx);margin-bottom:12px}
+.lbl .r{margin-left:auto;font-family:'Segoe UI',system-ui,sans-serif;letter-spacing:.02em;text-transform:none;font-size:13px;color:var(--mut);font-weight:600}
+/* plakietka zakresu */
+.badge{display:inline-flex;align-items:center;gap:5px;font:800 12px 'Segoe UI',system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;border-radius:999px;white-space:nowrap}
+.badge.g{background:var(--gold);color:#1a1300}.badge.s{background:var(--sc);color:#04121c}
+.sub{font:600 12px 'Segoe UI',system-ui,sans-serif;letter-spacing:.02em;text-transform:none;color:#fde68a}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.btn{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--ln);background:rgba(10,19,31,.7);color:var(--tx);padding:10px 14px;border-radius:12px;font:600 14px 'Segoe UI',system-ui,sans-serif;cursor:pointer;transition:border-color .15s,background .15s;text-decoration:none}
-.btn:hover{border-color:rgba(26,185,230,.55)}.btn:active{transform:translateY(1px)}
+.btn{position:relative;appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;border:1px solid var(--ln);background:rgba(10,19,31,.7);color:var(--tx);padding:10px 14px;border-radius:12px;font:600 14px 'Segoe UI',system-ui,sans-serif;cursor:pointer;transition:border-color .15s,background .15s;text-decoration:none}
+.btn:hover{border-color:color-mix(in srgb,var(--sc) 60%,transparent)}.btn:active{transform:translateY(1px)}
 .btn.pri{background:var(--pri);border-color:var(--pri);color:#04121c}
-.btn.red{background:rgba(239,68,68,.14);border-color:rgba(239,68,68,.5);color:#fecaca}
-.btn.big{flex:1;min-width:130px;padding:16px;font-size:16px;font-weight:800;letter-spacing:.04em}
-.btn.sm{padding:7px 11px;font-size:12px;border-radius:10px}
-/* wybor celu */
-.scope{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}.scope::-webkit-scrollbar{display:none}
-.sc{flex:none;display:flex;align-items:center;gap:7px;padding:9px 13px;border-radius:12px;border:1px solid var(--ln);background:rgba(10,19,31,.6);color:var(--tx);font:700 13px 'Segoe UI',system-ui,sans-serif;cursor:pointer}
-.sc i{width:8px;height:8px;border-radius:50%}
-.sc.act{border-color:var(--pri);background:rgba(26,185,230,.16);box-shadow:0 0 16px -6px var(--pri)}
-.sc.offl{opacity:.45}
-/* kafle */
-.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.tile{border-radius:12px;padding:9px 6px;text-align:center;background:rgba(10,19,31,.55);border:1px solid var(--ln)}
-.tile .k{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
-.tile .v{font-family:var(--num);font-size:24px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
-.meta{font-size:12px;color:var(--mut);margin-top:10px}
-.timer{font-family:var(--disp);font-weight:900;font-size:30px;letter-spacing:.06em;font-variant-numeric:tabular-nums}
+.btn.gpri{background:var(--gold);border-color:var(--gold);color:#1a1300}
+.btn.red{background:rgba(239,68,68,.14);border-color:rgba(239,68,68,.55);color:#fecaca}
+.btn.gl{border-color:rgba(234,179,8,.55);color:#fde68a}
+.btn.big{flex:1;min-width:130px;padding:16px;font-size:17px;font-weight:800;letter-spacing:.04em;min-height:56px}
+.btn.sm{padding:8px 12px;font-size:13px;border-radius:10px}
+.btn.dis,.ch.dis,.mode.dis{opacity:.4}
+/* potwierdzenie dwuklikiem (bez confirm()) */
+.armed{position:relative}
+/* UX r2: nakladka ma tresc (co i dla kogo) – moze byc wyzsza niz przycisk */
+.armed::after{content:attr(data-armmsg);position:absolute;top:-1px;left:-1px;width:calc(100% + 2px);min-height:calc(100% + 2px);display:flex;align-items:center;justify-content:center;text-align:center;padding:4px 6px;border-radius:inherit;background:#9a3412;border:2px solid #fdba74;color:#fff;font:800 13px/1.15 'Segoe UI',system-ui,sans-serif;letter-spacing:0;text-transform:none;z-index:2;animation:pul .6s infinite alternate}
+@keyframes pul{to{background:#c2410c}}
+/* stan */
+.state{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.state .big{font-family:var(--disp);font-weight:900;font-size:20px;letter-spacing:.06em}
+.timer{font-family:var(--disp);font-weight:900;font-size:30px;letter-spacing:.04em;font-variant-numeric:tabular-nums;margin-left:auto}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.tile{border-radius:12px;padding:8px 6px;text-align:center;background:rgba(10,19,31,.55);border:1px solid var(--ln);min-width:0}
+.tile .k{font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--mut)}
+.tile .v{font-family:var(--num);font-size:24px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .n{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.warns{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.wr{display:flex;align-items:center;gap:8px;font-size:14px;padding:8px 10px;border-radius:10px;background:rgba(249,115,22,.1);border:1px solid rgba(249,115,22,.4);color:#fed7aa}
+.wr.crit{background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.45);color:#fecaca}
+.wr.info{background:rgba(26,185,230,.08);border-color:rgba(26,185,230,.35);color:#d7f4ff}
+.wr .btn{margin-left:auto}
+.meta{font-size:13px;color:var(--mut);margin-top:10px}
 /* akcje */
 .acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.acts .btn{flex-direction:column;gap:5px;padding:12px 6px;font-size:12px;min-height:66px}
+.acts .btn{flex-direction:column;gap:5px;padding:10px 6px;font-size:13px;min-height:68px;line-height:1.15;text-align:center}
 .acts .btn svg.i{width:22px;height:22px}
+.acts .btn.s2{border-color:rgba(45,62,83,.85);background:rgba(10,19,31,.45)}
+.sublbl{font-size:13px;font-weight:700;color:var(--mut);margin:12px 0 7px}
 /* ustawienia */
-.q{margin-top:14px}.q:first-of-type{margin-top:0}
-.qlab{font-size:12px;color:var(--mut);font-weight:600;margin-bottom:7px;display:flex;gap:6px}
-.qlab .v{color:var(--pri);margin-left:auto}
+.q{margin-top:16px}.q:first-child{margin-top:0}
+.qlab{font-size:14px;color:var(--tx);font-weight:700;margin-bottom:7px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.qlab .h{font-size:12px;color:var(--mut);font-weight:600}
+.qlab .v{color:var(--mut);margin-left:auto;font-size:12px;font-weight:600;text-align:right}
+.qlab .v.mx{color:#fde68a}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
-.ch{min-width:44px;padding:9px 11px;border-radius:10px;border:1px solid var(--ln);background:rgba(10,19,31,.6);color:var(--tx);font:700 14px var(--num);cursor:pointer;font-size:15px}
+.ch{position:relative;min-width:48px;min-height:44px;padding:9px 12px;border-radius:10px;border:1px solid var(--ln);background:rgba(10,19,31,.6);color:var(--tx);font:700 16px var(--num);cursor:pointer}
 .chips.g7{display:grid;grid-template-columns:repeat(7,1fr)}.chips.g7 .ch{min-width:0;padding:9px 0}
-.ch.act{border-color:var(--pri);background:rgba(26,185,230,.18);color:#d7f4ff}
+.chips.g4{display:grid;grid-template-columns:repeat(4,1fr)}.chips.g4 .ch{min-width:0;padding:9px 2px;font:700 14px 'Segoe UI',system-ui,sans-serif}
+.ch.act{border-color:var(--sc);background:var(--sc);color:#04121c}
+.ch.some{border:2px dashed #fde68a}
+.ch.pend,.mode.pend{outline:2px dotted var(--sc);outline-offset:2px;animation:bl .8s infinite}
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.mode{display:flex;align-items:center;gap:9px;text-align:left;padding:11px 12px;border-radius:12px;border:1px solid var(--ln);background:rgba(10,19,31,.6);color:var(--tx);font:600 13px 'Segoe UI',system-ui,sans-serif;cursor:pointer}
-.mode i{width:10px;height:10px;border-radius:50%;flex:none}
-.mode.act{border-color:var(--mc);background:color-mix(in srgb,var(--mc) 15%,transparent);box-shadow:0 0 18px -6px var(--mc)}
-
-.tr{display:flex;align-items:center;gap:8px;padding:9px 11px;border-radius:11px;border:1px solid var(--ln);background:rgba(10,19,31,.45);cursor:pointer;font-size:13px}.tr+.tr{margin-top:6px}.tr.act{border-color:var(--gold);box-shadow:0 0 14px -6px var(--gold)}.tr b{font-family:var(--num);font-size:15px;width:26px}.tr .dt{width:10px;height:10px;border-radius:50%}.tr .w{margin-left:auto;color:var(--mut);font-size:11px}
-.tg{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--ln);background:rgba(10,19,31,.45)}
-.tg+.tg{margin-top:6px}.tg span{font-size:14px}
-.sw{position:relative;width:46px;height:26px;border-radius:999px;background:#1e2d3f;border:1px solid var(--ln);cursor:pointer;flex:none;transition:background .15s}
-.sw:after{content:'';position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#cbd5e1;transition:left .15s}
-.sw.on{background:var(--pri)}.sw.on:after{left:22px;background:#04121c}.sw.mix{background:repeating-linear-gradient(45deg,#1e2d3f 0 6px,#2a3b50 6px 12px)}
-input[type=range]{width:100%;accent-color:var(--pri)}
-/* lista */
-.dev{display:flex;gap:12px;align-items:center;padding:11px;border-radius:13px;border:1px solid var(--ln);background:rgba(10,19,31,.45);cursor:pointer}
-.dev+.dev{margin-top:8px}.dev.act{border-color:var(--pri)}.dev.offl{opacity:.45}
-.dev .nm{font-weight:800;font-family:var(--num);font-size:18px;letter-spacing:.03em}
-.dev .ms{font-size:12px;color:var(--mut)}
+.mode{position:relative;display:flex;align-items:center;gap:9px;text-align:left;min-height:48px;padding:10px 12px;border-radius:12px;border:1px solid var(--ln);background:rgba(10,19,31,.6);color:var(--tx);font:600 14px/1.2 'Segoe UI',system-ui,sans-serif;cursor:pointer}
+.mode i{width:12px;height:12px;border-radius:50%;flex:none}
+/* UX r2: zaznaczenie kolorem ZAKRESU, kolor trybu tylko na kropce */
+.mode.act{border-color:var(--sc);background:var(--sc);color:#04121c;font-weight:800}
+.mode.act i{box-shadow:0 0 0 2px #04121c}
+.mode.some{border:2px dashed #fde68a}
+.tg{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;padding:8px 12px;border-radius:12px;border:1px solid var(--ln);background:rgba(10,19,31,.45);cursor:pointer;flex-wrap:wrap}
+.tg+.tg{margin-top:6px}.tg>span{font-size:14px;flex:1;min-width:150px}
+.tg .mxt{font-size:12px;color:#fde68a;display:block}
+.sw{position:relative;width:52px;height:30px;border-radius:999px;background:#1e2d3f;border:1px solid var(--ln);flex:none;transition:background .15s}
+.sw:after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#cbd5e1;transition:left .15s}
+.sw.on{background:var(--sc)}.sw.on:after{left:25px;background:#04121c}.sw.mix{background:repeating-linear-gradient(45deg,#1e2d3f 0 6px,#5a4a10 6px 12px)}.sw.mix:after{left:14px}
+.mixask{display:flex;gap:6px;width:100%}.mixask .btn{flex:1}
+details.sub2{margin-top:6px}
+/* lista apteczek */
+.dev{display:flex;gap:10px;align-items:center;min-height:62px;padding:9px 11px;border-radius:13px;border:1px solid var(--ln);background:rgba(10,19,31,.45);cursor:pointer}
+.dev+.dev{margin-top:8px}
+.dev.act{border:2px solid var(--pri);background:rgba(26,185,230,.1)}
+.dev.offl{background:rgba(239,68,68,.05);border-style:dashed}
+.dev .dt{width:12px;height:12px;border-radius:50%;flex:none}
+.dev .nm{font-weight:800;font-family:var(--num);font-size:19px;letter-spacing:.03em;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dev .st{font:800 12px 'Segoe UI',system-ui,sans-serif;letter-spacing:.05em;padding:2px 7px;border-radius:6px}
+.dev .mid{min-width:0;flex:1}
+.dev .ms{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dev .ms .m1{font-weight:700}
+.dev .bp{font:700 19px var(--num)}
+.dev .fw{font-size:12px;color:#7f93aa;white-space:nowrap;margin-top:2px}
+.lmore{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;color:var(--mut)}.lmore .btn{margin-left:auto}
+.stale{opacity:.55;filter:grayscale(.6)}
 .dev .bt{margin-left:auto;text-align:right;min-width:64px}
+.dev .chev{color:var(--mut);font-size:22px;margin-left:2px}
 .bb{height:6px;border-radius:4px;background:#0b1522;overflow:hidden;margin-top:4px}.bb>b{display:block;height:100%}
-.tag{font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:2px 6px;border-radius:6px;margin-left:6px;vertical-align:2px;background:rgba(234,179,8,.16);color:var(--gold)}
+.tag{font-size:12px;font-weight:800;letter-spacing:.04em;padding:2px 6px;border-radius:6px;background:rgba(234,179,8,.16);color:var(--gold);font-family:'Segoe UI',system-ui,sans-serif}
+/* pasek celu (przyklejony) */
+/* UX r2: pasek celu w jednym rzedzie – chip grupy przypiety z lewej, napis „Zmieniasz” w wybranym chipie */
+.tbar{position:sticky;top:var(--hh);z-index:5;margin:0 -16px;padding:4px 16px;background:var(--bg);border-bottom:3px solid var(--sc);box-shadow:0 8px 16px -10px rgba(0,0,0,.8)}
+.trow{display:flex;gap:6px;align-items:center}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sc .tx{display:flex;flex-direction:column;align-items:flex-start;line-height:1.1}
+.sc .cap{font:800 12px 'Segoe UI',system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;opacity:.85}
+.sc:not(.act) .cap{display:none}
+.sc.act .lb{font-weight:900}
+.sc.grp{flex:none;min-width:128px}
+.sc.one.act i{box-shadow:0 0 0 2px #04121c}
+.scope{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;padding:0 2px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+.scope.nofade{-webkit-mask-image:none;mask-image:none}
+.scope::-webkit-scrollbar{display:none}
+.sc{flex:none;display:flex;align-items:center;gap:7px;min-height:44px;padding:8px 13px;border-radius:12px;border:1px solid var(--ln);background:rgba(10,19,31,.6);color:var(--tx);font:700 14px 'Segoe UI',system-ui,sans-serif;cursor:pointer}
+.sc i{width:9px;height:9px;border-radius:50%}
+.sc.grp.act{border-color:var(--gold);background:var(--gold);color:#1a1300}
+.sc.one.act{border-color:var(--pri);background:var(--pri);color:#04121c}
+.sc.offl{border-style:dashed;color:#fca5a5}
+.scoped{display:flex;flex-direction:column;gap:12px;border-left:4px solid var(--sc);padding-left:10px;margin-left:-14px}
 /* inne */
-label{display:block;font-size:12px;color:var(--mut);margin:0 0 5px}
+label{display:block;font-size:13px;color:var(--mut);margin:0 0 5px}
 .f{display:grid;grid-template-columns:1fr 1fr;gap:12px}.f>div{min-width:0}
-input,select{width:100%;padding:10px;border-radius:10px;border:1px solid var(--ln);background:#0d1826;color:var(--tx);font-size:15px}
-.note{font-size:12px;color:var(--mut);margin-top:10px}
-details.card{padding:0}details.card>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:13px 14px;cursor:pointer;font-weight:600}
+input,select{width:100%;min-height:44px;padding:10px;border-radius:10px;border:1px solid var(--ln);background:#0d1826;color:var(--tx);font-size:15px}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+details.card{padding:0}details.card>summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:52px;padding:10px 14px;cursor:pointer;font-weight:700}
 details.card>summary::-webkit-details-marker{display:none}
-details.card>summary:after{content:'›';margin-left:auto;color:var(--mut);font-size:20px;transition:transform .2s}
+details.card>summary:after{content:'›';margin-left:auto;color:var(--mut);font-size:22px;transition:transform .2s}
 details.card[open]>summary:after{transform:rotate(90deg)}
+details.card>summary .badge{margin-left:auto}
+details.card>summary:has(.badge):after{margin-left:6px}
+/* ustawienia bazy – podsekcje */
+details.sd{margin-top:10px;border:1px solid var(--ln);border-radius:12px;background:rgba(10,19,31,.35)}
+details.sd>summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:48px;padding:8px 12px;cursor:pointer;font-weight:700;font-size:14px}
+details.sd>summary::-webkit-details-marker{display:none}
+details.sd>summary .h{margin-left:auto;font-size:12px;color:var(--mut);font-weight:600;text-align:right}
+details.sd>summary:after{content:'›';color:var(--mut);font-size:20px;margin-left:6px;transition:transform .2s}
+details.sd[open]>summary:after{transform:rotate(90deg)}
+details.sd>.in{padding:0 12px 12px}
+.ch.team.act{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--sc)}
+.bbtn i{width:10px;height:10px;border-radius:50%;display:inline-block}
 details.card>.in{padding:0 14px 14px}
+.cb{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 10px;border:1px solid var(--ln);border-radius:10px;cursor:pointer;font-size:14px;color:var(--tx);margin:0}
+.cb+.cb{margin-top:6px}.cb input{width:20px;height:20px;min-height:0;accent-color:var(--gold)}
 pre{background:#060d16;border:1px solid var(--ln);border-radius:10px;padding:10px;font-size:12px;max-height:240px;overflow:auto;margin:0;color:#b9d0e4;white-space:pre-wrap}
-.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,30px);opacity:0;background:#0f2235;border:1px solid rgba(26,185,230,.5);color:#d7f4ff;padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;transition:all .2s;z-index:20;max-width:90vw;text-align:center}
+.ask{margin-top:12px;padding:12px;border-radius:12px;border:2px solid var(--gold);background:rgba(234,179,8,.08)}
+.ask .t{font-weight:700;margin-bottom:8px}
+.ask .row .btn{flex:1;min-width:120px}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,30px);opacity:0;pointer-events:none;display:flex;align-items:center;gap:10px;background:#0f2235;border:2px solid var(--pri);color:#e6f6ff;padding:10px 14px;border-radius:12px;font-weight:600;font-size:14px;transition:all .2s;z-index:20;width:max-content;max-width:calc(100vw - 24px);text-align:left}
+.toast.g{border-color:var(--gold);background:#231c06;color:#fef3c7}
+.toast.warn{border-color:var(--warn);background:#2a1406;color:#ffedd5}
+.toast.ok{border-color:var(--ok);background:#06210f;color:#dcfce7}
 .toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.show .btn{pointer-events:auto}   /* UX r2: tlo toastu nie zabiera dotkniec */
+.toast .btn{min-height:40px;padding:6px 12px;flex:none}
 .hide{display:none!important}
 .empty{color:var(--mut);font-size:14px;text-align:center;padding:14px 4px}
-.foot{text-align:center;font-size:11px;color:#5b7189;letter-spacing:.08em}
-@media(max-width:520px){.tiles{grid-template-columns:repeat(2,1fr)}.f{grid-template-columns:1fr}.brand{font-size:16px}}
+.foot{text-align:center;font-size:12px;color:#7187a0;letter-spacing:.08em}
+/* UX r3: dlugie nazwy (20 znakow bez spacji) bez poziomego przewijania przy 320 px */
+.dev .nm{min-width:0}.dev .nm .n{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dev .sy{font:800 12px 'Segoe UI',system-ui,sans-serif;letter-spacing:.05em;padding:2px 7px;border-radius:6px;color:#fff;background:#b91c1c;animation:bl 1s infinite}
+.sc .tx{min-width:0}.sc .lb{display:block;max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.badge.scopeB{display:inline-block;flex:none;max-width:46vw;overflow:hidden;text-overflow:ellipsis}body[data-scope=one] .badge.scopeB{flex:0 1 auto;min-width:0}
+.lbl .nmx{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wr>span{min-width:0;overflow-wrap:anywhere}.toast,.meta,.note,.qlab .v,.ask .t,.armed::after,.cb,summary>span{overflow-wrap:anywhere}
+.bbtn{max-width:100%}.bbtn span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cb small{display:block;font-size:12px;color:var(--mut)}.cb small.mx{color:#fde68a}.cb>span{min-width:0}
+.mode small{display:block;font-size:12px;font-weight:600;color:#fdba74}.mode.act small{color:#04121c}
+.meta.rst b{color:#fdba74}
+/* UX r3: runda – w trakcie KONIEC duzy, „Restart rundy” maly; START duzy tylko na STOP */
+#cRound .rbt .btn.rs{flex:0 0 auto;min-width:0;padding:10px 14px;font-size:14px;font-weight:700;letter-spacing:0;min-height:56px;background:rgba(10,19,31,.7);border-color:rgba(234,179,8,.55);color:#fde68a}
+#cRound .rbt .btn.rs svg{display:none}
+@media(max-width:520px){.tiles{gap:6px}.tile{padding:7px 3px}.tile .k{font-size:12px;letter-spacing:0}.tile .v{font-size:21px}.f{grid-template-columns:1fr}.brand{font-size:15px}.ibtn .lt{display:none}}
+@media(max-width:360px){.acts{grid-template-columns:repeat(2,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-</style></head><body>
+</style></head><body data-scope="grp">
 <div class="wrap">
 
 <div class="top">
  <div class="brand">VA <b>RESPAWN</b></div>
- <span class="pill wait" id="conn"><i></i><span id="connT">łączę…</span></span>
- <button class="ibtn" id="gear" title="Połączenie" onclick="toggleSetup()"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+ <span class="pill wait" id="conn" title="Stan apteczek"><i></i><span id="connT">łączę…</span></span>
+ <button class="ibtn" id="gear" title="Połączenie (klucz grupy, serwer)" onclick="toggleSetup()"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="lt">Połączenie</span></button>
 </div>
 
 <div class="card hide" id="setup">
- <div class="lbl">Połączenie</div>
+ <div class="lbl">Połączenie<span class="r" id="brokerT"></span></div>
  <div class="f">
-  <div><label for="gk">Klucz grupy</label><input id="gk" placeholder="z panelu apteczki → Internet" autocomplete="off"></div>
+  <div><label for="gk">Klucz grupy</label><input id="gk" placeholder="z panelu apteczki → Sieć i dostęp → Internet" autocomplete="off"></div>
   <div><label for="url">Serwer (WebSocket)</label><input id="url" value="wss://broker.hivemq.com:8884/mqtt"></div>
   <div><label for="usr">Użytkownik (opcjonalnie)</label><input id="usr" autocomplete="off"></div>
   <div><label for="pwd">Hasło</label><input id="pwd" type="password" autocomplete="off"></div>
@@ -120,197 +219,650 @@ pre{background:#060d16;border:1px solid var(--ln);border-radius:10px;padding:10p
  <div class="note">Klucz jest w linku po #g=… Kto ma link, steruje apteczkami – dawaj go tylko zaufanym osobom.</div>
 </div>
 
-<!-- wybor celu -->
-<div class="scope" id="scope"></div>
-
-<!-- runda -->
-<div class="card gold" id="cRound">
- <div class="lbl gold"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>Runda – cała grupa<span class="r" id="rInfo"></span></div>
- <div class="row"><button class="btn big pri" onclick="round(1)"><svg class="i" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg>START</button><button class="btn big red" onclick="round(0)"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>KONIEC</button></div>
- <div class="q"><div class="qlab">Czas rundy<span class="v" id="rtime"></span></div><div class="chips" id="chRlen"></div></div>
-</div>
-
-<!-- stan -->
+<!-- 1. STAN -->
 <div class="card" id="cState">
- <div class="lbl" id="sTitle">Stan</div>
- <div class="tiles" id="tiles"></div>
- <div class="meta" id="smeta"></div>
-</div>
-
-<!-- akcje -->
-<div class="card" id="cAct">
- <div class="lbl"><svg class="i" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9z"/></svg>Akcje<span class="r" id="aFor"></span></div>
- <div class="acts">
-  <button class="btn" onclick="act('respawn')"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Respawn</button>
-  <button class="btn" onclick="act('ammo')"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="9" width="4" height="11" rx="1"/><rect x="10" y="9" width="4" height="11" rx="1"/><rect x="16" y="9" width="4" height="11" rx="1"/><path d="M4 9l2-5 2 5M10 9l2-5 2 5M16 9l2-5 2 5"/></svg>Amunicja</button>
-  <button class="btn" onclick="act('heal')"><svg class="i" viewBox="0 0 24 24"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg>Leczenie</button>
-  <button class="btn" onclick="act('healammo')"><svg class="i" viewBox="0 0 24 24"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/><path d="M12 9v6M9 12h6"/></svg>Lecz.+amun.</button>
-  <button class="btn" onclick="act('rad')"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M12 10V3a9 9 0 0 1 7.8 4.5L13.7 11M10.3 11L4.2 7.5A9 9 0 0 1 12 3M13.7 13l6.1 3.5A9 9 0 0 1 12 21v-7M10.3 13l-6.1 3.5A9 9 0 0 0 12 21"/></svg>Radiacja</button>
-  <button class="btn" onclick="act('recharge')"><svg class="i" viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 11v2M11 9l-2 3h4l-2 3"/></svg>Doładuj</button>
-  <button class="btn" onclick="act('find')"><svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>Znajdź</button>
-  <button class="btn" onclick="act('sleep')"><svg class="i" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>Uśpij</button>
-  <button class="btn" onclick="act('swap')"><svg class="i" viewBox="0 0 24 24"><path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg>Zamień strony</button>
-  <button class="btn" onclick="act('kill')"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M7 12h10"/></svg>Ochrona teraz</button>
-  <button class="btn" onclick="act('wake')"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Obudź</button>
+ <div class="state"><span class="big" id="stBig">—</span><span class="meta" id="stSub" style="margin:0"></span><span class="timer" id="stTimer"></span></div>
+ <div class="tiles" id="tiles">
+  <div class="tile"><div class="k">Online</div><div class="v" id="tOn">0</div><div class="n" id="tOnN">&nbsp;</div></div>
+  <div class="tile"><div class="k">W rundzie</div><div class="v" id="tRun">0</div><div class="n" id="tRunN">&nbsp;</div></div>
+  <div class="tile"><div class="k">Najsłabsza</div><div class="v" id="tBat">-</div><div class="n" id="tBatN">&nbsp;</div></div>
+  <div class="tile"><div class="k">Nadań IR</div><div class="v" id="tCr">0</div><div class="n">łącznie</div></div>
  </div>
- <div class="note" id="aNote">Respawn, amunicja, leczenie i radiacja działają tylko w trakcie rundy. „Zamień strony” i „Ochrona teraz” dotyczą baz drużyn (tryb BAZA DRUŻYNY). Szczegóły drużyny (zasięgi, ochrona, leczenie) ustawiasz w panelu apteczki.</div>
+ <div class="warns" id="warns"></div>
 </div>
 
-<!-- fun -->
-<div class="card">
- <div class="lbl"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Fun – efekty paska<span class="r" id="fFor"></span></div>
- <div class="modes" id="funs"></div>
- <div class="note">Gra działa dalej – stan gry pokazuje dioda baterii. Strobo: uwaga na osoby wrażliwe na migające światło. Nowe efekty (od Bicia serca) wymagają firmware 1.0.9; efekty są zsynchronizowane czasem na wszystkich apteczkach.</div>
+<!-- 2. RUNDA (zawsze cala grupa) -->
+<div class="card gold" id="cRound">
+ <div class="lbl"><svg class="i" viewBox="0 0 24 24" style="color:var(--gold)"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>Runda<span class="badge g scopeAll">Cała grupa</span><span class="sub">wszystkie apteczki</span></div>
+ <div class="row rbt"><button class="btn big gpri" id="bStart" onclick="roundStart(this)"><svg class="i" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg><span id="bStartT">START</span></button><button class="btn big red" id="bStop" onclick="roundStop(this)"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>KONIEC</button></div>
+ <div class="ask hide" id="rAsk"><div class="t" id="rAskT"></div><div class="row" id="rAskB"></div></div>
+ <div class="q" style="margin-top:14px"><div class="qlab">Czas rundy<span class="h">(min, od następnego STARTU)</span><span class="v" id="rtime"></span></div><div class="chips" id="chRlen"></div></div>
+ <div class="row hide" id="swapRow" style="margin-top:12px"><button class="btn gl" style="flex:1" onclick="swapBases(this)"><svg class="i" viewBox="0 0 24 24"><path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg>Zamień strony baz · wszystkie bazy</button></div>
 </div>
 
-<!-- ustawienia -->
-<div class="card" id="cSet">
- <div class="lbl"><svg class="i" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>Ustawienia<span class="r" id="sFor"></span></div>
- <div class="q"><div class="qlab">Tryb</div><div class="modes" id="modes"></div></div>
- <div class="q" id="qTeam"><div class="qlab">Drużyna bazy (tryb BAZA DRUŻYNY)</div><div class="chips" id="chTeam" style="display:grid;grid-template-columns:repeat(4,1fr)"></div></div>
- <div class="q"><div class="qlab">Moc IR<span class="v" id="vPow"></span></div><div class="chips g7" id="chPow"></div></div>
- <div class="q"><div class="qlab">Wysyłka co</div><div class="chips" id="chInt"></div></div>
- <div class="q" id="qChg"><div class="qlab">Ładunki na rundę</div><div class="chips" id="chChg"></div></div>
- <div class="q" id="qRad"><div class="qlab">Radiacja (HP na wysyłkę)</div><div class="chips" id="chRad"></div></div>
- <div class="q"><div class="qlab">Jasność paska<span class="v" id="vBri"></span></div><div class="chips" id="chBri"></div></div>
- <div class="q"><div class="qlab">Wygaszanie paska przy STOP</div><div class="chips" id="chSlp"></div></div>
- <div class="q">
-  <div class="tg"><span>Dźwięki (brzęczyk)</span><div class="sw" id="swBp" onclick="tgl('beep','bp')"></div></div>
-  <div class="tg"><span>Dżingiel przy włączaniu</span><div class="sw" id="swJg" onclick="tgl('jg','jg')"></div></div>
-  <div class="tg"><span>Blokada górnego przycisku w rundzie</span><div class="sw" id="swLk" onclick="tgl('lock','lk')"></div></div>
+<!-- 3. APTECZKI (przeglad floty, klik = wybor celu) -->
+<div class="card" id="cList">
+ <div class="lbl"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg>Apteczki<span class="r" id="lInfo">dotknij, by zmieniać tylko ją</span></div>
+ <div id="list"><div class="empty" id="lEmpty">Czekam na apteczki… (zgłaszają się co 2,5 s).<br>Apteczka pojawi się tu, gdy ma internet i ten sam klucz grupy.</div></div>
+ <div class="lmore hide" id="lMore"><span id="lMoreT"></span><button class="btn sm" id="lMoreB" onclick="listOpen=!listOpen;render()">Pokaż wszystkie</button></div>
+</div>
+
+<!-- 4. PASEK CELU (przyklejony, jeden rzad) -->
+<div class="tbar" id="tbar">
+ <span class="sr" id="tWho" aria-live="polite">CAŁĄ GRUPĘ</span>
+ <div class="trow"><button class="sc grp act" id="scAll" onclick="pick('*')"><span class="tx"><small class="cap">Zmieniasz</small><span class="lb">Cała grupa</span></span></button><div class="scope" id="scope"></div></div>
+</div>
+
+<!-- 5. WSZYSTKO PONIZEJ DOTYCZY WYBRANEGO CELU -->
+<div class="scoped" id="scoped">
+ <div class="warns hide" id="tWarn" style="margin:0"></div>
+
+ <div class="card hide" id="cNone"><div class="empty" id="cNoneT" style="text-align:left;padding:0">Brak apteczek do sterowania.</div></div>
+
+ <!-- wybrana apteczka – szczegoly -->
+ <div class="card scp hide" id="cOne">
+  <div class="lbl"><svg class="i" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><span id="oName" class="nmx">VA-00</span><span class="tag hide" id="oSync">nadaje rytm grupie</span><span class="r" id="oSt"></span></div>
+  <div class="tiles">
+   <div class="tile"><div class="k">Bateria</div><div class="v" id="oBat">-</div></div>
+   <div class="tile"><div class="k">Tryb</div><div class="v" id="oWm" style="font-size:19px">-</div></div>
+   <div class="tile"><div class="k" id="oChgK">Ładunki</div><div class="v" id="oChg">-</div></div>
+   <div class="tile"><div class="k">Nadań IR</div><div class="v" id="oCr">-</div></div>
+  </div>
+  <div class="meta" id="oMeta"></div>
+  <div class="meta rst" id="oRst" style="margin-top:4px"></div>
  </div>
- <div class="note">Każda zmiana od razu trafia do wybranej apteczki albo całej grupy. Podświetlone wartości to obecne ustawienie; w grupie podświetla się tylko to, co wszystkie mają tak samo.</div>
+
+ <!-- kopiowanie ustawien (tylko przy jednej apteczce) – UX r2: zaraz pod karta wybranej apteczki -->
+ <details class="card gfix hide" id="cCopy"><summary><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg><span>Ustaw całą grupę jak <span id="cpFrom">VA-00</span><small class="h" id="cpDiff" style="display:block;font-weight:600;font-size:12px;color:var(--mut)"></small></span><span class="badge g">→ cała grupa</span></summary><div class="in">
+  <!-- UX r3: te same pakiety i nazwy co w panelu apteczki („Ustaw całą grupę jak …”), przy kazdym podglad roznic -->
+  <div class="note" style="margin:0 0 8px">Zaznacz, co skopiować z <b id="cpFrom2">VA-00</b> na pozostałe apteczki online. Drużyna bazy i efekt Fun zostają bez zmian.</div>
+  <label class="cb"><input type="checkbox" id="cpA" checked><span>Tryb<small id="cpAs"></small></span></label>
+  <label class="cb"><input type="checkbox" id="cpP"><span>Zasięg (moc IR)<small id="cpPs"></small></span></label>
+  <label class="cb"><input type="checkbox" id="cpB"><span>Wysyłka co<small id="cpBs"></small></span></label>
+  <label class="cb"><input type="checkbox" id="cpC"><span>Ładunki i radiacja<small id="cpCs"></small></span></label>
+  <label class="cb"><input type="checkbox" id="cpD"><span>Dźwięki i jasność<small id="cpDs"></small></span></label>
+  <label class="cb"><input type="checkbox" id="cpF"><span>Blokada przycisku i wygaszanie<small id="cpFs"></small></span></label>
+  <label class="cb"><input type="checkbox" id="cpE"><span>Ustawienia bazy (ochrona, leczenie, zasięgi)<small id="cpEs"></small></span></label>
+  <div class="note" id="cpSum"></div>
+  <button class="btn gl" id="bCopy" style="width:100%;margin-top:10px" onclick="copyToGroup(this)">Skopiuj na całą grupę</button>
+ </div></details>
+
+ <!-- akcje -->
+ <div class="card scp" id="cAct">
+  <div class="lbl"><svg class="i" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9z"/></svg>Akcje<span class="badge s scopeB">Cała grupa</span></div>
+  <div class="acts">
+   <button class="btn" data-a="respawn" onclick="act('respawn',this)"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Respawn</button>
+   <button class="btn" data-a="ammo" onclick="act('ammo',this)"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="9" width="4" height="11" rx="1"/><rect x="10" y="9" width="4" height="11" rx="1"/><rect x="16" y="9" width="4" height="11" rx="1"/><path d="M4 9l2-5 2 5M10 9l2-5 2 5M16 9l2-5 2 5"/></svg>Amunicja</button>
+   <button class="btn" data-a="heal" onclick="act('heal',this)"><svg class="i" viewBox="0 0 24 24"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg>Leczenie</button>
+   <button class="btn" data-a="healammo" onclick="act('healammo',this)"><svg class="i" viewBox="0 0 24 24"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/><path d="M12 9v6M9 12h6"/></svg>Leczenie + amunicja</button>
+   <button class="btn" data-a="rad" onclick="act('rad',this)"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M12 10V3a9 9 0 0 1 7.8 4.5L13.7 11M10.3 11L4.2 7.5A9 9 0 0 1 12 3M13.7 13l6.1 3.5A9 9 0 0 1 12 21v-7M10.3 13l-6.1 3.5A9 9 0 0 0 12 21"/></svg>Radiacja</button>
+   <button class="btn" data-a="recharge" id="bRech" onclick="act('recharge',this)"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5M12 8v8M8 12h8"/></svg>Uzupełnij ładunki</button>
+  </div>
+  <div class="sublbl">Apteczka</div>
+  <div class="acts">
+   <button class="btn s2" id="bFind" onclick="act('find',this)"><svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span id="bFindT">Znajdź (syrena 30 s)</span></button>
+   <button class="btn s2" id="bSleep" onclick="act('sleep',this)"><svg class="i" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span id="bSleepT">Uśpij wszystkie</span></button>
+   <button class="btn s2" id="bWake" onclick="act('wake',this)"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span id="bWakeT">Obudź wszystkie</span></button>
+   <button class="btn s2" id="bKill" onclick="act('kill',this)"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Ochrona bazy – teraz</button>
+  </div>
+  <div class="note" id="aNote">Respawn, amunicja, leczenie i radiacja – tylko w trakcie rundy.</div>
+ </div>
+
+ <!-- ustawienia gry -->
+ <div class="card scp" id="cSet">
+  <div class="lbl"><svg class="i" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>Ustawienia gry<span class="badge s scopeB">Cała grupa</span></div>
+  <div>
+   <div class="q"><div class="qlab">Tryb<span class="v" id="vWm"></span></div><div class="modes" id="modes"></div></div>
+   <!-- UX r2: grupa z czescia baz – druzyne i zasiegi bazy ustawia sie po wybraniu bazy -->
+   <div class="q hide" id="qBaseHint"><div class="qlab">Bazy drużyn<span class="h">drużynę i zasięgi bazy ustawisz po wybraniu bazy</span></div><div class="row" id="baseBtns"></div><div class="note" style="margin-top:6px">Zasięg i ładunki niżej zmieniają tylko apteczki, które nie są bazami.</div></div>
+   <div class="q hide" id="qTeam"><div class="qlab"><span id="lTeam">Drużyna bazy</span><span class="v" id="vTeam"></span></div><div class="chips g4" id="chTeam"></div><div class="note hide" id="nTeam"></div></div>
+   <div class="hide" id="qBase">
+    <div class="q"><div class="qlab">Zasięg respawnu drużyny 1–7<span class="h">1 – blisko · 7 – daleko</span><span class="v" id="vPwr"></span></div><div class="chips g7" id="chPwr"></div></div>
+    <details class="sd" id="dTk"><summary>Ochrona bazy<span class="h" id="sTk"></span></summary><div class="in">
+     <div class="q"><div class="chips" id="chTk"></div></div>
+     <div id="wTk">
+      <div class="q"><div class="qlab">Kogo<span class="v" id="vTka"></span></div><div class="chips" id="chTka"></div></div>
+      <div class="q" id="wThu"><div class="qlab">Obrażenia<span class="v" id="vThu"></span></div><div class="chips" id="chThu"></div></div>
+      <div class="q"><div class="qlab">Zasięg ochrony 1–7<span class="h">mniejszy niż respawn</span><span class="v" id="vPwk"></span></div><div class="chips g7" id="chPwk"></div></div>
+      <div class="q"><div class="qlab">Ochrona co<span class="v" id="vTki"></span></div><div class="chips" id="chTki"></div></div>
+     </div>
+    </div></details>
+    <details class="sd" id="dTh"><summary>Leczenie przy respawnie<span class="h" id="sTh"></span></summary><div class="in">
+     <div class="q"><div class="chips" id="chTh"></div></div>
+     <div class="q" id="wTh"><div class="qlab">Zasięg leczenia 1–7<span class="v" id="vPwh"></span></div><div class="chips g7" id="chPwh"></div></div>
+    </div></details>
+    <details class="sd" id="dTa"><summary>Amunicja przy respawnie<span class="h" id="sTa"></span></summary><div class="in">
+     <div class="q"><div class="chips" id="chTa"></div></div>
+     <div class="q" id="wTa"><div class="qlab">Zasięg amunicji 1–7<span class="v" id="vPwa"></span></div><div class="chips g7" id="chPwa"></div></div>
+    </div></details>
+    <div class="note hide" id="nBase"></div>
+   </div>
+   <div class="q" id="qPow"><div class="qlab">Zasięg (moc IR) 1–7<span class="h">1 – blisko · 7 – daleko</span><span class="v" id="vPow"></span></div><div class="chips g7" id="chPow"></div></div>
+   <div class="q"><div class="qlab">Wysyłka co<span class="v" id="vInt"></span></div><div class="chips" id="chInt"></div></div>
+   <div class="q" id="qChg"><div class="qlab">Ładunki na rundę<span class="h">zmiana od razu uzupełnia ładunki</span><span class="v" id="vChg"></span></div><div class="chips" id="chChg"></div></div>
+   <div class="q" id="qRad"><div class="qlab">Obrażenia radiacji<span class="h">HP na wysyłkę</span><span class="v" id="vRad"></span></div><div class="chips" id="chRad"></div></div>
+  </div>
+  <div class="note" id="sNote">Chcesz skopiować ustawienia jednej apteczki na resztę? Wybierz ją z listy → „Ustaw całą grupę jak …”.</div>
+ </div>
+
+ <!-- ustawienia apteczki (dzwieki, jasnosc, wygaszanie, blokada) -->
+ <details class="card scp" id="cBar"><summary><svg class="i" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>Ustawienia apteczki<span class="badge s scopeB">Cała grupa</span></summary><div class="in">
+  <div class="note" style="margin:0 0 4px">Dźwięki, jasność, wygaszanie, blokada przycisku.</div>
+  <div class="q"><div class="qlab">Jasność paska<span class="v" id="vBri"></span></div><div class="chips" id="chBri"></div></div>
+  <div class="q"><div class="qlab">Wygaszanie paska po STOP<span class="v" id="vSlp"></span></div><div class="chips" id="chSlp"></div></div>
+  <div class="q">
+   <div class="tg" id="tgBp" onclick="tgl('beep','bp',this)"><span>Dźwięki (brzęczyk)<span class="mxt"></span></span><div class="sw"></div><div class="mixask hide"><button class="btn sm" onclick="tglSet(event,'beep',1)">Włącz wszystkim</button><button class="btn sm" onclick="tglSet(event,'beep',0)">Wyłącz wszystkim</button></div></div>
+   <div class="tg" id="tgJg" onclick="tgl('jg','jg',this)"><span>Dżingiel przy włączaniu<span class="mxt"></span></span><div class="sw"></div><div class="mixask hide"><button class="btn sm" onclick="tglSet(event,'jg',1)">Włącz wszystkim</button><button class="btn sm" onclick="tglSet(event,'jg',0)">Wyłącz wszystkim</button></div></div>
+   <div class="tg" id="tgLk" onclick="tgl('lock','lk',this)"><span>Blokada przycisku na apteczce w rundzie<span class="mxt"></span></span><div class="sw"></div><div class="mixask hide"><button class="btn sm" onclick="tglSet(event,'lock',1)">Włącz wszystkim</button><button class="btn sm" onclick="tglSet(event,'lock',0)">Wyłącz wszystkim</button></div></div>
+  </div>
+ </div></details>
+
+ <!-- fun -->
+ <details class="card scp" id="cFun"><summary><svg class="i" viewBox="0 0 24 24"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8zM19 14l.9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9z"/></svg>Efekty paska (Fun)<span class="badge s scopeB">Cała grupa</span><span class="tag hide" id="funOn"></span></summary><div class="in">
+  <div class="modes" id="funs"></div>
+  <div class="note">Gra działa dalej – stan gry pokazuje dioda baterii. Stroboskop: uwaga na osoby wrażliwe na migające światło. Efekty od „Bicie serca” wymagają firmware 1.0.9.</div>
+ </div></details>
 </div>
 
-<!-- lista -->
-<div class="card">
- <div class="lbl"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg>Apteczki<span class="r" id="lInfo"></span></div>
- <div id="list"><div class="empty">Czekam na apteczki… (zgłaszają się co 2,5 s)</div></div>
-</div>
-
-<details class="card"><summary>Log</summary><div class="in"><pre id="log">-</pre></div></details>
+<details class="card" id="cLog"><summary>Firmware, diagnostyka i log</summary><div class="in"><div class="meta" id="diag" style="margin:0 0 8px"></div><pre id="log">-</pre></div></details>
 <div class="foot">VANGUARD ARSENAL · VA RESPAWN 2026 · panel zdalny</div>
 </div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toastT"></span><button class="btn sm hide" id="toastU">Cofnij</button></div>
 
 <script>
-var cli=null,devs={},logs=[],target='*',rlen=0,rEndLocal=0,setupOpen=false,tTo=0;
-var WS=['Respawn AUTO','Respawn RĘCZNY','AUTO + amunicja','AUTO + leczenie + amunicja','RADIACJA','BAZA DRUŻYNY'],WSS=['AUTO','RĘCZNY','AUTO+amo','AUTO+lecz+amo','RADIACJA','BAZA'];
-var TN=['Czerwoni','Niebiescy','Żółci','Zieloni'],TC=['#ef4444','#3b82f6','#eab308','#22c55e'];
-var MC=['#1ab9e6','#cbd5e1','#eab308','#22c55e','#a855f7','#f43f5e'];
-var FUN=['Wyłączone','Dyskoteka','Strobo','Policja','Warning','Rainbow','Bicie serca','Ogień','Toksyczny','Burza','Skaner','Iskierki','Oddech'],FUNC=['#64748b','#e879f9','#f8fafc','#3b82f6','#f97316','#22c55e','#ef4444','#fb923c','#a3e635','#6366f1','#dc2626','#fcd34d','#1ab9e6'];
-var OPT={rlen:[[0,'∞'],[5,'5'],[10,'10'],[15,'15'],[20,'20'],[30,'30'],[45,'45'],[60,'60 min']],
- power:[[1,'1'],[2,'2'],[3,'3'],[4,'4'],[5,'5'],[6,'6'],[7,'7']],
- int:[[1000,'1 s'],[2000,'2 s'],[3000,'3 s'],[5000,'5 s'],[10000,'10 s'],[20000,'20 s']],
+/* UX r2: wszystkie teksty z sieci (nazwy, fw) tylko przez textContent; render() nie przebudowuje elementow klikalnych */
+/* UX r3: mapy kluczowane nazwami apteczek bez prototypu (nazwy „constructor”, „toString”, „__proto__” nie psuja panelu) */
+function M(){return Object.create(null)}
+var cli=null,devs=M(),logs=[],target='*',rlenSel=null,rlenAt=0,rEndLocal=0,setupOpen=false,tTo=0,pend=[],findT=M(),findAt=M(),diagI=M(),rows=M(),scs=M(),bbs=M(),listOpen=false,discAt=0,reconAt=0,prevDisc=0,rq=0;
+/* UX r3: przyczyna restartu (esp_reset_reason z HB `rst` albo z DIAG `rr`) */
+var RST={0:'nieznana',1:'włączenie zasilania',2:'przycisk reset',3:'programowy (restart, aktualizacja)',4:'błąd programu',5:'watchdog (zawieszenie)',6:'watchdog (zawieszenie)',7:'watchdog (zawieszenie)',8:'wybudzenie',9:'spadek napięcia',10:'SDIO'},
+ RSTS={4:'błąd',5:'watchdog',6:'watchdog',7:'watchdog',9:'spadek napięcia'},RST_RECENT=60;
+var WS=['Respawn AUTO','Respawn RĘCZNY','AUTO + amunicja','AUTO + leczenie + amunicja','Radiacja','Baza drużyny'],WSS=['AUTO','RĘCZNY','AUTO + amunicja','AUTO + lecz. + amun.','Radiacja','Baza'];
+var TN=['Czerwoni','Niebiescy','Żółci','Zieloni'],TNG=['Czerwonych','Niebieskich','Żółtych','Zielonych'],TC=['#ef4444','#3b82f6','#eab308','#22c55e'],TCL=['#f87171','#60a5fa','#facc15','#4ade80'];
+/* UX r2: kolory trybow nie koliduja z kolorami zakresu (zloty/cyjan) ani z druzynami; baza = kolor jej druzyny */
+var MC=['#e2e8f0','#94a3b8','#fb923c','#2dd4bf','#a855f7','#64748b'],BASEDOT='conic-gradient(#ef4444 0 25%,#3b82f6 0 50%,#eab308 0 75%,#22c55e 0)';
+var FUN=['Wyłączone','Dyskoteka','Stroboskop','Policja','Kogut','Tęcza','Bicie serca','Ogień','Toksyczny','Burza','Skaner','Iskierki','Oddech'],FUNC=['#64748b','#e879f9','#f8fafc','#3b82f6','#f97316','#22c55e','#ef4444','#fb923c','#a3e635','#6366f1','#dc2626','#fcd34d','#1ab9e6'];
+var P7=[[1,'1'],[2,'2'],[3,'3'],[4,'4'],[5,'5'],[6,'6'],[7,'7']];
+var OPT={rlen:[[0,'∞'],[5,'5'],[10,'10'],[15,'15'],[20,'20'],[30,'30'],[45,'45'],[60,'60']],
+ power:P7,int:[[1000,'1 s'],[2000,'2 s'],[3000,'3 s'],[5000,'5 s'],[10000,'10 s'],[20000,'20 s']],
  chg:[[0,'∞'],[10,'10'],[20,'20'],[40,'40'],[80,'80'],[200,'200']],
- rad:[[10,'10'],[25,'25'],[50,'50'],[100,'100']],
+ rad:[[10,'10 HP'],[25,'25 HP'],[50,'50 HP'],[100,'100 HP']],
  bri:[[10,'10'],[25,'25'],[47,'47'],[80,'80'],[120,'MAX']],
- slp:[[0,'nigdy'],[5,'5 min'],[10,'10 min'],[30,'30 min']]};
+ slp:[[0,'nigdy'],[5,'5 min'],[10,'10 min'],[30,'30 min']],
+ team:[[0,'Czerwoni'],[1,'Niebiescy'],[2,'Żółci'],[3,'Zieloni']],
+ tk:[[0,'Wył.'],[1,'Zabij'],[2,'Rań']],tka:[[0,'Drużyna przeciwna'],[1,'Wszystkie inne']],thu:[[10,'10 HP'],[25,'25 HP'],[50,'50 HP'],[100,'100 HP']],
+ tki:[[1000,'1 s'],[2000,'2 s'],[3000,'3 s'],[5000,'5 s']],th:[[0,'Wył.'],[10,'+10'],[25,'+25'],[50,'+50'],[100,'+100']],ta:[[0,'Wył.'],[1,'Pełna amunicja']]};
+/* klucz CFG -> pole w HB (do potwierdzen z apteczek i cofania) */
+var HBF={wm:'wm',power:'power',int:'int',chg:'chm',rad:'rad',bri:'bri',slp:'slp',beep:'bp',jg:'jg',lock:'lk',team:'tm',fun:'fun',rlen:'rlm',
+ tkill:'tk',tkall:'tka',tkmode:'tkm',thurt:'thu',theal:'th',thp:'thp',tammo:'ta',pwr:'pwr',pwk:'pwk',pwh:'pwh',pwa:'pwa',tkint:'tki'};
+var UNDO={power:1,int:1,rad:1,bri:1,slp:1,beep:1,jg:1,lock:1,fun:1,pwr:1,pwk:1,pwh:1,pwa:1,thurt:1,tkint:1,tkall:1};
+var BASEK={team:1,tkill:1,tkall:1,tkmode:1,thurt:1,theal:1,thp:1,tammo:1,pwr:1,pwk:1,pwh:1,pwa:1,tkint:1};
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function L(s){logs.unshift(new Date().toLocaleTimeString()+'  '+s);logs=logs.slice(0,60);$('log').textContent=logs.join('\n')}
+function txt(e,s){if(e&&e.textContent!==s)e.textContent=s}
+function cl(e,c,on){if(e&&e.classList.contains(c)!==!!on)e.classList.toggle(c,!!on)}
+function L(s){logs.unshift(new Date().toLocaleTimeString()+'  '+s);logs=logs.slice(0,80);$('log').textContent=logs.join('\n')}
 function F(m,k){var r=(';'+m).match(new RegExp(';'+k+'=([^;]*)'));return r?r[1]:''}
 function N(m,k){var v=F(m,k);return v===''?null:+v}
-function toast(t){var e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(tTo);tTo=setTimeout(function(){e.classList.remove('show')},1800)}
 function ls(k,v){try{if(v===undefined)return localStorage.getItem('va_'+k);localStorage.setItem('va_'+k,v)}catch(e){return null}}
+function fmt(s){s=Math.max(0,s|0);return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
+function secTxt(s){s=Math.max(0,Math.round(s));return s<90?s+' s':(s<5400?Math.round(s/60)+' min':Math.round(s/3600)+' godz.')}
+function agoTxt(d){return d?secTxt(((discAt||Date.now())-d.t)/1000):'?'}
+function bcol(b){return b>=60?'var(--ok)':(b>=25?'var(--warn)':'var(--crit)')}
+function names(a){return a.map(function(d){return d.name}).join(', ')}
+function andJoin(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' i '+a[a.length-1]}
+function isBase(d){return d.wm===5}
+function nb(d){return d.wm!==5}
+function dotCol(d){return isBase(d)?(d.tm!=null&&TC[d.tm]?TC[d.tm]:BASEDOT):(MC[d.wm]||'#64748b')}
+function sec(ms){return (ms/1000)+' s'}
+/* UX r3: brak pola nigdy jako „null”/„undefined” */
+function V(x,suf){return x==null||x!==x?'—':x+(suf||'')}
+function wsS(d){return WSS[d.wm]||(d.wm==null?'—':'tryb '+d.wm)}
+function funN(v){return FUN[v]||('efekt '+v)}
+function lowBat(d){return d.batt!=null&&d.batt<25}
+/* UX r3: tryb Baza drużyny wymaga firmware 1.0.9+ (starsze przycinaja wm=5 do Radiacji) */
+function fwNum(fw){var m=String(fw||'').match(/^(\d+)\.(\d+)\.(\d+)/);return m?[+m[1],+m[2],+m[3]]:null}
+function baseOk(d){var v=fwNum(d.fw);if(!v)return d.tm!=null;return v[0]!==1?v[0]>1:(v[1]!==0?v[1]>0:v[2]>=9)}
+/* UX r3: syrena – stan z HB (pole fd); tuz po wlasnym poleceniu (4 s) i dla starszego fw – lokalny zegar */
+function newFw(d){return d.fd!=null||d.pwr!=null}
+function sirenOn(d){var n=Date.now(),loc=(findT[d.name]||0)>n;if(d.fd==null||n-(findAt[d.name]||0)<4000)return loc;return d.fd===1}
+/* UX r3: czas pracy i przyczyna restartu (HB up/rst; starsze: DIAG up/rr co 60 s; brak = null) */
+function rstInfo(d){if(d.up!=null)return {up:d.up,t:d.t,rst:d.rst};var g=diagI[d.name];return g&&g.up!=null?{up:g.up,t:g.t,rst:g.rst}:null}
+function upMin(i){return i.up+Math.max(0,((discAt||Date.now())-i.t)/60000)}
+function minTxt(m){m=Math.max(0,Math.floor(m));return m<90?m+' min':Math.floor(m/60)+' godz. '+(m%60)+' min'}
+function rstBad(i){return !!i&&i.rst!=null&&!!RSTS[i.rst]&&upMin(i)<RST_RECENT}
+
+/* --- toast z zakresem (+ opcjonalnie Cofnij) --- */
+var undoFn=null;
+function toast(t,kind,undo,ms){var e=$('toast');txt($('toastT'),t);e.className='toast show'+(kind?' '+kind:'');undoFn=undo||null;cl($('toastU'),'hide',!undo);clearTimeout(tTo);tTo=setTimeout(function(){e.classList.remove('show');undoFn=null},ms||(undo?5000:3200))}
+$('toastU').onclick=function(){var f=undoFn;undoFn=null;$('toast').classList.remove('show');if(f)f()};
+function warn(t){toast(t,'warn',null,4200)}
+
+/* --- potwierdzenie dwuklikiem w 3 s (zamiast confirm()); UX r2: tresc mowi CO i DLA KOGO --- */
+function disarm(el){el._armT=0;el.classList.remove('armed')}
+function guard(el,need,msg){if(!need||!el)return true;
+ if(el._armT&&Date.now()<el._armT){disarm(el);return true}
+ document.querySelectorAll('.armed').forEach(disarm);
+ el._armT=Date.now()+3000;el.setAttribute('data-armmsg',msg||'Na pewno? Stuknij ponownie');el.classList.add('armed');
+ setTimeout(function(){if(el._armT&&Date.now()>=el._armT)disarm(el)},3050);return false}
 
 /* --- polaczenie --- */
 ['gk','url','usr'].forEach(function(k){var v=ls(k);if(v)$(k).value=v});
 (function(){var m=location.hash.replace(/^#/,'').match(/(?:^|&)g=([^&]+)/);if(m)$('gk').value=decodeURIComponent(m[1])})();
-var t0=ls('target');if(t0)target=t0;
+/* UX r1: cel NIE jest pamietany miedzy sesjami – po wejsciu zawsze cala grupa */
+try{localStorage.removeItem('va_target');localStorage.removeItem('va_rlen')}catch(e){}
+var broker='wait';
 function keepHash(){var g=$('gk').value.trim();if(g&&location.hash!=='#g='+encodeURIComponent(g)){try{history.replaceState(null,'','#g='+encodeURIComponent(g))}catch(e){}}}
 function topic(){return 'vaapteczki/'+$('gk').value.trim()+'/bus'}
-function setConn(cls,t){$('conn').className='pill '+cls;$('connT').textContent=t}
+function setConn(cls,t){broker=cls;txt($('brokerT'),'serwer: '+t);render()}
 function toggleSetup(force){setupOpen=force!==undefined?force:!setupOpen;$('setup').classList.toggle('hide',!setupOpen)}
+function sr(){if(!rq)rq=requestAnimationFrame(render)}   /* UX r2: najwyzej jeden render na klatke */
 function connect(){
  if(!$('gk').value.trim()){toggleSetup(true);$('cinfo').textContent='Podaj klucz grupy.';setConn('off','brak klucza');return}
  keepHash();['gk','url','usr'].forEach(function(k){ls(k,$(k).value)});
- if(cli)cli.end(true);devs={};render();setConn('wait','łączę…');
+ if(typeof mqtt==='undefined'){toggleSetup(true);$('cinfo').textContent='Nie wczytano biblioteki połączenia (brak internetu albo blokada unpkg.com). Odśwież stronę.';setConn('off','brak biblioteki');return}
+ /* UX r3: klucz grupy = czesc tematu MQTT – bez / + # ; i spacji (# subskrybowalby cudze grupy), min. 4 znaki */
+ if(!/^[^\/+#;\s]{4,64}$/.test($('gk').value.trim())){toggleSetup(true);$('cinfo').textContent='Klucz grupy: 4–40 znaków, bez spacji i znaków / + # ;';setConn('off','zły klucz');return}
+ if(cli)cli.end(true);devs=M();diagI=M();discAt=0;reconAt=0;resetDom();setConn('wait','łączę…');
  cli=mqtt.connect($('url').value.trim(),{clientId:'panel-'+Math.random().toString(16).slice(2,8),username:$('usr').value||undefined,password:$('pwd').value||undefined,reconnectPeriod:3000,connectTimeout:8000});
- cli.on('connect',function(){cli.subscribe(topic());setConn('on','połączono');toggleSetup(false);$('cinfo').textContent='';L('Połączono, grupa '+$('gk').value.trim())});
+ cli.on('connect',function(){cli.subscribe(topic());if(discAt){prevDisc=discAt;reconAt=Date.now()}discAt=0;setConn('on','połączono');toggleSetup(false);$('cinfo').textContent='';L('Połączono, grupa '+$('gk').value.trim())});
  cli.on('reconnect',function(){setConn('wait','łączę…')});
- cli.on('close',function(){setConn('off','rozłączono')});
+ /* UX r2: telefon bez internetu – zamrazamy stan zamiast oznaczac apteczki jako offline */
+ cli.on('close',function(){if(broker==='on'&&!discAt)discAt=Date.now();setConn('off','rozłączono')});
  cli.on('error',function(e){$('cinfo').textContent='Błąd: '+e.message;L('Błąd: '+e.message)});
  cli.on('message',function(t,p){var m=p.toString(),ty=m.split(';')[0];
-  if(ty==='HB'){var n=F(m,'name');if(!n)return;devs[n]={name:n,ip:F(m,'ip'),wm:N(m,'wm'),power:N(m,'power'),batt:N(m,'batt'),sync:N(m,'sync'),run:N(m,'run'),chl:N(m,'chl'),chm:N(m,'chm'),cr:N(m,'cr'),fw:F(m,'fw').replace('-pcbv6',''),zz:N(m,'zz'),
-    int:N(m,'int'),rad:N(m,'rad'),bri:N(m,'bri'),bp:N(m,'bp'),jg:N(m,'jg'),lk:N(m,'lk'),rl:N(m,'rl'),mv:N(m,'mv'),slp:N(m,'slp'),fun:N(m,'fun'),tm:N(m,'tm'),bs:N(m,'bs'),tk:N(m,'tk'),t:Date.now()};render()}
-  else if(F(m,'src')!=='panel')L(m.replace(/;id=[^;]*/,''))})}
-function send(m){if(!cli||!cli.connected){toast('Brak połączenia');return false}
+  if(ty==='HB'){var n=F(m,'name');if(!n)return;var d={name:n,ip:F(m,'ip'),wm:N(m,'wm'),power:N(m,'power'),batt:N(m,'batt'),sync:N(m,'sync'),run:N(m,'run'),chl:N(m,'chl'),chm:N(m,'chm'),cr:N(m,'cr'),fw:F(m,'fw').replace('-pcbv6',''),zz:N(m,'zz'),
+    int:N(m,'int'),rad:N(m,'rad'),bri:N(m,'bri'),bp:N(m,'bp'),jg:N(m,'jg'),lk:N(m,'lk'),rl:N(m,'rl'),mv:N(m,'mv'),slp:N(m,'slp'),fun:N(m,'fun'),tm:N(m,'tm'),bs:N(m,'bs'),tk:N(m,'tk'),rlm:N(m,'rlm'),
+    /* UX r2: ustawienia bazy w HB (nowy firmware); brak pola = starsza apteczka = „brak danych” (null), nie 0 */
+    pwr:N(m,'pwr'),pwk:N(m,'pwk'),pwh:N(m,'pwh'),pwa:N(m,'pwa'),tkm:N(m,'tkm'),tka:N(m,'tka'),th:N(m,'th'),thp:N(m,'thp'),ta:N(m,'ta'),tki:N(m,'tki'),thu:N(m,'thu'),
+    /* UX r3: syrena (fd), czas pracy w min (up), przyczyna restartu (rst); brak pola = null = „brak danych” */
+    fd:N(m,'fd'),up:N(m,'up'),rst:N(m,'rst'),t:Date.now()};
+    d.tkx=d.tk==null?null:(d.tk?(d.tkm==null?null:(d.tkm?2:1)):0);d.thx=d.th==null?null:(d.th?d.thp:0);
+    devs[n]=d;checkPend();sr()}
+  else{if(ty==='DIAG'){var dn=F(m,'name');if(dn)diagI[dn]={up:N(m,'up'),rst:N(m,'rr'),t:Date.now()}}
+   if(F(m,'src')!=='panel')L(m.replace(/;id=[^;]*/,''))}})}
+function send(m){if(!cli||!cli.connected){warn('Brak połączenia z internetem – nie wysłano');return false}
  var p=m.split(';'),full=p[0]+';src=panel'+(p.length>1?';'+p.slice(1).join(';'):'')+';id='+(Math.random()*4294967295>>>0).toString(16);
  cli.publish(topic(),full);L('→ '+full.replace(/;id=[^;]*/,''));return true}
 
-/* --- logika --- */
-function live(){var now=Date.now();return Object.values(devs).filter(function(d){return now-d.t<60000}).sort(function(a,b){return a.name<b.name?-1:1})}
-function online(d){return Date.now()-d.t<10000}
-function tgtName(){return target==='*'?'cała grupa':target}
-function sel(){var a=live().filter(online);return target==='*'?a:a.filter(function(d){return d.name===target})}
-function common(k){var a=sel();if(!a.length)return null;var v=a[0][k];for(var i=1;i<a.length;i++)if(a[i][k]!==v)return null;return v}
-function pick(t){target=t;ls('target',t);render()}
-function act(a){if(send('ACT;dst='+target+';a='+a))toast(({respawn:'Respawn',ammo:'Amunicja',heal:'Leczenie',healammo:'Leczenie + amunicja',rad:'Radiacja',recharge:'Doładowano ładunki',find:'Znajdź – syrena 30 s',sleep:'Usypiam',wake:'Budzę',swap:'Zamiana stron',kill:'Ochrona bazy'})[a]+' → '+tgtName())}
-function cfg(k,v,lab){if(send('CFG;dst='+target+';'+k+'='+v)){toast((lab||k)+' → '+tgtName());sel().forEach(function(d){var map={team:'tm',fun:'fun',wm:'wm',power:'power',int:'int',chg:'chm',rad:'rad',bri:'bri',slp:'slp',beep:'bp',jg:'jg',lock:'lk'};if(map[k])d[map[k]]=+v;if(k==='chg')d.chl=+v});render()}}
-function tgl(k,f){var v=common(f);cfg(k,v?0:1,{beep:'Dźwięki',jg:'Dżingiel',lock:'Blokada przycisku'}[k]+(v?' wył.':' wł.'))}
-function round(on){if(send('RUN;on='+on+';len='+rlen)){rEndLocal=on&&rlen?Date.now()+rlen*60000:0;toast(on?'START rundy – cała grupa':'KONIEC rundy – cała grupa')}}
-function chips(id,list,cur,fn){$(id).innerHTML=list.map(function(o){return '<button class="ch'+(cur===o[0]?' act':'')+'" onclick="'+fn+'('+o[0]+')">'+o[1]+'</button>'}).join('')}
-function bcol(b){return b>60?'var(--ok)':(b>25?'var(--warn)':'var(--crit)')}
-function fmt(s){s=Math.max(0,s|0);return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
-function setR(v){rlen=v;ls('rlen',v);render()}
-function setPow(v){cfg('power',v,'Moc '+v)}function setInt(v){cfg('int',v,'Co '+(v/1000)+' s')}
-function setChg(v){cfg('chg',v,v?('Ładunki '+v):'Ładunki bez limitu')}function setRad(v){cfg('rad',v,'Radiacja '+v+' HP')}
-function setBri(v){cfg('bri',v,'Jasność '+v)}function setSlp(v){cfg('slp',v,v?('Wygaszanie po '+v+' min'):'Bez wygaszania')}
-function setWm(v){cfg('wm',v,WS[v])}
-function setTeam(v){cfg('team',v,'Drużyna: '+TN[v])}
+/* --- logika celu --- */
+function all(){return Object.values(devs).sort(function(a,b){return a.name<b.name?-1:1})}   /* UX r1: apteczki nie znikaja z listy */
+function online(d){if(!d)return false;var n=Date.now();if(n-d.t<10000)return true;
+ if(discAt)return discAt-d.t<10000;                                         /* bez internetu: stan z chwili rozlaczenia */
+ return !!reconAt&&n-reconAt<6000&&prevDisc-d.t<10000}                      /* tuz po powrocie internetu: czekamy na HB */
+function onl(){return all().filter(online)}
+function grp(){return target==='*'}
+function rcpt(){return grp()?onl():(online(devs[target])?[devs[target]]:[])}   /* kto odbierze polecenie */
+function scopeOf(k){return (k==='power'||k==='chg')?'nb':(BASEK[k]?'b':'')}
+function rcptK(k){var r=rcpt(),s=scopeOf(k);return s==='nb'?r.filter(nb):(s==='b'?r.filter(isBase):r)}   /* UX r2: zasieg/ladunki nie dla baz */
+function scopeTxt(){var o=onl().length;return grp()?'cała grupa ('+o+')':target}
+function vals(f,l){return (l||rcpt()).map(function(d){return d[f]})}
+function common(f,l){var v=vals(f,l);if(!v.length)return null;for(var i=1;i<v.length;i++)if(v[i]!==v[0])return null;return v[0]}
+function mixed(f,l){var v=vals(f,l);for(var i=1;i<v.length;i++)if(v[i]!==v[0])return true;return false}
+function canSend(){if(!cli||!cli.connected)return 'Brak połączenia z internetem – nie wysłano';
+ if(grp()){if(!onl().length)return 'Brak apteczek online – nikt nie odbierze. Nie wysłano.';return ''}
+ var d=devs[target];if(!online(d))return target+' nie odpowiada od '+agoTxt(d)+' – nie wysłano. Wróć do całej grupy albo wybierz inną apteczkę.';return ''}
+function offTail(){if(!grp())return '';var off=all().filter(function(d){return !online(d)});return off.length?' · offline (nie dostanie): '+names(off):''}
+function pick(t){if(t!=='*'&&!devs[t])t='*';target=t;document.querySelectorAll('.armed').forEach(disarm);render();
+ var s=scs[t],bar=$('scope');if(s)bar.scrollLeft=Math.max(0,s.offsetLeft-bar.offsetLeft-(bar.clientWidth-s.offsetWidth)/2);else bar.scrollLeft=0;
+ if(t!=='*')toast('Zmieniasz teraz TYLKO '+t,null,null,1800);else toast('Zmieniasz teraz CAŁĄ GRUPĘ','g',null,1800)}
+/* UX r2: po wyborze z listy – plynnie do karty wybranej apteczki i Akcji */
+function toScoped(){var y=$('scoped').getBoundingClientRect().top+scrollY-$('tbar').offsetHeight-parseInt(getComputedStyle(document.documentElement).getPropertyValue('--hh'))-4;
+ var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;try{scrollTo({top:Math.max(0,y),behavior:rm?'auto':'smooth'})}catch(e){scrollTo(0,y)}}
 
-function setFun(v){cfg('fun',v,'Fun: '+FUN[v])}
-var r0=ls('rlen');if(r0!==null)rlen=+r0;
+/* --- potwierdzenia z apteczek (porownanie z kolejnymi HB, 6 s) --- */
+function addPend(checks,lab,el,undo,list){var r=list||rcpt();if(!r.length)return;
+ var p={checks:checks,names:r.map(function(d){return d.name}),lab:lab,t0:Date.now(),el:el,undo:undo,kind:grp()?'g':null};
+ pend=pend.filter(function(x){var same=JSON.stringify(Object.keys(x.checks))===JSON.stringify(Object.keys(checks));if(same&&x.el)x.el.classList.remove('pend');return !same});
+ if(el)el.classList.add('pend');pend.push(p)}
+function okFor(p,n){var d=devs[n];if(!d)return false;for(var k in p.checks){if(d[k]===null||d[k]===undefined)return null;if(d[k]!==p.checks[k])return false}return true}
+function checkPend(){var now=Date.now();pend=pend.filter(function(p){
+  var ok=[],no=[],unk=0;p.names.forEach(function(n){var r=okFor(p,n);if(r===null)unk++;if(r)ok.push(n);else no.push(n)});
+  var done=no.length===0,late=now-p.t0>6000;if(!done&&!late)return true;
+  if(p.el)p.el.classList.remove('pend');
+  var u=p.undo&&now-p.t0<9000?p.undo:null;
+  if(done)toast('✓ '+p.lab+' – potwierdziło '+ok.length+'/'+p.names.length,'ok',u);
+  else if(unk===p.names.length)toast(p.lab+' – wysłano (apteczki nie podają tej wartości)',p.kind,u);
+  else toast(p.lab+' – potwierdziło '+ok.length+'/'+p.names.length+' · brak: '+no.join(', '),'warn',u,6000);
+  return false})}
+setInterval(checkPend,500);
 
-function render(){
- var a=live(),on=a.filter(online);
+/* --- akcje --- */
+var ALAB={respawn:'Respawn',ammo:'Amunicja',heal:'Leczenie',healammo:'Leczenie + amunicja',rad:'Radiacja',recharge:'Uzupełnij ładunki',find:'Znajdź (syrena 30 s)',sleep:'Uśpij',wake:'Obudź',kill:'Ochrona bazy – teraz'};
+/* UX r2: syrena wl./wyl. jawnie (findon/findoff); starsze apteczki (bez nowych pol w HB) dostaja przelacznik find
+   UX r3: przy wylaczaniu starszy fw dostaje find TYLKO, gdy wg lokalnego zegara syrena nadal wyje (inaczej find by ja WLACZYL) */
+function sendFind(on,list){var r=list||rcpt(),nw=r.filter(newFw),old=r.filter(function(d){return !newFw(d)&&(on||(findT[d.name]||0)>Date.now())}),a=on?'findon':'findoff',all=!list&&grp(),ok=true;
+ if(!all){r.forEach(function(d){if(newFw(d))ok=send('ACT;dst='+d.name+';a='+a)&&ok;else if(old.indexOf(d)>=0)ok=send('ACT;dst='+d.name+';a=find')&&ok});return ok}
+ if(!old.length)return send('ACT;dst=*;a='+a);
+ if(!nw.length&&old.length===r.length)return send('ACT;dst=*;a=find');
+ if(nw.length&&!send('ACT;dst=*;a='+a))return false;old.forEach(function(d){send('ACT;dst='+d.name+';a=find')});return true}
+function markFind(list,on){var n=Date.now();list.forEach(function(d){findT[d.name]=on?n+30000:0;findAt[d.name]=n})}
+function sirensOff(el){if(!cli||!cli.connected)return warn('Brak połączenia z internetem – nie wysłano');var l=onl().filter(sirenOn);if(!l.length)return;
+ if(sendFind(false,l)){markFind(l,false);toast('Wyłącz syrenę → '+names(l),null);addPend({fd:0},'Wyłącz syrenę → '+names(l),null,null,l.filter(function(d){return d.fd!=null}));render()}}
+function act(a,el){
+ var err=canSend();if(err){warn(err);return}
+ var g=grp(),r=rcpt(),n=r.length,d=g?null:devs[target],fOn=r.some(sirenOn),need=false,msg='';
+ if(a==='sleep'){need=g||(d&&d.run);msg=g?'Uśpić CAŁĄ GRUPĘ ('+n+')? Kończy rundę. Stuknij ponownie':'Runda trwa! Uśpić '+target+'? Stuknij ponownie'}
+ else if(a==='find'&&!fOn){need=g;msg='Syrena 30 s na CAŁEJ GRUPIE ('+n+')? Stuknij ponownie'}
+ else if(a==='recharge'){need=g&&r.some(function(x){return x.run});msg='Uzupełnić ładunki CAŁEJ GRUPIE ('+n+')? Runda trwa. Stuknij ponownie'}
+ else if(a==='kill'){need=g;msg='Ochrona bazy – teraz na wszystkich bazach ('+r.filter(isBase).length+')? Stuknij ponownie'}
+ if(!guard(el,need,msg))return;
+ var lab=ALAB[a];
+ if(a==='find'){if(!sendFind(!fOn))return;markFind(r,!fOn);if(fOn)lab='Wyłącz syrenę'}
+ else if(!send('ACT;dst='+target+';a='+a))return;
+ if(g&&(a==='sleep'||a==='wake'))lab+=' wszystkie';
+ toast(lab+' → '+scopeTxt()+offTail(),g?'g':null);
+ if(a==='sleep'||a==='wake')addPend({zz:a==='sleep'?1:0},lab+' → '+scopeTxt(),el);
+ /* UX r3: syrena potwierdzana polem fd z HB (tylko apteczki, ktore je podaja) */
+ if(a==='find'){var fl=r.filter(function(x){return x.fd!=null});if(fl.length)addPend({fd:fOn?0:1},lab+' → '+scopeTxt(),el,null,fl)}
+ render()}
+function swapBases(el){if(!cli||!cli.connected)return warn('Brak połączenia z internetem – nie wysłano');var b=onl().filter(isBase);
+ if(!onl().length)return warn('Brak apteczek online – nikt nie odbierze. Nie wysłano.');
+ if(send('ACT;dst=*;a=swap'))toast('Zamiana stron baz → wszystkie bazy'+(b.length?' ('+names(b)+')':''),'g')}
+
+/* --- ustawienia: jedna albo kilka par klucz=wartosc --- */
+function cfgP(pairs,lab,el,chk){var err=canSend();if(err){warn(err);return}
+ var k0=pairs[0][0],g=grp(),R=rcptK(k0),oldB=[];
+ /* UX r3: Baza drużyny tylko dla fw 1.0.9+ (starszy zrobilby z wm=5 Radiacje) */
+ if(k0==='wm'&&+pairs[0][1]===5){oldB=R.filter(function(d){return !baseOk(d)});R=R.filter(baseOk);
+  if(!R.length){warn((oldB.length===1?oldB[0].name+' ma firmware '+V(oldB[0].fw)+' – tryb Baza drużyny wymaga firmware 1.0.9+':'Tryb Baza drużyny wymaga firmware 1.0.9+ ('+names(oldB)+')')+'. Nie wysłano.');return}}
+ var part=g&&R.length<rcpt().length;
+ if(!R.length){warn(lab+' – nie dotyczy wybranych apteczek. Nie wysłano.');return}
+ var anyRun=R.some(function(d){return d.run}),who=part?names(R):(g?'CAŁEJ GRUPY ('+R.length+')':target);
+ var need=g&&(k0==='wm'||k0==='team'||(k0==='chg'&&anyRun));
+ var msg=k0==='team'?lab+' dla WSZYSTKICH baz ('+R.length+')? Stuknij ponownie':(k0==='chg'?lab+' dla '+who+'? Runda trwa – uzupełni ładunki. Stuknij ponownie':lab+' dla '+who+'? Stuknij ponownie');
+ if(!guard(el,need,msg))return;
+ var f0=HBF[k0],prev=R.map(function(d){return [d.name,d[f0]]}),body=pairs.map(function(p){return p[0]+'='+p[1]}).join(';');
+ var dsts=!g?[target]:(part?R.map(function(d){return d.name}):['*']);
+ for(var i=0;i<dsts.length;i++)if(!send('CFG;dst='+dsts[i]+';'+body))return;
+ var sc=part?names(R)+(scopeOf(k0)==='nb'?' (bez baz)':'')+(oldB.length?' (bez '+names(oldB)+' – wymaga firmware 1.0.9+)':''):scopeTxt(),full=lab+' → '+sc,undo=null;
+ if(pairs.length===1&&UNDO[k0]&&prev.every(function(p){return p[1]!==null&&p[1]!==undefined})){undo=function(){var same=prev.every(function(p){return p[1]===prev[0][1]});
+   if(g&&!part&&same)send('CFG;dst=*;'+k0+'='+prev[0][1]);else prev.forEach(function(p){send('CFG;dst='+p[0]+';'+k0+'='+p[1])});
+   toast('Cofnięto: '+lab+' → '+sc,g?'g':null)}}
+ toast(full+' · czekam na potwierdzenie…'+(part?'':offTail()),g?'g':null,undo);
+ if(!chk){chk={};pairs.forEach(function(p){var f=HBF[p[0]];if(f)chk[f]=+p[1]})}
+ if(Object.keys(chk).length)addPend(chk,full,el,undo,R)}
+function cfg(k,v,lab,el){cfgP([[k,v]],lab,el)}
+function tgl(k,f,row){var m=mixed(f),ask=row.querySelector('.mixask');
+ if(m){var err=canSend();if(err){warn(err);return}ask.classList.toggle('hide');return}
+ var v=common(f);cfg(k,v?0:1,{beep:'Dźwięki',jg:'Dżingiel',lock:'Blokada przycisku'}[k]+(v?' wył.':' wł.'),row.querySelector('.sw'))}
+function tglSet(ev,k,v){ev.stopPropagation();var row=ev.target.closest('.tg');row.querySelector('.mixask').classList.add('hide');
+ cfg(k,v,{beep:'Dźwięki',jg:'Dżingiel',lock:'Blokada przycisku'}[k]+(v?' wł. wszystkim':' wył. wszystkim'),row.querySelector('.sw'))}
+function setPow(v,el){cfg('power',v,'Zasięg '+v,el)}function setInt(v,el){cfg('int',v,'Wysyłka co '+(v/1000)+' s',el)}
+function setChg(v,el){cfg('chg',v,v?('Ładunki '+v):'Ładunki bez limitu',el)}function setRad(v,el){cfg('rad',v,'Obrażenia radiacji '+v+' HP',el)}
+function setBri(v,el){cfg('bri',v,'Jasność '+(v>=120?'MAX':v),el)}function setSlp(v,el){cfg('slp',v,v?('Wygaszanie po '+v+' min'):'Bez wygaszania',el)}
+function setWm(v,el){cfg('wm',v,'Tryb '+WS[v],el)}
+function setTeam(v,el){cfg('team',v,'Drużyna '+TN[v],el)}
+function setFun(v,el){cfg('fun',v,'Fun: '+FUN[v],el)}
+/* UX r2: ustawienia bazy (klucze z applyCfg) */
+function setPwr(v,el){cfg('pwr',v,'Zasięg respawnu '+v,el)}function setPwk(v,el){cfg('pwk',v,'Zasięg ochrony '+v,el)}
+function setPwh(v,el){cfg('pwh',v,'Zasięg leczenia '+v,el)}function setPwa(v,el){cfg('pwa',v,'Zasięg amunicji '+v,el)}
+function setTk(v,el){cfgP(v?[['tkill',1],['tkmode',v-1]]:[['tkill',0]],'Ochrona bazy: '+OPT.tk[v][1],el,v?{tk:1,tkm:v-1}:{tk:0})}
+function setTka(v,el){cfg('tkall',v,'Ochrona: '+OPT.tka[v][1],el)}function setThu(v,el){cfg('thurt',v,'Obrażenia ochrony '+v+' HP',el)}
+function setTki(v,el){cfg('tkint',v,'Ochrona co '+sec(v),el)}
+function setTh(v,el){cfgP(v?[['theal',1],['thp',v]]:[['theal',0]],v?'Leczenie +'+v+' HP':'Leczenie wył.',el,v?{th:1,thp:v}:{th:0})}
+function setTa(v,el){cfg('tammo',v,v?'Amunicja przy respawnie wł.':'Amunicja przy respawnie wył.',el)}
+function funOffAll(el){if(!cli||!cli.connected)return warn('Brak połączenia z internetem – nie wysłano');if(send('CFG;dst=*;fun=0'))toast('Fun wyłączony → wszystkie apteczki','g')}
+/* UX r3: pakiety jak w panelu apteczki (what=m,p,i,c,s,l,t w firmware); [id checkboxa, nazwa, [[klucz CFG, pole HB]]]
+   jit (rozrzut wysylki) nie jest w HB, wiec panel zdalny go nie kopiuje */
+var CPK=[['cpA','Tryb',[['wm','wm']]],['cpP','Zasięg (moc IR)',[['power','power']]],['cpB','Wysyłka co',[['int','int']]],['cpC','Ładunki i radiacja',[['chg','chm'],['rad','rad']]],
+ ['cpD','Dźwięki i jasność',[['beep','bp'],['jg','jg'],['bri','bri']]],['cpF','Blokada przycisku i wygaszanie',[['lock','lk'],['slp','slp']]],
+ ['cpE','Ustawienia bazy (ochrona, leczenie, zasięgi)',[['tkill','tk'],['tkall','tka'],['tkmode','tkm'],['thurt','thu'],['theal','th'],['thp','thp'],['tammo','ta'],['pwr','pwr'],['pwk','pwk'],['pwh','pwh'],['pwa','pwa'],['tkint','tki']]]];
+function cpOthers(d){return onl().filter(function(x){return x.name!==d.name})}
+/* null = brak danych u zrodla; inaczej {d:[rozne],u:czy ktos nie podaje} */
+function cpDiff(pk,d,ps){var F=pk[2].filter(function(x){return d[x[1]]!=null});if(!F.length)return null;var df=[],u=0;
+ ps.forEach(function(p){var e=true;F.forEach(function(x){if(p[x[1]]==null)u=1;else if(p[x[1]]!==d[x[1]])e=false});if(!e)df.push(p.name)});return {d:df,u:u}}
+function cpSel(){return CPK.filter(function(k){return $(k[0]).checked})}
+function cpUpd(d){var ps=cpOthers(d),nd=0;CPK.forEach(function(k){var r=cpDiff(k,d,ps),s=$(k[0]+'s'),t;
+  if(!ps.length)t='brak innych apteczek online';else if(!r)t=d.name+' nie podaje tych ustawień (starszy firmware)';else if(r.d.length)t='teraz różne: '+r.d.join(', ');else if(r.u)t='brak podglądu u części (starszy firmware)';else t='wszystkie jak '+d.name;
+  if(r&&r.d.length)nd++;txt(s,t);cl(s,'mx',!!(r&&r.d.length));cl($(k[0]).parentNode,'dis',!r)});
+ txt($('cpDiff'),!ps.length?'':(nd?nd+' '+(nd===1?'różnica':(nd<5?'różnice':'różnic'))+' w grupie':'wszystkie jak '+d.name));
+ var sel=cpSel(),ch=[],oldB=[];
+ if($('cpA').checked&&d.wm!=null)ps.forEach(function(p){if(p.wm===d.wm)return;if(d.wm===5&&!baseOk(p)){oldB.push(p.name);return}
+  ch.push(d.wm===5?p.name+' zostanie bazą '+(p.tm!=null&&TNG[p.tm]?TNG[p.tm]+(d.tm!=null&&p.tm===d.tm?' (jak '+d.name+'!)':''):'(drużyna nieznana)'):p.name+': '+(p.wm===5?baseTxt(p):(WS[p.wm]||'—'))+' → '+WS[d.wm])});
+ txt($('cpSum'),sel.length?('Skopiuje: '+sel.map(function(k){return k[1].toLowerCase()}).join(', ')+'.'+(ch.length?' Zmieni tryb – '+ch.join('; ')+'.':'')+(oldB.length?' Bez trybu dla '+oldB.join(', ')+' (Baza wymaga firmware 1.0.9+).':'')+($('cpC').checked&&ps.some(function(p){return p.run})?' W trakcie rundy uzupełni ładunki tylko apteczkom, którym zmieni się limit.':'')):'Nic nie zaznaczono.');
+ txt($('bCopy'),'Skopiuj na całą grupę ('+onl().length+')')}
+function copyToGroup(el){var d=devs[target];if(!online(d))return warn(target+' nie odpowiada – nie ma skąd skopiować');
+ var p=[],c={},sel=cpSel();sel.forEach(function(k){k[2].forEach(function(x){if(d[x[1]]!=null){p.push(x[0]+'='+d[x[1]]);c[x[1]]=d[x[1]]}})});
+ if(!sel.length)return warn('Zaznacz, co skopiować');if(!p.length)return warn(d.name+' nie podaje zaznaczonych ustawień (starszy firmware) – nie ma czego kopiować');
+ var on=onl();if(!guard(el,true,'Skopiować z '+d.name+': '+sel.map(function(k){return k[1]}).join(', ')+' na CAŁĄ GRUPĘ ('+on.length+')? Stuknij ponownie'))return;
+ /* Baza do apteczek z fw < 1.0.9: dostaja wszystko poza trybem (imiennie) */
+ var oldB=d.wm===5&&p.indexOf('wm=5')>=0?on.filter(function(x){return !baseOk(x)}):[],full=on.filter(function(x){return oldB.indexOf(x)<0});
+ if(!oldB.length){if(!send('CFG;dst=*;'+p.join(';')))return}
+ else{var p2=p.filter(function(x){return x!=='wm=5'});for(var i=0;i<full.length;i++)if(!send('CFG;dst='+full[i].name+';'+p.join(';')))return;if(p2.length)oldB.forEach(function(x){send('CFG;dst='+x.name+';'+p2.join(';'))})}
+ var lab='Ustawienia '+d.name+' → cała grupa ('+on.length+')';toast(lab+' · czekam na potwierdzenie…'+(oldB.length?' · bez trybu: '+names(oldB)+' (wymaga firmware 1.0.9+)':'')+(function(){var off=all().filter(function(x){return !online(x)});return off.length?' · offline: '+names(off):''})(),'g');
+ var r={checks:c,names:full.map(function(x){return x.name}),lab:lab,t0:Date.now(),el:el,kind:'g'};el.classList.add('pend');pend.push(r)}
+
+/* --- runda (zawsze cala grupa) --- */
+function closeAsk(){$('rAsk').classList.add('hide');$('rAskB').innerHTML=''}
+function ask(t,opts){txt($('rAskT'),t);var b=$('rAskB');b.innerHTML='';opts.forEach(function(o){var e=document.createElement('button');e.className='btn '+(o[2]||'');e.textContent=o[0];e.onclick=o[1];b.appendChild(e)});$('rAsk').classList.remove('hide')}
+function rlenRecent(){return rlenSel!==null&&Date.now()-rlenAt<15000}
+function roundStart(el){if(!cli||!cli.connected)return warn('Brak połączenia z internetem – nie wysłano');var on=onl();
+ if(!on.length)return warn('Brak apteczek online – START nie dotrze do nikogo');
+ if(!guard(el,on.some(function(d){return d.run}),'Restart rundy dla CAŁEJ GRUPY ('+on.length+') – od nowa, zeruje ładunki? Stuknij ponownie'))return;
+ startFlow({})}
+/* UX r3: startFlow pamieta NAZWY obudzonych (kazdy HB podmienia obiekt w devs – stare referencje gubily obudzone apteczki);
+   przy kliknieciu odpowiedzi stan bierzemy na nowo z devs */
+function startFlow(o){var on=onl(),woke=o.woke||[],zz=on.filter(function(d){return d.zz&&woke.indexOf(d.name)<0});
+ if(zz.length&&!o.sleepOk){var allZ=zz.length===on.length,zn=zz.map(function(d){return d.name});
+  ask(allZ?(on.length===1?zn[0]+' jest uśpiona – nic nie wystartuje.':'Wszystkie apteczki ('+on.length+') są uśpione: '+zn.join(', ')+'.'):(zz.length===1?zn[0]+' jest uśpiona i nie wystartuje.':zn.join(', ')+' są uśpione i nie wystartują.'),
+   [[allZ&&on.length>1?'Obudź wszystkie i START':'Obudź i START',function(){var now=onl().filter(function(d){return zn.indexOf(d.name)>=0&&d.zz});
+     now.forEach(function(d){send('ACT;dst='+d.name+';a=wake')});startFlow({sleepOk:1,woke:zn,len:o.len})},'gpri']]
+   .concat(allZ?[]:[['START bez '+(zz.length===1?'niej':'nich'),function(){startFlow({sleepOk:1,woke:[],len:o.len})}]]).concat([['Anuluj',closeAsk]]));return}
+ var act=on.filter(function(d){return !d.zz||woke.indexOf(d.name)>=0}),len=o.len;
+ if(!act.length){closeAsk();return warn('Wszystkie apteczki są uśpione – START nie zadziała')}
+ /* UX r2: przez 15 s od wyboru czasu START uzywa wybranej wartosci (HB jeszcze nie potwierdzil) */
+ if(len===undefined&&rlenRecent())len=rlenSel;
+ if(len===undefined){
+  if(act.every(function(d){return d.rlm!==null&&d.rlm!==undefined})){var by=M();act.forEach(function(d){(by[d.rlm]=by[d.rlm]||[]).push(d.name)});var ks=Object.keys(by);
+   if(ks.length>1){ask('Apteczki mają różny czas rundy. Na ile START?',ks.map(function(k){return [(+k?k+' min':'bez limitu')+' ('+by[k].join(', ')+')',function(){startFlow({sleepOk:1,woke:o.woke,len:+k})},'gl']}).concat([['Anuluj',closeAsk]]));return}
+   len=+ks[0]}
+  else if(rlenSel!==null)len=rlenSel; else len=null}   /* brak rlm w HB i brak wyboru: bez len – kazda apteczka uzyje swojego czasu (nie nadpisujemy na ∞) */
+ if(!send('RUN;on=1'+(len!==null?';len='+len:'')))return;
+ closeAsk();rEndLocal=len>0?Date.now()+len*60000:0;
+ var off=all().filter(function(d){return !online(d)}),skip=on.filter(function(d){return act.indexOf(d)<0});
+ toast('START rundy → wszystkie apteczki ('+act.length+')'+(len===null?' · czas z ustawień apteczek':(len?' · '+len+' min':' · bez limitu'))+(skip.length?' · uśpione: '+names(skip):'')+(off.length?' · offline: '+names(off):''),'g',null,4500)}
+function roundStop(el){if(!cli||!cli.connected)return warn('Brak połączenia z internetem – nie wysłano');if(!onl().length)return warn('Brak apteczek online – KONIEC nie dotrze do nikogo');
+ if(!guard(el,true,'KONIEC rundy dla '+onl().length+' apteczek? Stuknij ponownie'))return;closeAsk();
+ if(send('RUN;on=0')){rEndLocal=0;toast('KONIEC rundy → wszystkie apteczki ('+onl().length+')','g')}}
+function setR(v,el){if(!cli||!cli.connected)return warn('Brak połączenia z internetem – nie wysłano');if(!onl().length)return warn('Brak apteczek online – nie wysłano');
+ if(!send('CFG;dst=*;rlen='+v))return;rlenSel=v;rlenAt=Date.now();var lab='Czas rundy '+(v?v+' min':'bez limitu')+' → wszystkie apteczki';
+ var hasR=onl().some(function(d){return d.rlm!==null});toast(lab+' (od następnego STARTU)','g');
+ if(hasR){var r={checks:{rlm:v},names:onl().map(function(d){return d.name}),lab:lab,t0:Date.now(),el:el,kind:'g'};el.classList.add('pend');pend=pend.filter(function(x){return !('rlm' in x.checks)});pend.push(r)}
+ render()}
+
+/* --- budowa DOM raz, potem tylko aktualizacja --- */
+function mkChips(id,list,fn){var c=$(id);c.innerHTML='';list.forEach(function(o){var b=document.createElement('button');b.className='ch';b.textContent=o[1];b.dataset.v=o[0];b.onclick=function(){window[fn](o[0],b)};c.appendChild(b)})}
+function mkModes(id,names,cols,fn){var c=$(id);c.innerHTML='';names.forEach(function(n,i){var b=document.createElement('button');b.className='mode';b.dataset.v=i;
+ var dot=document.createElement('i');dot.style.background=id==='funs'&&i===5?'linear-gradient(90deg,#ef4444,#eab308,#22c55e,#3b82f6,#a855f7)':(id==='modes'&&i===5?BASEDOT:cols[i]);
+ var s=document.createElement('span');s.textContent=n;if(id==='modes'&&i===5){var sm=document.createElement('small');sm.className='hide';s.appendChild(sm)}b.appendChild(dot);b.appendChild(s);b.onclick=function(){window[fn](i,b)};c.appendChild(b)})}
+[['chRlen','rlen','setR'],['chPow','power','setPow'],['chInt','int','setInt'],['chChg','chg','setChg'],['chRad','rad','setRad'],['chBri','bri','setBri'],['chSlp','slp','setSlp'],['chTeam','team','setTeam'],
+ ['chPwr','power','setPwr'],['chPwk','power','setPwk'],['chPwh','power','setPwh'],['chPwa','power','setPwa'],['chTk','tk','setTk'],['chTka','tka','setTka'],['chThu','thu','setThu'],['chTki','tki','setTki'],['chTh','th','setTh'],['chTa','ta','setTa']].forEach(function(x){mkChips(x[0],OPT[x[1]],x[2])});
+[].forEach.call($('chTeam').children,function(b,i){b.classList.add('team');b.style.color=TCL[i]});
+mkModes('modes',WS,MC,'setWm');mkModes('funs',FUN,FUNC,'setFun');
+document.querySelectorAll('#cCopy input').forEach(function(e){e.addEventListener('change',sr)});
+function resetDom(){rows=M();scs=M();bbs=M();$('list').querySelectorAll('.dev').forEach(function(e){e.remove()});$('scope').innerHTML='';$('baseBtns').innerHTML=''}
+/* wstawia elementy w kolejnosci, NIE ruszajac tych, ktore juz stoja dobrze (przeniesienie = zgubione klikniecie) */
+function order(box,els,after){var prev=after||null;els.forEach(function(e){var want=prev?prev.nextSibling:box.firstChild;if(want!==e)box.insertBefore(e,want);prev=e})}
+/* ostrzezenia: wiersze z kluczem, tworzone raz; sekundy w osobnym wezle tekstowym */
+function syncWarns(box,W){var m=box._m||(box._m=M()),seen=M(),els=[];
+ W.forEach(function(w){var e=m[w.k];if(!e){e=document.createElement('div');var x=document.createElement('span');x.innerHTML='<span></span><span></span><span></span>';e.appendChild(x);
+   if(w.b){var b=document.createElement('button');b.className='btn sm gl';b.textContent=w.b[0];b.onclick=function(){if(e._f)e._f(b)};e.appendChild(b)}m[w.k]=e}
+  e._f=w.b?w.b[1]:null;var cn='wr'+(w.c?' '+w.c:'');if(e.className!==cn)e.className=cn;var s=e.firstChild.children;
+  txt(s[0],w.t);txt(s[1],w.s?w.s():'');txt(s[2],w.t2||'');seen[w.k]=1;els.push(e)});
+ Object.keys(m).forEach(function(k){if(!seen[k]){m[k].remove();delete m[k]}});order(box,els)}
+
+/* wartosc w grupie: podswietlenie, "rozne", rozbicie per apteczka; brak pola = „brak danych” */
+function split(f,lab,l){var r=l||rcpt();if(r.length<2||!mixed(f,r))return '';return 'różne: '+r.map(function(d){return d.name+' '+(d[f]==null?'—':(lab?lab(d[f]):d[f]))}).join(' · ')}
+function updChips(id,f,vid,lab,dis,l){var r=l||rcpt(),cur=common(f,r),mx=mixed(f,r),present=M();r.forEach(function(d){present[d[f]]=1});
+ [].forEach.call($(id).children,function(b){var v=+b.dataset.v;cl(b,'act',cur===v);cl(b,'some',mx&&present[v]);cl(b,'dis',dis)});
+ if(vid){var none=r.length&&r.every(function(d){return d[f]==null}),s=none?'brak danych':split(f,lab,r);txt($(vid),s);cl($(vid),'mx',!!s)}}
+function updTeam(dis,l){var cur=common('tm',l),mx=mixed('tm',l),present=M();l.forEach(function(d){present[d.tm]=1});
+ [].forEach.call($('chTeam').children,function(b,i){var a=cur===i;cl(b,'act',a);cl(b,'some',mx&&present[i]);cl(b,'dis',dis);
+  b.style.background=a?TC[i]:'';b.style.borderColor=a?TC[i]:'';b.style.color=a?'#04121c':TCL[i]})}
+function updModes(id,f,dis,l){l=l||rcpt();var cur=common(f,l),mx=mixed(f,l),present=M();l.forEach(function(d){present[d[f]]=1});
+ [].forEach.call($(id).children,function(b){var v=+b.dataset.v;cl(b,'act',cur===v);cl(b,'some',mx&&present[v]);cl(b,'dis',dis)})}
+function stWord(d){if(!online(d))return ['BRAK SYGNAŁU '+agoTxt(d),'#fecaca','rgba(239,68,68,.18)'];if(d.zz)return ['UŚPIONA','#e9d5ff','rgba(168,85,247,.22)'];return d.run?['RUNDA','#bbf7d0','rgba(34,197,94,.2)']:['STOP','#e2e8f0','rgba(100,116,139,.3)']}
+function baseTxt(d){if(!isBase(d))return '';return (d.tm!=null&&TNG[d.tm]?'Baza '+TNG[d.tm]:'Baza')}
+function tkTxt(d){if(d.tkx==null)return d.tk?'ochrona wł.':'';return d.tkx===0?'bez ochrony':(d.tkx===2?'rani '+(d.thu!=null?d.thu+' HP':''):'zabija')+(d.pwk!=null?', zasięg '+d.pwk:'')+(d.tki!=null?', co '+sec(d.tki):'')}
+function baseSum(L,f,fn){if(!L.length)return '';if(L.every(function(d){return d[f]==null}))return 'brak danych';var c=common(f,L);return c===null?'różne':fn(c,L[0])}
+
+function render(){rq=0;
+ var A=all(),on=A.filter(online),off=A.filter(function(d){return !online(d)}),net=broker==='on';
  if(target!=='*'&&!devs[target])target='*';
- /* wybor celu */
- $('scope').innerHTML='<button class="sc'+(target==='*'?' act':'')+'" onclick="pick(\'*\')">Cała grupa ('+on.length+')</button>'+a.map(function(d){var o=online(d);
-   return '<button class="sc'+(target===d.name?' act':'')+(o?'':' offl')+'" onclick="pick(\''+esc(d.name)+'\')"><i style="background:'+(o?bcol(d.batt):'#64748b')+'"></i>'+esc(d.name)+'</button>'}).join('');
- var s=sel(),one=target!=='*'?s[0]:null;
- /* runda */
- var runN=on.filter(function(d){return d.run}).length;
- $('rInfo').textContent=on.length?('trwa na '+runN+'/'+on.length):'';
- chips('chRlen',OPT.rlen,rlen,'setR');
- var rl=null;on.forEach(function(d){if(d.run&&d.rl!=null&&d.rl>=0)rl=rl===null?d.rl:Math.min(rl,d.rl)});
- if(rl!==null){var age=(Date.now()-Math.max.apply(null,on.map(function(d){return d.t})))/1000;$('rtime').textContent='zostało '+fmt(rl-age)}
- else if(rEndLocal&&runN){$('rtime').textContent='zostało '+fmt((rEndLocal-Date.now())/1000)}
- else $('rtime').textContent=runN?'bez limitu':'';
+ var g=grp(),d1=g?null:devs[target],R0=rcpt(),stale=!net&&!!discAt&&A.length>0;
+ /* r = co pokazujemy (wybrana apteczka offline: jej ostatni stan), R0 = kto faktycznie odbierze */
+ var r=g?on:(d1?[d1]:[]);
+ document.body.setAttribute('data-scope',g?'grp':'one');
+ /* naglowek: stan floty */
+ var pc=!net?(broker==='off'?'off':'wait'):(!A.length?'wait':(off.length?'part':'on'));
+ $('conn').className='pill '+pc;
+ txt($('connT'),broker==='off'?'brak internetu':(broker==='wait'?'łączę…':(A.length?(on.length+'/'+A.length+' online'):'brak apteczek')));
  /* stan */
- if(one){var d=one,o=online(d);
-  $('sTitle').innerHTML='<svg class="i" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>'+esc(d.name)+(d.sync?'<span class="tag">master</span>':'')+'<span class="r">'+(o?(d.zz?'UŚPIONA':(d.run?'runda trwa':'STOP')):'offline')+'</span>';
-  $('tiles').innerHTML=tile('Bateria',d.batt+'%',bcol(d.batt))+tile('Tryb',WSS[d.wm]||'-',MC[d.wm])+tile('Ładunki',d.chm>0?(d.chl+'/'+d.chm):'∞',d.chm>0&&d.chl<=4?'var(--warn)':null)+tile('Wysłane',d.cr);
-  $('smeta').textContent='moc '+d.power+(d.int?(' · co '+(d.int/1000)+' s'):'')+(d.mv?(' · '+(d.mv/1000).toFixed(2)+' V'):'')+' · fw '+d.fw+' · '+d.ip+(o?'':' · brak sygnału '+Math.round((Date.now()-d.t)/1000)+' s');
- }else{
-  var minB=on.length?Math.min.apply(null,on.map(function(d){return d.batt})):null,sum=on.reduce(function(x,d){return x+(d.cr||0)},0),slp=on.filter(function(d){return d.zz}).length;
-  $('sTitle').innerHTML='<svg class="i" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Cała grupa<span class="r">'+(slp?slp+' uśpionych':'')+'</span>';
-  $('tiles').innerHTML=tile('Online',on.length+(a.length>on.length?('/'+a.length):''))+tile('W rundzie',runN+'/'+on.length)+tile('Najsłabsza',minB===null?'-':minB+'%',minB===null?null:bcol(minB))+tile('Wysłane',sum);
-  var fws={};on.forEach(function(d){fws[d.fw]=1});$('smeta').textContent=on.length?('firmware: '+Object.keys(fws).join(', ')):'Brak apteczek online – sprawdź, czy mają internet i ten sam klucz grupy.';
- }
- $('aFor').textContent=$('sFor').textContent=$('fFor').textContent='dla: '+tgtName();
-
- var fu=common('fun');$('funs').innerHTML=FUN.map(function(n,i){return '<button class="mode'+(fu===i?' act':'')+'" style="--mc:'+FUNC[i]+'" onclick="setFun('+i+')"><i style="background:'+(i===5?'linear-gradient(90deg,#ef4444,#eab308,#22c55e,#3b82f6,#a855f7)':FUNC[i])+'"></i>'+n+'</button>'}).join('');
+ var runN=on.filter(function(d){return d.run}).length,notRun=on.filter(function(d){return !d.run&&!d.zz});
+ var rl=null;on.forEach(function(d){if(d.run&&d.rl!=null&&d.rl>=0)rl=rl===null?d.rl:Math.min(rl,d.rl)});
+ var newest=A.length?Math.max.apply(null,A.map(function(d){return d.t})):0;
+ var tm='';if(rl!==null){tm=fmt(rl-(Date.now()-newest)/1000)}else if(rEndLocal&&runN)tm=fmt((rEndLocal-Date.now())/1000);
+ txt($('stBig'),!on.length?'BRAK APTECZEK':(runN?'RUNDA TRWA':'STOP'));$('stBig').style.color=stale||!on.length?'var(--mut)':(runN?'var(--ok)':'var(--tx)');
+ txt($('stSub'),runN?(tm?'zostało':'bez limitu czasu'):'');txt($('stTimer'),runN?tm:'');
+ txt($('tOn'),on.length+(off.length?'/'+A.length:''));txt($('tOnN'),off.length?off.length+' bez sygnału':(on.length?'wszystkie':' '));$('tOn').style.color=off.length?'var(--warn)':'';
+ txt($('tRun'),runN+'/'+on.length);txt($('tRunN'),runN&&notRun.length?'nie: '+names(notRun):' ');
+ var weak=on.filter(function(d){return d.batt!=null}).sort(function(a,b){return a.batt-b.batt})[0];txt($('tBat'),weak?weak.batt+'%':'—');$('tBat').style.color=weak?bcol(weak.batt):'';txt($('tBatN'),weak?weak.name:' ');
+ txt($('tCr'),String(on.reduce(function(x,d){return x+(d.cr||0)},0)));
+ var W=[];
+ if(stale)W.push({k:'net',c:'crit',t:'Brak połączenia z internetem – stan sprzed ',s:function(){return secTxt((Date.now()-newest)/1000)},t2:'. Polecenia nie są wysyłane.'});
+ if(net&&!A.length)W.push({k:'none',c:'info',t:'Brak apteczek. Sprawdź, czy mają internet i ten sam klucz grupy (panel apteczki → Sieć i dostęp → Internet).'});
+ /* UX r3: alerty zgrupowane – jedna linia na rodzaj (Bez sygnału / Uśpione / Do ładowania / Syrena / Restart) */
+ if(off.length)W.push({k:'off',c:'crit',t:'Bez sygnału: ',s:function(){return off.map(function(d){return d.name+' (od '+agoTxt(d)+')'}).join(', ')}});
+ var zzL=on.filter(function(d){return d.zz});if(zzL.length)W.push({k:'zz',t:'Uśpione'+(runN?'':' (nie wystartują)')+': '+names(zzL)});
+ var lowL=on.filter(lowBat);if(lowL.length)W.push({k:'bat',c:'crit',t:'Do ładowania: '+lowL.map(function(d){return d.name+' ('+d.batt+'%)'}).join(', ')});
+ var fdL=on.filter(sirenOn);if(fdL.length)W.push({k:'fd',c:'crit',t:'Syrena wyje: '+names(fdL),b:['Wyłącz',sirensOff]});
+ var rsL=on.filter(function(d){return rstBad(rstInfo(d))});
+ if(rsL.length)W.push({k:'rst',t:rsL.length===1?'':'Restart po awarii: ',s:function(){return rsL.map(function(d){var i=rstInfo(d),m=minTxt(upMin(i))+' temu ('+RSTS[i.rst]+')';return rsL.length===1?d.name+' zrestartowała się '+m:d.name+' '+m}).join(', ')}});
+ if(runN&&notRun.length)W.push({k:'notrun',t:names(notRun)+' – poza rundą (STOP)'});
+ /* UX r2: dwie bazy tej samej druzyny */
+ var bt=M();on.filter(function(d){return isBase(d)&&d.tm!=null}).forEach(function(d){(bt[d.tm]=bt[d.tm]||[]).push(d.name)});
+ Object.keys(bt).forEach(function(t){if(bt[t].length>1)W.push({k:'dup:'+t,c:'crit',t:andJoin(bt[t])+' to '+(bt[t].length===2?'obie':'wszystkie')+' bazy '+(TNG[t]||'drużyny '+t)+' – zmień drużynę jednej z nich'})});
+ /* UX r2: rozne wersje firmware */
+ var fws=M();on.forEach(function(d){(fws[d.fw]=fws[d.fw]||[]).push(d.name)});var fk=Object.keys(fws);
+ if(fk.length>1)W.push({k:'fw',t:'Różne wersje firmware: '+fk.map(function(k){return k+' ('+fws[k].join(', ')+')'}).join(' · ')});
+ var fu=on.filter(function(d){return d.fun>0});if(fu.length)W.push({k:'fun',c:'info',t:'Fun włączony: '+fu.map(function(d){return d.name+' ('+funN(d.fun)+')'}).join(', '),b:['Wyłącz wszystkim',funOffAll]});
+ syncWarns($('warns'),W);
+ /* runda */
+ document.querySelectorAll('.scopeAll').forEach(function(e){txt(e,'Cała grupa ('+on.length+')')});
+ cl($('bStart'),'dis',!on.length||!net);cl($('bStop'),'dis',!on.length||!net);
+ /* UX r3: w trakcie rundy KONIEC duzy + maly „Restart rundy” (z potwierdzeniem); na STOP tylko duzy START */
+ var bS=$('bStart'),bE=$('bStop');cl(bS,'rs',!!runN);cl(bS,'gpri',!runN);cl(bE,'hide',!runN&&!bE.classList.contains('armed'));txt($('bStartT'),runN?'Restart rundy':'START');
+ if(bE.style.order!==(runN?'-1':''))bE.style.order=runN?'-1':'';
+ var hasR=on.length&&on.every(function(d){return d.rlm!==null&&d.rlm!==undefined}),rcur=null,rtxt='',rmx=false;
+ if(rlenRecent()){rcur=rlenSel;rtxt='wybrano: '+(rlenSel?rlenSel+' min':'bez limitu')+' – START użyje tego czasu'}
+ else if(hasR){var by=M();on.forEach(function(d){(by[d.rlm]=by[d.rlm]||[]).push(d.name)});var ks=Object.keys(by);
+  if(ks.length===1){rcur=+ks[0];rtxt='w apteczkach: '+(rcur?rcur+' min':'bez limitu')}else{rmx=true;rtxt='różne: '+ks.map(function(k){return (+k?k+' min':'∞')+' ('+by[k].join(', ')+')'}).join(' · ')}}
+ else if(on.length){rcur=rlenSel;rtxt=rlenSel!==null?'wybrano: '+(rlenSel?rlenSel+' min':'bez limitu'):'START użyje czasu ustawionego w każdej apteczce'}
+ txt($('rtime'),rtxt);cl($('rtime'),'mx',rmx);
+ var byR=M();if(hasR)on.forEach(function(d){byR[d.rlm]=1});
+ [].forEach.call($('chRlen').children,function(b){var v=+b.dataset.v;cl(b,'act',rcur===v);cl(b,'some',rmx&&byR[v]);cl(b,'dis',!on.length);b.style.background=rcur===v?'var(--gold)':'';b.style.borderColor=rcur===v?'var(--gold)':''});
+ cl($('swapRow'),'hide',!on.some(isBase));
+ /* lista apteczek – wiersze tworzone raz, potem tylko teksty i style */
+ cl($('lEmpty'),'hide',A.length>0);cl($('cList'),'stale',stale);
+ var big=A.length>=6,hid=0;
+ A.forEach(function(d){var e=rows[d.name];if(!e){e=document.createElement('div');e.className='dev';e.onclick=function(){var t=target===d.name?'*':d.name;pick(t);if(t!=='*')toScoped()};
+   e.innerHTML='<span class="dt"></span><div class="mid"><div class="nm"><span class="n"></span><span class="st"></span><span class="sy hide">SYRENA</span><span class="tag hide">rytm grupy</span></div><div class="ms"><span class="m1"></span><span class="m2"></span></div></div><div class="bt"><div class="bp"></div><div class="bb"><b></b></div><div class="fw"></div></div><span class="chev">›</span>';rows[d.name]=e}
+  var o=online(d),s=stWord(d),q=function(c){return e.querySelector(c)};
+  cl(e,'act',target===d.name);cl(e,'offl',!o);
+  var sy=o&&sirenOn(d),prob=!o||d.zz||lowBat(d)||sy||target===d.name;cl(e,'hide',big&&!listOpen&&!prob);if(big&&!listOpen&&!prob)hid++;
+  txt(q('.n'),d.name);if(e.title!==d.name)e.title=d.name;var st=q('.st');txt(st,s[0]);st.style.color=s[1];st.style.background=s[2];cl(q('.tag'),'hide',!d.sync);cl(q('.sy'),'hide',!sy);
+  q('.dt').style.background=o?dotCol(d):'#475569';
+  var m1,c1,m2;
+  if(isBase(d)){m1=baseTxt(d);c1=d.tm!=null&&TCL[d.tm]?TCL[d.tm]:'#cbd5e1';var tk=d.tk==null?'':(d.tk?(d.pwk!=null?'ochrona '+d.pwk:'ochrona'):'bez ochrony');m2=(d.pwr!=null?' · zasięg '+d.pwr:'')+(tk?' · '+tk:'')}
+  else{m1=wsS(d);c1=MC[d.wm]||'#94a3b8';m2=' · zasięg '+V(d.power)+' · ładunki '+(d.chm>0?V(d.chl)+'/'+d.chm:(d.chm==null?'—':'∞'))}
+  txt(q('.m1'),m1);q('.m1').style.color=c1;txt(q('.m2'),m2);
+  var bv=d.batt==null?0:d.batt;txt(q('.bp'),V(d.batt,'%'));q('.bp').style.color=o&&d.batt!=null?bcol(d.batt):'var(--mut)';var bb=q('.bb>b');bb.style.width=Math.max(3,bv)+'%';bb.style.background=o&&d.batt!=null?bcol(d.batt):'#475569';
+  txt(q('.fw'),d.fw?'fw '+d.fw:'')});
+ order($('list'),A.map(function(d){return rows[d.name]}),$('lEmpty'));
+ cl($('lMore'),'hide',!big);txt($('lMoreT'),listOpen?'':(hid?'Ukryto '+hid+' sprawnych':'Wszystkie wymagają uwagi'));txt($('lMoreB'),listOpen?'Zwiń listę':'Pokaż wszystkie ('+A.length+')');
+ /* pasek celu */
+ A.forEach(function(d){var e=scs[d.name];if(!e){e=document.createElement('button');e.className='sc one';e.innerHTML='<i></i><span class="tx"><small class="cap">Zmieniasz</small><span class="lb"></span></span>';e.onclick=function(){pick(d.name)};scs[d.name]=e}
+  var o=online(d),a=target===d.name;cl(e,'act',a);cl(e,'offl',!o);txt(e.querySelector('.lb'),(a?'TYLKO ':'')+d.name+(o?'':' (offline)'));if(e.title!==d.name)e.title=d.name;e.querySelector('i').style.background=o?dotCol(d):'#475569'});
+ order($('scope'),A.map(function(d){return scs[d.name]}));
+ txt($('scAll').querySelector('.lb'),g?'CAŁĄ GRUPĘ ('+on.length+')':'← Cała grupa ('+on.length+')');cl($('scAll'),'act',g);
+ var sc=$('scope');cl(sc,'nofade',sc.scrollWidth<=sc.clientWidth+2||sc.scrollLeft+sc.clientWidth>=sc.scrollWidth-4);
+ txt($('tWho'),g?('CAŁĄ GRUPĘ ('+on.length+(off.length?' z '+A.length:'')+')'):('TYLKO '+target));
+ document.querySelectorAll('.scopeB').forEach(function(e){txt(e,g?'Cała grupa ('+on.length+')':target)});
+ /* ostrzezenie celu */
+ var tw=[],blocked=!R0.length||!net,none=!A.length;
+ if(stale)tw.push({k:'net',c:'crit',t:'Brak internetu – polecenia nie są wysyłane.'});
+ else if(!g&&!online(d1))tw.push({k:'tgt:'+target,c:'crit',t:target+' nie odpowiada od ',s:function(){return agoTxt(d1)},t2:'. Polecenia do niej nie są wysyłane.',b:['Cała grupa',function(){pick('*')}]});
+ else if(g&&A.length&&!on.length)tw.push({k:'noon',c:'crit',t:'Brak apteczek online – nikt nie odbierze poleceń.'});
+ else if(g&&off.length)tw.push({k:'off',t:'Offline (nie dostaną zmian): '+names(off)});
+ syncWarns($('tWarn'),tw);cl($('tWarn'),'hide',!tw.length);
+ /* UX r2: 0 apteczek – zamiast martwych kontrolek jeden komunikat */
+ cl($('cNone'),'hide',!none);txt($('cNoneT'),net?'Brak apteczek do sterowania. Apteczki pojawią się, gdy mają internet i ten sam klucz grupy (link z #g=…). Klucz i serwer zmienisz pod „Połączenie” u góry.':'Łączę z serwerem… Gdy apteczki się zgłoszą, pojawią się tu akcje i ustawienia.');
+ ['cAct','cSet','cBar','cFun'].forEach(function(i){cl($(i),'hide',none)});
+ /* wybrana apteczka */
+ cl($('cOne'),'hide',g);cl($('cCopy'),'hide',g);
+ if(d1){var o=online(d1),s=stWord(d1),b1=isBase(d1);txt($('oName'),d1.name);cl($('oSync'),'hide',!d1.sync);txt($('oSt'),s[0]);$('oSt').style.color=s[1];
+  txt($('oBat'),V(d1.batt,'%'));$('oBat').style.color=d1.batt!=null?bcol(d1.batt):'';txt($('oWm'),wsS(d1));$('oWm').style.color=b1?(d1.tm!=null&&TCL[d1.tm]?TCL[d1.tm]:''):(MC[d1.wm]||'');
+  txt($('oChgK'),b1?'Zasięg':'Ładunki');
+  if(b1){txt($('oChg'),V(d1.pwr));$('oChg').style.color=''}else{txt($('oChg'),d1.chm>0?(V(d1.chl)+'/'+d1.chm):(d1.chm==null?'—':'∞'));$('oChg').style.color=d1.chm>0&&d1.chl!=null&&d1.chl<=4?'var(--warn)':''}
+  txt($('oCr'),V(d1.cr));
+  var bm=b1?[baseTxt(d1)+(d1.pwr!=null?' · zasięg respawnu '+d1.pwr:''),tkTxt(d1)?'ochrona: '+tkTxt(d1):'',d1.thx!=null?(d1.thx?'leczenie +'+d1.thx+' HP':'bez leczenia'):'',d1.ta!=null?(d1.ta?'amunicja przy respawnie':'bez amunicji'):''].filter(Boolean).join(' · '):'zasięg '+V(d1.power);
+  txt($('oMeta'),bm+(d1.int?(' · wysyłka co '+(d1.int/1000)+' s'):'')+(d1.mv?(' · '+(d1.mv/1000).toFixed(2).replace('.',',')+' V'):'')+' · fw '+V(d1.fw||null)+(d1.ip?' · IP '+d1.ip:'')+(o?'':' · brak sygnału '+agoTxt(d1)));
+  /* UX r3: czas pracy i przyczyna ostatniego restartu */
+  var ri=rstInfo(d1),re=$('oRst'),rb=rstBad(ri);
+  if(!ri){txt(re,'Czas pracy i przyczyna restartu: brak danych (starszy firmware)');cl(re,'warnc',false)}
+  else{var rs=ri.rst==null?'brak danych':(RST[ri.rst]||'kod '+ri.rst),ut=minTxt(upMin(ri));txt(re,'Działa od '+ut+' · ostatni restart: '+rs+(rb?' – sprawdź diagnostykę':''))}
+  re.style.color=rb?'#fdba74':'';
+  txt($('cpFrom'),d1.name);txt($('cpFrom2'),d1.name);cpUpd(d1)}
+ /* UX r3: kafel Baza zablokowany dla fw < 1.0.9 (jedna apteczka) albo z dopiskiem (czesc grupy) */
+ var mb=$('modes').children[5],ob=r.filter(function(d){return !baseOk(d)}),obAll=r.length>0&&ob.length===r.length,obs=mb.querySelector('small');
+ cl(obs,'hide',!ob.length);txt(obs,!ob.length?'':(obAll?'wymaga firmware 1.0.9+':'bez '+names(ob)+' (fw < 1.0.9)'));
+ /* akcje */
+ document.querySelectorAll('#cAct .btn').forEach(function(b){cl(b,'dis',blocked)});
+ var zzAll=r.length&&r.every(function(d){return d.zz}),zzAny=r.some(function(d){return d.zz});
+ cl($('bSleep'),'hide',zzAll);cl($('bWake'),'hide',g?!zzAny:!zzAll);
+ txt($('bSleepT'),g?'Uśpij wszystkie':'Uśpij');txt($('bWakeT'),g?'Obudź wszystkie':'Obudź');
+ var hasBase=r.some(isBase),allBase=r.length>0&&r.every(isBase);cl($('bKill'),'hide',!hasBase);cl($('bRech'),'hide',allBase);
+ /* UX r3: stan syreny z HB (fd) albo z lokalnego zegara; licznik tylko gdy znamy czas wlaczenia */
+ var fon=r.filter(function(d){return online(d)&&sirenOn(d)}),fe=0;fon.forEach(function(d){fe=Math.max(fe,findT[d.name]||0)});
+ txt($('bFindT'),fon.length?('Wyłącz syrenę'+(fe>Date.now()?' · '+fmt((fe-Date.now())/1000):'')):'Znajdź (syrena 30 s)');
  /* ustawienia */
- var wm=common('wm');
- $('modes').innerHTML=WS.map(function(n,i){return '<button class="mode'+(wm===i?' act':'')+'" style="--mc:'+MC[i]+'" onclick="setWm('+i+')"><i style="background:'+MC[i]+'"></i>'+n+'</button>'}).join('');
- $('qTeam').classList.toggle('hide',wm!==5);$('chTeam').innerHTML=TN.map(function(n,i){var c=common('tm');return '<button class="ch'+(c===i?' act':'')+'" style="color:'+TC[i]+'" onclick="setTeam('+i+')">'+n+'</button>'}).join('');
- var p=common('power');$('vPow').textContent=p?('≈ '+(p*0.2).toFixed(1).replace('.',',')+' A'):'';chips('chPow',OPT.power,p,'setPow');
- chips('chInt',OPT.int,common('int'),'setInt');
- chips('chChg',OPT.chg,common('chm'),'setChg');chips('chRad',OPT.rad,common('rad'),'setRad');
- $('qChg').classList.toggle('hide',wm===4);$('qRad').classList.toggle('hide',wm!==null&&wm!==4);
- var b=common('bri');$('vBri').textContent=b!=null?b:'';chips('chBri',OPT.bri,b,'setBri');chips('chSlp',OPT.slp,common('slp'),'setSlp');
- [['swBp','bp'],['swJg','jg'],['swLk','lk']].forEach(function(x){var v=common(x[1]);$(x[0]).className='sw'+(v===1?' on':(v===null&&s.length>1?' mix':''))});
- /* lista */
- $('lInfo').textContent=on.length+' online';
- $('list').innerHTML=a.length?a.map(function(d){var o=online(d);
-  return '<div class="dev'+(target===d.name?' act':'')+(o?'':' offl')+'" onclick="pick(\''+esc(d.name)+'\')"><div style="min-width:0"><div class="nm">'+esc(d.name)+(d.sync?'<span class="tag">master</span>':'')+'</div>'
-   +'<div class="ms"><span style="color:'+MC[d.wm]+'">'+(WSS[d.wm]||'-')+'</span>'+(d.wm===5&&d.tm!=null?' <b style="color:'+TC[d.tm]+'">'+(d.bs?'Baza '+d.bs+' · ':'')+TN[d.tm]+(d.tk?' · ochrona':'')+'</b>':'')+' · '+(o?(d.zz?'UŚPIONA':(d.run?'runda':'STOP')):'offline')+' · moc '+d.power+' · ładunki '+(d.chm>0?d.chl+'/'+d.chm:'∞')+' · wysłane '+d.cr+'</div></div>'
-   +'<div class="bt"><div style="font:700 18px var(--num);color:'+bcol(d.batt)+'">'+d.batt+'%</div><div class="bb"><b style="width:'+Math.max(3,d.batt)+'%;background:'+bcol(d.batt)+'"></b></div></div></div>'}).join('')
-  :'<div class="empty">Czekam na apteczki… (zgłaszają się co 2,5 s)</div>';
+ updModes('modes','wm',blocked,r);if(obAll)cl(mb,'dis',true);var wmx=mixed('wm',r);txt($('vWm'),wmx?'różne: '+r.map(function(d){return d.name+' '+wsS(d)}).join(' · '):'');cl($('vWm'),'mx',wmx);
+ var ct=common('tm',r);$('modes').children[5].firstChild.style.background=allBase&&ct!=null?TC[ct]:BASEDOT;
+ var B=r.filter(isBase),NB=r.filter(nb),someBase=g&&B.length>0&&!allBase;
+ cl($('qBaseHint'),'hide',!someBase);
+ if(someBase)B.forEach(function(d){var e=bbs[d.name];if(!e){e=document.createElement('button');e.className='btn sm bbtn';e.innerHTML='<i></i><span></span>';e.onclick=function(){pick(d.name);toScoped()};bbs[d.name]=e}
+   e.querySelector('i').style.background=dotCol(d);txt(e.querySelector('span'),d.name+' · '+(d.tm!=null?TN[d.tm]:'?'))});
+ Object.keys(bbs).forEach(function(n){cl(bbs[n],'hide',!someBase||!B.some(function(d){return d.name===n}))});
+ order($('baseBtns'),Object.keys(bbs).sort().map(function(n){return bbs[n]}));
+ cl($('qTeam'),'hide',!allBase);cl($('qBase'),'hide',!allBase);
+ if(allBase){updTeam(blocked,B);txt($('lTeam'),g?'Drużyna bazy':'Drużyna bazy '+target);txt($('vTeam'),split('tm',function(v){return TN[v]},B));cl($('vTeam'),'mx',mixed('tm',B));
+  var nt=$('nTeam');cl(nt,'hide',!g);txt(nt,g?'Uwaga: wybór tutaj ustawi TĘ SAMĄ drużynę wszystkim bazom. Zwykle wybierasz bazę z listy i ustawiasz każdą osobno.':'');
+  updChips('chPwr','pwr','vPwr',null,blocked,B);updChips('chTk','tkx',null,null,blocked,B);updChips('chTka','tka','vTka',function(v){return OPT.tka[v]?OPT.tka[v][1]:v},blocked,B);
+  updChips('chThu','thu','vThu',function(v){return v+' HP'},blocked,B);updChips('chPwk','pwk','vPwk',null,blocked,B);updChips('chTki','tki','vTki',sec,blocked,B);
+  updChips('chTh','thx',null,null,blocked,B);updChips('chPwh','pwh','vPwh',null,blocked,B);updChips('chTa','ta',null,null,blocked,B);updChips('chPwa','pwa','vPwa',null,blocked,B);
+  cl($('wTk'),'hide',B.every(function(d){return d.tkx===0}));cl($('wThu'),'hide',!B.some(function(d){return d.tkx===2}));
+  cl($('wTh'),'hide',B.every(function(d){return d.thx===0}));cl($('wTa'),'hide',B.every(function(d){return d.ta===0}));
+  txt($('sTk'),baseSum(B,'tkx',function(c,d){return c===0?'wyłączona':tkTxt(d)}));
+  txt($('sTh'),baseSum(B,'thx',function(c,d){return c===0?'wyłączone':'+'+c+' HP'+(d.pwh!=null?' · zasięg '+d.pwh:'')}));
+  txt($('sTa'),baseSum(B,'ta',function(c,d){return c===0?'wyłączona':'pełna'+(d.pwa!=null?' · zasięg '+d.pwa:'')}));
+  var old=B.filter(function(d){return d.pwr==null});cl($('nBase'),'hide',!old.length);
+  txt($('nBase'),old.length?(names(old)+': starszy firmware – nie podaje ustawień bazy (brak danych). Zmiany zostaną wysłane, ale bez potwierdzenia.'):'')}
+ cl($('qPow'),'hide',!NB.length);updChips('chPow','power','vPow',null,blocked,NB);updChips('chInt','int','vInt',function(v){return (v/1000)+' s'},blocked,r);
+ var RAD=r.filter(function(d){return d.wm===4});
+ cl($('qChg'),'hide',!NB.length||NB.every(function(d){return d.wm===4}));updChips('chChg','chm','vChg',function(v){return v?v:'∞'},blocked,NB);
+ cl($('qRad'),'hide',!RAD.length);updChips('chRad','rad','vRad',null,blocked,RAD);
+ cl($('sNote'),'hide',!g);
+ updChips('chBri','bri','vBri',function(v){return v>=120?'MAX':v},blocked,r);updChips('chSlp','slp','vSlp',function(v){return v?v+' min':'nigdy'},blocked,r);
+ [['tgBp','bp'],['tgJg','jg'],['tgLk','lk']].forEach(function(x){var row=$(x[0]),sw=row.querySelector('.sw'),v=common(x[1],r),m=mixed(x[1],r);
+  cl(sw,'on',v===1);cl(sw,'mix',m);cl(row,'dis',blocked);txt(row.querySelector('.mxt'),m?'różne – dotknij, by ustawić wszystkim (wł.: '+r.filter(function(d){return d[x[1]]===1}).map(function(d){return d.name}).join(', ')+')':'');
+  if(!m)row.querySelector('.mixask').classList.add('hide')});
+ updModes('funs','fun',blocked,r);var fc=common('fun',r),fm=mixed('fun',r),fl=$('funOn');cl(fl,'hide',!(fc>0)&&!fm);txt(fl,fm?'różne':(fc>0?'włączony: '+funN(fc):''));
+ /* diagnostyka */
+ txt($('diag'),on.length?('Firmware: '+fk.map(function(k){return k+' ('+fws[k].join(', ')+')'}).join(' · ')+(on.some(function(d){return d.rlm===null})?' · czas rundy w apteczkach: niedostępny (starszy firmware)':'')+(on.some(function(d){return d.pwr===null})?' · ustawienia baz w HB: brak (starszy firmware)':'')
+   +' · Ostatni restart: '+on.map(function(d){var i=rstInfo(d);return d.name+' '+(i?(i.rst!=null?(RST[i.rst]||'kod '+i.rst):'przyczyna: brak danych')+', '+minTxt(upMin(i))+' temu':'brak danych')}).join(' · ')):'Brak apteczek online.');
 }
-function tile(k,v,c){return '<div class="tile"><div class="k">'+k+'</div><div class="v"'+(c?' style="color:'+c+'"':'')+'>'+esc(v)+'</div></div>'}
 setInterval(render,1000);
+$('scope').addEventListener('scroll',function(){var sc=$('scope');cl(sc,'nofade',sc.scrollLeft+sc.clientWidth>=sc.scrollWidth-4)},{passive:true});
 render();connect();
 </script></body></html>
