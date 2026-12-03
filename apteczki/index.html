@@ -65,7 +65,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .mode{display:flex;align-items:center;gap:9px;text-align:left;padding:11px 12px;border-radius:12px;border:1px solid var(--ln);background:rgba(10,19,31,.6);color:var(--tx);font:600 13px 'Segoe UI',system-ui,sans-serif;cursor:pointer}
 .mode i{width:10px;height:10px;border-radius:50%;flex:none}
 .mode.act{border-color:var(--mc);background:color-mix(in srgb,var(--mc) 15%,transparent);box-shadow:0 0 18px -6px var(--mc)}
-.mode:last-child{grid-column:1/-1}#funs .mode:last-child{grid-column:auto}
+
 .tr{display:flex;align-items:center;gap:8px;padding:9px 11px;border-radius:11px;border:1px solid var(--ln);background:rgba(10,19,31,.45);cursor:pointer;font-size:13px}.tr+.tr{margin-top:6px}.tr.act{border-color:var(--gold);box-shadow:0 0 14px -6px var(--gold)}.tr b{font-family:var(--num);font-size:15px;width:26px}.tr .dt{width:10px;height:10px;border-radius:50%}.tr .w{margin-left:auto;color:var(--mut);font-size:11px}
 .tg{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--ln);background:rgba(10,19,31,.45)}
 .tg+.tg{margin-top:6px}.tg span{font-size:14px}
@@ -130,16 +130,6 @@ pre{background:#060d16;border:1px solid var(--ln);border-radius:10px;padding:10p
  <div class="q"><div class="qlab">Czas rundy<span class="v" id="rtime"></span></div><div class="chips" id="chRlen"></div></div>
 </div>
 
-<!-- turniej -->
-<div class="card" id="cTour">
- <div class="lbl gold"><svg class="i" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg>Turniej – bazy drużyn<span class="r" id="tInfo"></span></div>
- <div class="q"><div class="qlab">Liczba drużyn</div><div class="chips" id="chTn"></div></div>
- <div class="q"><div class="qlab">Rundy (każda drużyna z każdą)</div><div id="tRounds"></div></div>
- <div class="row" style="margin-top:12px"><button class="btn pri" style="flex:1" onclick="tNext()">Następna runda – ustaw bazy</button><button class="btn" onclick="act('swap')">Zamień strony</button></div>
- <div class="note" id="tNow"></div>
- <div class="note">Apteczki w trybie BAZA DRUŻYNY z ustawioną stroną (Baza 1 / Baza 2 – panel apteczki) same przyjmą kolory pary. START i KONIEC rundy jak zwykle wyżej.</div>
-</div>
-
 <!-- stan -->
 <div class="card" id="cState">
  <div class="lbl" id="sTitle">Stan</div>
@@ -177,6 +167,7 @@ pre{background:#060d16;border:1px solid var(--ln);border-radius:10px;padding:10p
 <div class="card" id="cSet">
  <div class="lbl"><svg class="i" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>Ustawienia<span class="r" id="sFor"></span></div>
  <div class="q"><div class="qlab">Tryb</div><div class="modes" id="modes"></div></div>
+ <div class="q" id="qTeam"><div class="qlab">Drużyna bazy (tryb BAZA DRUŻYNY)</div><div class="chips" id="chTeam" style="display:grid;grid-template-columns:repeat(4,1fr)"></div></div>
  <div class="q"><div class="qlab">Moc IR<span class="v" id="vPow"></span></div><div class="chips g7" id="chPow"></div></div>
  <div class="q"><div class="qlab">Wysyłka co</div><div class="chips" id="chInt"></div></div>
  <div class="q" id="qChg"><div class="qlab">Ładunki na rundę</div><div class="chips" id="chChg"></div></div>
@@ -256,7 +247,7 @@ function sel(){var a=live().filter(online);return target==='*'?a:a.filter(functi
 function common(k){var a=sel();if(!a.length)return null;var v=a[0][k];for(var i=1;i<a.length;i++)if(a[i][k]!==v)return null;return v}
 function pick(t){target=t;ls('target',t);render()}
 function act(a){if(send('ACT;dst='+target+';a='+a))toast(({respawn:'Respawn',ammo:'Amunicja',heal:'Leczenie',healammo:'Leczenie + amunicja',rad:'Radiacja',recharge:'Doładowano ładunki',find:'Znajdź – syrena 30 s',sleep:'Usypiam',wake:'Budzę',swap:'Zamiana stron',kill:'Ochrona bazy'})[a]+' → '+tgtName())}
-function cfg(k,v,lab){if(send('CFG;dst='+target+';'+k+'='+v)){toast((lab||k)+' → '+tgtName());sel().forEach(function(d){var map={fun:'fun',wm:'wm',power:'power',int:'int',chg:'chm',rad:'rad',bri:'bri',slp:'slp',beep:'bp',jg:'jg',lock:'lk'};if(map[k])d[map[k]]=+v;if(k==='chg')d.chl=+v});render()}}
+function cfg(k,v,lab){if(send('CFG;dst='+target+';'+k+'='+v)){toast((lab||k)+' → '+tgtName());sel().forEach(function(d){var map={team:'tm',fun:'fun',wm:'wm',power:'power',int:'int',chg:'chm',rad:'rad',bri:'bri',slp:'slp',beep:'bp',jg:'jg',lock:'lk'};if(map[k])d[map[k]]=+v;if(k==='chg')d.chl=+v});render()}}
 function tgl(k,f){var v=common(f);cfg(k,v?0:1,{beep:'Dźwięki',jg:'Dżingiel',lock:'Blokada przycisku'}[k]+(v?' wył.':' wł.'))}
 function round(on){if(send('RUN;on='+on+';len='+rlen)){rEndLocal=on&&rlen?Date.now()+rlen*60000:0;toast(on?'START rundy – cała grupa':'KONIEC rundy – cała grupa')}}
 function chips(id,list,cur,fn){$(id).innerHTML=list.map(function(o){return '<button class="ch'+(cur===o[0]?' act':'')+'" onclick="'+fn+'('+o[0]+')">'+o[1]+'</button>'}).join('')}
@@ -267,11 +258,8 @@ function setPow(v){cfg('power',v,'Moc '+v)}function setInt(v){cfg('int',v,'Co '+
 function setChg(v){cfg('chg',v,v?('Ładunki '+v):'Ładunki bez limitu')}function setRad(v){cfg('rad',v,'Radiacja '+v+' HP')}
 function setBri(v){cfg('bri',v,'Jasność '+v)}function setSlp(v){cfg('slp',v,v?('Wygaszanie po '+v+' min'):'Bez wygaszania')}
 function setWm(v){cfg('wm',v,WS[v])}
-/* turniej: kolejnosc jak 27.10.2026 (baza 1 / baza 2) */
-var TOUR={3:[[0,1],[2,0],[1,2]],4:[[0,1],[3,2],[2,0],[1,3],[3,0],[2,1]]};var tN=+(ls('tn')||4),tR=+(ls('tr')||-1);
-function setTn(v){tN=v;tR=-1;ls('tn',v);ls('tr',-1);render()}
-function tSet(i){var p=TOUR[tN][i];if(send('CFG;dst=*;pair='+p[0]+''+p[1])){tR=i;ls('tr',i);toast('Runda '+(i+1)+': Baza 1 '+TN[p[0]]+', Baza 2 '+TN[p[1]]);render()}}
-function tNext(){var n=TOUR[tN].length;tSet((tR+1)%n)}
+function setTeam(v){cfg('team',v,'Drużyna: '+TN[v])}
+
 function setFun(v){cfg('fun',v,'Fun: '+FUN[v])}
 var r0=ls('rlen');if(r0!==null)rlen=+r0;
 
@@ -302,14 +290,12 @@ function render(){
   var fws={};on.forEach(function(d){fws[d.fw]=1});$('smeta').textContent=on.length?('firmware: '+Object.keys(fws).join(', ')):'Brak apteczek online – sprawdź, czy mają internet i ten sam klucz grupy.';
  }
  $('aFor').textContent=$('sFor').textContent=$('fFor').textContent='dla: '+tgtName();
- chips('chTn',[[3,'3 drużyny'],[4,'4 drużyny']],tN,'setTn');
- $('tRounds').innerHTML=TOUR[tN].map(function(p,i){var w=[0,1,2,3].slice(0,tN).filter(function(x){return x!==p[0]&&x!==p[1]});return '<div class="tr'+(i===tR?' act':'')+'" onclick="tSet('+i+')"><b>R'+(i+1)+'</b><i class="dt" style="background:'+TC[p[0]]+'"></i>'+TN[p[0]]+' <span style="color:var(--mut)">vs</span> <i class="dt" style="background:'+TC[p[1]]+'"></i>'+TN[p[1]]+'<span class="w">sala: '+w.map(function(x){return TN[x]}).join(', ')+'</span></div>'}).join('');
- var bases=on.filter(function(d){return d.wm===5});$('tInfo').textContent=bases.length?(bases.length+' baz'):'brak baz';
- $('tNow').textContent=bases.length?('Teraz: '+bases.map(function(d){return d.name+(d.bs?' (baza '+d.bs+')':'')+' = '+TN[d.tm]}).join(' · ')):'Żadna apteczka nie jest w trybie BAZA DRUŻYNY.';
+
  var fu=common('fun');$('funs').innerHTML=FUN.map(function(n,i){return '<button class="mode'+(fu===i?' act':'')+'" style="--mc:'+FUNC[i]+'" onclick="setFun('+i+')"><i style="background:'+(i===5?'linear-gradient(90deg,#ef4444,#eab308,#22c55e,#3b82f6,#a855f7)':FUNC[i])+'"></i>'+n+'</button>'}).join('');
  /* ustawienia */
  var wm=common('wm');
  $('modes').innerHTML=WS.map(function(n,i){return '<button class="mode'+(wm===i?' act':'')+'" style="--mc:'+MC[i]+'" onclick="setWm('+i+')"><i style="background:'+MC[i]+'"></i>'+n+'</button>'}).join('');
+ $('qTeam').classList.toggle('hide',wm!==5);$('chTeam').innerHTML=TN.map(function(n,i){var c=common('tm');return '<button class="ch'+(c===i?' act':'')+'" style="color:'+TC[i]+'" onclick="setTeam('+i+')">'+n+'</button>'}).join('');
  var p=common('power');$('vPow').textContent=p?('≈ '+(p*0.2).toFixed(1).replace('.',',')+' A'):'';chips('chPow',OPT.power,p,'setPow');
  chips('chInt',OPT.int,common('int'),'setInt');
  chips('chChg',OPT.chg,common('chm'),'setChg');chips('chRad',OPT.rad,common('rad'),'setRad');
