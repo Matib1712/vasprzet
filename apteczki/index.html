@@ -366,7 +366,7 @@ pre{background:#060d16;border:1px solid var(--ln);border-radius:10px;padding:10p
  </div></details>
 </div>
 
-<details class="card" id="cLog"><summary>Firmware, diagnostyka i log</summary><div class="in"><div class="meta" id="diag" style="margin:0 0 8px"></div><pre id="log">-</pre></div></details>
+<details class="card" id="cLog"><summary>Aktualizacja firmware, diagnostyka i log</summary><div class="in"><div id="fwBox" style="margin:0 0 12px"><div class="meta" id="fwInfo">Sprawdzam najnowszą wersję…</div><button class="btn" id="bFw" onclick="fwGo(this)">Aktualizuj</button><div class="meta" id="fwSt"></div></div><div class="meta" id="diag" style="margin:0 0 8px"></div><pre id="log">-</pre></div></details>
 <div class="foot">VANGUARD ARSENAL · VA RESPAWN 2026 · panel zdalny</div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastT"></span><button class="btn sm hide" id="toastU">Cofnij</button></div>
@@ -411,6 +411,18 @@ function fmt(s){s=Math.max(0,s|0);return Math.floor(s/60)+':'+('0'+s%60).slice(-
 function secTxt(s){s=Math.max(0,Math.round(s));return s<90?s+' s':(s<5400?Math.round(s/60)+' min':Math.round(s/3600)+' godz.')}
 function agoTxt(d){return d?secTxt(((discAt||Date.now())-d.t)/1000):'?'}
 function bcol(b){return b>=60?'var(--ok)':(b>=25?'var(--warn)':'var(--crit)')}
+/* fw 1.1.9+: zdalna aktualizacja z GitHuba (fw/latest.json); apteczka pobiera plik sama i sprawdza SHA-256 */
+var FWL=null,otas=Object.create(null);
+fetch('../fw/latest.json?'+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.f&&/^[0-9a-f]{64}$/.test(j.sha))FWL=j;sr()}).catch(function(){FWL=false;sr()});
+function vcmp(a,b){a=String(a||'0').split('-')[0].split('.').map(Number);b=String(b||'0').split('-')[0].split('.').map(Number);for(var i=0;i<3;i++){var x=(a[i]||0)-(b[i]||0);if(x)return x}return 0}
+function fwSets(){var r=rcpt(),need=r.filter(function(d){return d.fw&&vcmp(d.fw,FWL.v)<0});return {r:r,can:need.filter(function(d){return vcmp(d.fw,'1.1.9')>=0}),old:need.filter(function(d){return vcmp(d.fw,'1.1.9')<0})}}
+function fwUpd(){var b=$('bFw');if(!FWL){txt($('fwInfo'),FWL===false?'Najnowsza wersja: nie udało się sprawdzić':'Sprawdzam najnowszą wersję…');cl(b,'hide',true);return}
+ var S_=fwSets();txt($('fwInfo'),'Najnowsza: '+FWL.v+(FWL.d?' ('+FWL.d+')':'')+(S_.can.length?' · do aktualizacji: '+names(S_.can):(S_.old.length?'':' · wszystkie aktualne'))+(S_.old.length?' · tylko przez panel apteczki (pierwszy raz, fw < 1.1.9): '+names(S_.old):''));
+ cl(b,'hide',!S_.can.length);txt(b,'Aktualizuj '+(S_.can.length>1?'('+S_.can.length+')':S_.can.length?S_.can[0].name:''));
+ var st=Object.keys(otas).filter(function(n){return Date.now()-otas[n].t<600000}).map(function(n){var o=otas[n];return n+': '+(o.st==='dl'?'pobieranie '+(o.p||0)+'%':o.st==='ok'?'OK – restart':o.st==='err'?'BŁĄD – '+(o.e||''):o.st)});txt($('fwSt'),st.join(' · '))}
+function fwGo(el){if(!FWL)return;var c=fwSets().can;if(!c.length)return;
+ if(!guard(el,true,'Aktualizować '+names(c)+' do '+FWL.v+'? Zrestartują się (ok. 1 min)'))return;
+ c.forEach(function(d){send('OTA;dst='+d.name+';f='+FWL.f+';sha='+FWL.sha);otas[d.name]={st:'wysłano',t:Date.now()}});sr()}
 function names(a){return a.map(function(d){return d.name}).join(', ')}
 function andJoin(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' i '+a[a.length-1]}
 function isBase(d){return d.wm===5}
@@ -481,6 +493,7 @@ function connect(){
     fd:N(m,'fd'),up:N(m,'up'),rst:N(m,'rst'),t:Date.now()};
     d.tkx=d.tk==null?null:(d.tk?(d.tkm==null?null:(d.tkm?2:1)):0);d.thx=d.th==null?null:(d.th?d.thp:0);
     devs[n]=d;checkPend();sr()}
+  else if(ty==='OTAS'){var on_=F(m,'name');if(on_){otas[on_]={st:F(m,'st'),p:F(m,'p'),e:F(m,'e'),fw:F(m,'fw'),t:Date.now()};sr()}}
   else{if(ty==='DIAG'){var dn=F(m,'name');if(dn)diagI[dn]={up:N(m,'up'),rst:N(m,'rr'),t:Date.now()}}
    if(F(m,'src')!=='panel')L(m.replace(/;id=[^;]*/,''))}})}
 function send(m){if(!cli||!cli.connected){warn('Brak połączenia z internetem – nie wysłano');return false}
@@ -724,7 +737,7 @@ function baseTxt(d){if(!isBase(d))return '';return (d.tm!=null&&TNG[d.tm]?'Baza 
 function tkTxt(d){if(d.tkx==null)return d.tk?'ochrona wł.':'';return d.tkx===0?'bez ochrony':(d.tkx===2?'rani '+(d.thu!=null?d.thu+' HP':''):'zabija')+(d.pwk!=null?', zasięg '+d.pwk:'')+(d.tki!=null?', co '+sec(d.tki):'')}
 function baseSum(L,f,fn){if(!L.length)return '';if(L.every(function(d){return d[f]==null}))return 'brak danych';var c=common(f,L);return c===null?'różne':fn(c,L[0])}
 
-function render(){rq=0;
+function render(){rq=0;try{fwUpd()}catch(e){}
  var A=all(),on=A.filter(online),off=A.filter(function(d){return !online(d)}),net=broker==='on';
  if(target!=='*'&&!devs[target])target='*';
  var g=grp(),d1=g?null:devs[target],R0=rcpt(),stale=!net&&!!discAt&&A.length>0;
