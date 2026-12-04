@@ -201,6 +201,17 @@ pre{background:#060d16;border:1px solid var(--ln);border-radius:10px;padding:10p
 .trow{display:block!important;margin:6px 0 10px}.trn{display:block;width:100%;font-size:14px;font-weight:700;margin:0 0 4px;color:#e2e8f0}.trow .ch{font-size:13px;padding-left:2px;padding-right:2px}
 .sl{display:flex;align-items:center;gap:8px;margin:6px 0}.sl input{flex:1;min-height:44px;accent-color:#1ab9e6}.sl b{min-width:56px;text-align:right}.sl .ch{min-width:48px}.sl.dis{opacity:.5}
 .prew{display:flex;gap:8px;margin:10px 0}.prew input{flex:1;min-width:0;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid #334155;background:#0b1220;color:#e2e8f0;font-size:15px}.prer{display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #1e293b}.pret{flex:1;min-width:0}.pret b{display:block}.pret small{display:block;color:#94a3b8;overflow-wrap:anywhere}
+/* zakladki pod kciukiem (Runda / Gra / Dzien / Serwis) */
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(7,12,20,.97);border-top:1px solid #1e293b;padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:60px;background:none;border:0;color:#94a3b8;font:600 13px/1.1 inherit;border-radius:12px;cursor:pointer}
+.tabs button .i{width:24px;height:24px}
+.tabs button.act{color:#e2e8f0;background:rgba(26,185,230,.16)}
+.tab{display:flex;flex-direction:column;gap:12px}
+.scoped.sc2{margin-top:0}
+#admPick button{min-height:44px}
+.awr{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #1e293b}.awr span{flex:1;min-width:0;overflow-wrap:anywhere}
+.zpb{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0 10px}.zpb button{min-height:48px;font-size:14px}.zpb button small{display:block;font-size:11px;opacity:.75}
 </style></head><body data-scope="grp">
 <div class="wrap">
 
@@ -222,6 +233,11 @@ pre{background:#060d16;border:1px solid var(--ln);border-radius:10px;padding:10p
  <div class="note">Klucz jest w linku po #g=… Kto ma link, steruje apteczkami – dawaj go tylko zaufanym osobom.</div>
 </div>
 
+
+
+
+
+<section class="tab" id="tabR">
 <!-- 1. STAN -->
 <div class="card" id="cState">
  <div class="state"><span class="big" id="stBig">—</span><span class="meta" id="stSub" style="margin:0"></span><span class="timer" id="stTimer"></span></div>
@@ -233,7 +249,6 @@ pre{background:#060d16;border:1px solid var(--ln);border-radius:10px;padding:10p
  </div>
  <div class="warns" id="warns"></div>
 </div>
-
 <!-- 2. RUNDA (zawsze cala grupa) -->
 <div class="card gold" id="cRound">
  <div class="lbl"><svg class="i" viewBox="0 0 24 24" style="color:var(--gold)"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>Runda<span class="badge g scopeAll">Cała grupa</span><span class="sub">wszystkie apteczki</span></div>
@@ -242,21 +257,44 @@ pre{background:#060d16;border:1px solid var(--ln);border-radius:10px;padding:10p
  <div class="q" style="margin-top:14px"><div class="qlab">Czas rundy<span class="h">(min, od następnego STARTU)</span><span class="v" id="rtime"></span></div><div class="chips" id="chRlen"></div></div>
  <div class="row hide" id="swapRow" style="margin-top:12px"><button class="btn gl" style="flex:1" onclick="swapBases(this)"><svg class="i" viewBox="0 0 24 24"><path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg>Zamień strony baz · wszystkie bazy</button></div>
 </div>
-
+ <div class="scoped sc2">
+ <!-- akcje -->
+ <div class="card scp" id="cAct">
+  <div class="lbl"><svg class="i" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9z"/></svg>Akcje<span class="badge s scopeB">Cała grupa</span></div>
+  <div class="acts">
+   <button class="btn" data-a="respawn" onclick="act('respawn',this)"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Respawn</button>
+   <button class="btn" data-a="ammo" onclick="act('ammo',this)"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="9" width="4" height="11" rx="1"/><rect x="10" y="9" width="4" height="11" rx="1"/><rect x="16" y="9" width="4" height="11" rx="1"/><path d="M4 9l2-5 2 5M10 9l2-5 2 5M16 9l2-5 2 5"/></svg>Amunicja</button>
+   <button class="btn" data-a="heal" onclick="act('heal',this)"><svg class="i" viewBox="0 0 24 24"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg>Leczenie</button>
+   <button class="btn" data-a="healammo" onclick="act('healammo',this)"><svg class="i" viewBox="0 0 24 24"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/><path d="M12 9v6M9 12h6"/></svg>Leczenie + amunicja</button>
+   <button class="btn" data-a="rad" onclick="act('rad',this)"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M12 10V3a9 9 0 0 1 7.8 4.5L13.7 11M10.3 11L4.2 7.5A9 9 0 0 1 12 3M13.7 13l6.1 3.5A9 9 0 0 1 12 21v-7M10.3 13l-6.1 3.5A9 9 0 0 0 12 21"/></svg>Radiacja</button>
+   <button class="btn" data-a="recharge" id="bRech" onclick="act('recharge',this)"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5M12 8v8M8 12h8"/></svg>Uzupełnij ładunki</button>
+  </div>
+  <div class="acts">
+   <button class="btn s2" id="bKill" onclick="act('kill',this)"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Ochrona bazy – teraz</button>
+  </div>
+  <div class="note" id="aNote">Respawn, amunicja, leczenie i radiacja – tylko w trakcie rundy.</div>
+ </div>
+ </div>
+</section>
+<section class="tab hide" id="tabG">
+ <!-- scenariusze grupy -->
+ <div class="card scp" id="cPre">
+  <div class="lbl">Scenariusze grupy<span class="badge s scopeB">Cała grupa</span></div>
+  <div id="preList"></div>
+  <div class="prew"><input id="preName" maxlength="30" placeholder="nazwa, np. Turniej – 2 bazy" autocomplete="off"><button class="btn" id="bPreS" onclick="preSave(this)">Zapisz obecne</button></div>
+  <div class="note">Zapisuje ustawienia każdej apteczki osobno (tryb, zasięgi, wysyłka, ładunki, drużyna i ochrona bazy, dźwięk, jasność). „Wczytaj” ustawia każdą apteczkę tak jak w zapisie. Scenariusze widać na każdym telefonie z tym linkiem.</div>
+ </div>
 <!-- 3. APTECZKI (przeglad floty, klik = wybor celu) -->
 <div class="card" id="cList">
  <div class="lbl"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg>Apteczki<span class="r" id="lInfo">dotknij, by zmieniać tylko ją</span></div>
  <div id="list"><div class="empty" id="lEmpty">Czekam na apteczki… (zgłaszają się co 2,5 s).<br>Apteczka pojawi się tu, gdy ma internet i ten sam klucz grupy.</div></div>
  <div class="lmore hide" id="lMore"><span id="lMoreT"></span><button class="btn sm" id="lMoreB" onclick="listOpen=!listOpen;render()">Pokaż wszystkie</button></div>
 </div>
-
 <!-- 4. PASEK CELU (przyklejony, jeden rzad) -->
 <div class="tbar" id="tbar">
  <span class="sr" id="tWho" aria-live="polite">CAŁĄ GRUPĘ</span>
  <div class="trow"><button class="sc grp act" id="scAll" onclick="pick('*')"><span class="tx"><small class="cap">Zmieniasz</small><span class="lb">Cała grupa</span></span></button><div class="scope" id="scope"></div></div>
 </div>
-
-<!-- 5. WSZYSTKO PONIZEJ DOTYCZY WYBRANEGO CELU -->
 <div class="scoped" id="scoped">
  <div class="warns hide" id="tWarn" style="margin:0"></div>
 
@@ -299,7 +337,7 @@ pre{background:#060d16;border:1px solid var(--ln);border-radius:10px;padding:10p
    <div class="q hide" id="qBaseHint"><div class="qlab">Bazy drużyn<span class="h">drużynę i zasięgi bazy ustawisz po wybraniu bazy</span></div><div class="row" id="baseBtns"></div><div class="note" style="margin-top:6px">Zasięg i ładunki niżej zmieniają tylko apteczki, które nie są bazami.</div></div>
    <div class="q hide" id="qTeam"><div class="qlab"><span id="lTeam">Drużyna bazy</span><span class="v" id="vTeam"></span></div><div class="chips g4" id="chTeam"></div><div class="note hide" id="nTeam"></div><div id="teamRows" class="hide"></div></div>
    <div class="hide" id="qBase">
-    <div class="q"><div class="qlab">Zasięg respawnu drużyny <span class="h">% · 15 – blisko · 100 – daleko</span><span class="v" id="vPwr"></span></div><div class="chips g7" id="chPwr"></div></div>
+    <div class="q"><div class="qlab">Zasięg respawnu drużyny <span class="h">% · 15 – blisko · 100 – daleko</span><span class="v" id="vPwr"></span></div><div class="zpb" id="zqPwr"></div><div class="chips g7" id="chPwr"></div></div>
     <details class="sd" id="dTk"><summary>Ochrona bazy<span class="h" id="sTk"></span></summary><div class="in">
      <div class="q"><div class="chips" id="chTk"></div></div>
      <div id="wTk">
@@ -319,7 +357,7 @@ pre{background:#060d16;border:1px solid var(--ln);border-radius:10px;padding:10p
     </div></details>
     <div class="note hide" id="nBase"></div>
    </div>
-   <div class="q" id="qPow"><div class="qlab">Zasięg (moc IR) <span class="h">% · 15 – blisko · 100 – daleko</span><span class="v" id="vPow"></span></div><div class="chips g7" id="chPow"></div></div>
+   <div class="q" id="qPow"><div class="qlab">Zasięg (moc IR) <span class="h">% · 15 – blisko · 100 – daleko</span><span class="v" id="vPow"></span></div><div class="zpb" id="zqPow"></div><div class="chips g7" id="chPow"></div></div>
    <div class="q"><div class="qlab">Wysyłka co<span class="v" id="vInt"></span></div><div class="chips" id="chInt"></div></div>
    <div class="q" id="qChg"><div class="qlab">Ładunki na rundę<span class="h">zmiana od razu uzupełnia ładunki</span><span class="v" id="vChg"></span></div><div class="chips" id="chChg"></div></div>
    <div class="q" id="qRad"><div class="qlab">Obrażenia radiacji<span class="h">HP na wysyłkę</span><span class="v" id="vRad"></span></div><div class="chips" id="chRad"></div></div>
@@ -327,35 +365,49 @@ pre{background:#060d16;border:1px solid var(--ln);border-radius:10px;padding:10p
   <div class="note" id="sNote">Chcesz skopiować ustawienia jednej apteczki na resztę? Wybierz ją z listy → „Ustaw całą grupę jak …”.</div>
  </div>
 
- <!-- scenariusze grupy -->
- <div class="card scp" id="cPre">
-  <div class="lbl">Scenariusze grupy<span class="badge s scopeB">Cała grupa</span></div>
-  <div id="preList"></div>
-  <div class="prew"><input id="preName" maxlength="30" placeholder="nazwa, np. Turniej – 2 bazy" autocomplete="off"><button class="btn" id="bPreS" onclick="preSave(this)">Zapisz obecne</button></div>
-  <div class="note">Zapisuje ustawienia każdej apteczki osobno (tryb, zasięgi, wysyłka, ładunki, drużyna i ochrona bazy, dźwięk, jasność). „Wczytaj” ustawia każdą apteczkę tak jak w zapisie. Scenariusze widać na każdym telefonie z tym linkiem.</div>
- </div>
 
- <!-- akcje -->
- <div class="card scp" id="cAct">
-  <div class="lbl"><svg class="i" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9z"/></svg>Akcje<span class="badge s scopeB">Cała grupa</span></div>
-  <div class="acts">
-   <button class="btn" data-a="respawn" onclick="act('respawn',this)"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Respawn</button>
-   <button class="btn" data-a="ammo" onclick="act('ammo',this)"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="9" width="4" height="11" rx="1"/><rect x="10" y="9" width="4" height="11" rx="1"/><rect x="16" y="9" width="4" height="11" rx="1"/><path d="M4 9l2-5 2 5M10 9l2-5 2 5M16 9l2-5 2 5"/></svg>Amunicja</button>
-   <button class="btn" data-a="heal" onclick="act('heal',this)"><svg class="i" viewBox="0 0 24 24"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg>Leczenie</button>
-   <button class="btn" data-a="healammo" onclick="act('healammo',this)"><svg class="i" viewBox="0 0 24 24"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/><path d="M12 9v6M9 12h6"/></svg>Leczenie + amunicja</button>
-   <button class="btn" data-a="rad" onclick="act('rad',this)"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M12 10V3a9 9 0 0 1 7.8 4.5L13.7 11M10.3 11L4.2 7.5A9 9 0 0 1 12 3M13.7 13l6.1 3.5A9 9 0 0 1 12 21v-7M10.3 13l-6.1 3.5A9 9 0 0 0 12 21"/></svg>Radiacja</button>
-   <button class="btn" data-a="recharge" id="bRech" onclick="act('recharge',this)"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5M12 8v8M8 12h8"/></svg>Uzupełnij ładunki</button>
-  </div>
-  <div class="sublbl">Apteczka</div>
+
+
+</div>
+
+
+</section>
+<section class="tab hide" id="tabD">
+<div class="scoped sc2">
+ <div class="card scp" id="cDay">
+  <div class="lbl"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg>Otwarcie i zamknięcie areny<span class="badge s scopeB">Cała grupa</span></div>
   <div class="acts">
    <button class="btn s2" id="bFind" onclick="act('find',this)"><svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span id="bFindT">Znajdź (syrena 30 s)</span></button>
    <button class="btn s2" id="bSleep" onclick="act('sleep',this)"><svg class="i" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span id="bSleepT">Uśpij wszystkie</span></button>
    <button class="btn s2" id="bWake" onclick="act('wake',this)"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span id="bWakeT">Obudź wszystkie</span></button>
-   <button class="btn s2" id="bKill" onclick="act('kill',this)"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Ochrona bazy – teraz</button>
   </div>
-  <div class="note" id="aNote">Respawn, amunicja, leczenie i radiacja – tylko w trakcie rundy.</div>
+  <div class="note">Rano „Obudź wszystkie”, wieczorem „Uśpij wszystkie”. „Znajdź” – syrena i miganie 30 s.</div>
  </div>
-
+ <!-- fun -->
+ <details class="card scp" id="cFun"><summary><svg class="i" viewBox="0 0 24 24"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8zM19 14l.9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9z"/></svg>Efekty paska (Fun)<span class="badge s scopeB">Cała grupa</span><span class="tag hide" id="funOn"></span></summary><div class="in">
+  <div class="modes" id="funs"></div>
+  <div class="note">Gra działa dalej – stan gry pokazuje dioda baterii. Stroboskop: uwaga na osoby wrażliwe na migające światło. Efekty od „Bicie serca” wymagają firmware 1.0.9.</div>
+ </div></details>
+</div>
+</section>
+<section class="tab hide" id="tabS">
+ <div class="card" id="cAdm">
+  <div class="lbl"><svg class="i" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>Apteczka – serwis<span class="r" id="admR"></span></div>
+  <div class="chips" id="admPick"></div>
+  <div id="admBody" class="hide">
+   <div class="meta" id="admInfo"></div>
+   <div class="q"><div class="qlab">Nazwa</div><div class="prew"><input id="admName" maxlength="20" autocomplete="off"><button class="btn" onclick="admName(this)">Zmień</button></div></div>
+   <div class="q"><div class="qlab">Sieci Wi-Fi<span class="h">sieci areny LaserNET są wbudowane osobno</span></div><div id="admWifi"></div>
+    <div class="prew"><input id="admSs" placeholder="nazwa sieci" autocomplete="off"><input id="admPs" placeholder="hasło" autocomplete="off"><button class="btn" onclick="admWadd(this)">Dodaj</button></div></div>
+   <div class="q"><div class="qlab">Przyciski zasięgu<span class="h">ile % daje Blisko / Daleko</span></div><div id="admZp"></div></div>
+   <div class="q"><div class="qlab">PIN panelu w apteczce</div><div class="prew"><input id="admPin" inputmode="numeric" maxlength="8" placeholder="4–8 cyfr" autocomplete="off"><button class="btn" onclick="admPin(this)">Ustaw</button></div></div>
+   <div class="q"><div class="qlab">Bateria i statystyki</div><div class="meta" id="admStat"></div>
+    <div class="row"><button class="btn sm" onclick="admCap(this)">Pojemność ogniwa…</button><button class="btn sm" onclick="admStats0(this)">Wyzeruj statystyki</button><button class="btn sm red" onclick="admReboot(this)">Restart</button><button class="btn sm" onclick="admAsk()">Odśwież</button></div></div>
+  </div>
+  <div class="note" id="admNote">Wybierz apteczkę. Zmiany działają od razu, przez internet (firmware 1.1.14+).</div>
+ </div>
+<details class="card" id="cLog"><summary>Aktualizacja firmware, diagnostyka i log</summary><div class="in"><div id="fwBox" style="margin:0 0 12px"><div class="meta" id="fwInfo">Sprawdzam najnowszą wersję…</div><button class="btn" id="bFw" onclick="fwGo(this)">Aktualizuj</button><div class="meta" id="fwSt"></div></div><div class="meta" id="diag" style="margin:0 0 8px"></div><pre id="log">-</pre></div></details>
+<div class="scoped sc2">
  <!-- ustawienia apteczki (dzwieki, jasnosc, wygaszanie, blokada) -->
  <details class="card scp" id="cBar"><summary><svg class="i" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>Ustawienia apteczki<span class="badge s scopeB">Cała grupa</span></summary><div class="in">
   <div class="note" style="margin:0 0 4px">Dźwięki, jasność, wygaszanie, blokada przycisku.</div>
@@ -367,15 +419,14 @@ pre{background:#060d16;border:1px solid var(--ln);border-radius:10px;padding:10p
    <div class="tg" id="tgLk" onclick="tgl('lock','lk',this)"><span>Blokada przycisku na apteczce w rundzie<span class="mxt"></span></span><div class="sw"></div><div class="mixask hide"><button class="btn sm" onclick="tglSet(event,'lock',1)">Włącz wszystkim</button><button class="btn sm" onclick="tglSet(event,'lock',0)">Wyłącz wszystkim</button></div></div>
   </div>
  </div></details>
-
- <!-- fun -->
- <details class="card scp" id="cFun"><summary><svg class="i" viewBox="0 0 24 24"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8zM19 14l.9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9z"/></svg>Efekty paska (Fun)<span class="badge s scopeB">Cała grupa</span><span class="tag hide" id="funOn"></span></summary><div class="in">
-  <div class="modes" id="funs"></div>
-  <div class="note">Gra działa dalej – stan gry pokazuje dioda baterii. Stroboskop: uwaga na osoby wrażliwe na migające światło. Efekty od „Bicie serca” wymagają firmware 1.0.9.</div>
- </div></details>
 </div>
-
-<details class="card" id="cLog"><summary>Aktualizacja firmware, diagnostyka i log</summary><div class="in"><div id="fwBox" style="margin:0 0 12px"><div class="meta" id="fwInfo">Sprawdzam najnowszą wersję…</div><button class="btn" id="bFw" onclick="fwGo(this)">Aktualizuj</button><div class="meta" id="fwSt"></div></div><div class="meta" id="diag" style="margin:0 0 8px"></div><pre id="log">-</pre></div></details>
+</section>
+<nav class="tabs" id="tabs">
+ <button data-t="R" class="act" onclick="tab('R')"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>Runda</button>
+ <button data-t="G" onclick="tab('G')"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="12" r="2"/><circle cx="14" cy="18" r="2"/></svg>Gra</button>
+ <button data-t="D" onclick="tab('D')"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg>Dzień</button>
+ <button data-t="S" onclick="tab('S')"><svg class="i" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>Serwis</button>
+</nav>
 <div class="foot">VANGUARD ARSENAL · VA RESPAWN 2026 · panel zdalny</div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastT"></span><button class="btn sm hide" id="toastU">Cofnij</button></div>
@@ -433,6 +484,42 @@ function fwUpd(){var b=$('bFw');if(!FWL){txt($('fwInfo'),FWL===false?'Najnowsza 
 function fwGo(el){if(!FWL)return;var c=fwSets().can;if(!c.length)return;
  if(!guard(el,true,'Aktualizować '+names(c)+' do '+FWL.v+'? Zrestartują się (ok. 1 min)'))return;
  c.forEach(function(d){send('OTA;dst='+d.name+';f='+FWL.f+';sha='+FWL.sha);otas[d.name]={st:'wysłano',t:Date.now()}});sr()}
+var TAB='R';
+function tab(t){TAB=t;['R','G','D','S'].forEach(function(k){cl($('tab'+k),'hide',k!==t)});document.querySelectorAll('#tabs button').forEach(function(b){cl(b,'act',b.dataset.t===t)});
+ if((t==='R'||t==='D')&&target!=='*'){target='*';render();toast('Runda i Dzień – zawsze CAŁA GRUPA','g',null,1600)}
+ if(t==='S'){if(!admSel){var o=onl();if(o.length)admSel=o[0].name}admAsk()}
+ try{scrollTo(0,0)}catch(e){}admRender()}
+/* --- serwis zdalny (fw 1.1.14+): ADM;dst=..;a=... / odpowiedz INFO --- */
+var admSel=null,infos=Object.create(null);
+function hx(t){var o='';t=unescape(encodeURIComponent(t));for(var i=0;i<t.length;i++)o+=('0'+t.charCodeAt(i).toString(16)).slice(-2);return o}
+function uhx(h){var o='';for(var i=0;i+1<h.length;i+=2)o+=String.fromCharCode(parseInt(h.substr(i,2),16));try{return decodeURIComponent(escape(o))}catch(e){return o}}
+function admOk(){var d=devs[admSel];if(!d||!online(d)){warn((admSel||'Apteczka')+' nie odpowiada');return false}if(vcmp(d.fw,'1.1.14')<0){warn(admSel+' ma firmware '+V(d.fw)+' – serwis zdalny wymaga 1.1.14+ (zaktualizuj w „Aktualizacja firmware”)');return false}return true}
+function admAsk(){if(admSel&&cli&&cli.connected&&devs[admSel]&&vcmp(devs[admSel].fw,'1.1.14')>=0)send('ADM;dst='+admSel+';a=info')}
+function admSend(m,lab){if(!admOk())return;if(send('ADM;dst='+admSel+';'+m))toast(lab+' → '+admSel)}
+function admName(el){var n=$('admName').value.trim();if(!/^[A-Za-z0-9][A-Za-z0-9 _.-]{0,19}$/.test(n)){warn('Nazwa: litery, cyfry, spacja, - _ . (max 20)');return}if(n===admSel)return;
+ if(!guard(el,true,'Zmienić nazwę '+admSel+' → '+n+'?'))return;admSend('a=name;v='+hx(n),'Nazwa '+n);admSel=n}
+function admWadd(el){var ss=$('admSs').value,pp=$('admPs').value;if(!ss){warn('Wpisz nazwę sieci');return}admSend('a=wadd;s='+hx(ss)+';p='+hx(pp),'Dodano sieć '+ss);$('admSs').value='';$('admPs').value=''}
+function admWdel(i,n,el){if(!guard(el,true,'Usunąć sieć '+n+' z '+admSel+'?'))return;admSend('a=wdel;i='+i,'Usunięto sieć '+n)}
+function admPin(el){var v=$('admPin').value.trim();if(!/^\d{4,8}$/.test(v)){warn('PIN: 4–8 cyfr');return}if(!guard(el,true,'Ustawić nowy PIN na '+admSel+'?'))return;admSend('a=pin;v='+v,'Nowy PIN');$('admPin').value=''}
+function admCap(el){var v=prompt('Pojemność ogniwa w mAh (np. 5000):',(infos[admSel]||{}).cap||5000);if(!v)return;v=parseInt(v,10);if(!(v>=500&&v<=50000))return;admSend('a=cap;v='+v,'Pojemność '+v+' mAh')}
+function admStats0(el){if(!guard(el,true,'Wyzerować statystyki '+admSel+'?'))return;admSend('a=stats0','Statystyki wyzerowane')}
+function admReboot(el){if(!guard(el,true,'Zrestartować '+admSel+'? (ok. 20 s)'))return;admSend('a=reboot','Restart')}
+function admZp(i,v){var I=infos[admSel];if(!I||!I.zp)return;var z=I.zp.slice();z[i]=v;I.zp=z;if(!admOk())return;send('CFG;dst='+admSel+';zp='+z.join(','));toast(ZPN[i]+' = '+v+' % → '+admSel)}
+var ZPN=['Blisko','Daleko','Blisko (zew.)','Daleko (zew.)'];
+function zpCur(){var c=rcpt(),I=null;for(var i=0;i<c.length&&!I;i++){var x=infos[c[i].name];if(x&&x.zp)I=x}return I?I.zp:[71,100,85,100]}
+function zpQuickUpd(){var z=zpCur();[['zqPow',0],['zqPwr',1]].forEach(function(x){var e=$(x[0]);if(!e)return;if(!e._b){e._b=[];ZPN.forEach(function(n,i){var b=document.createElement('button');b.className='ch';b.onclick=function(){var v=zpCur()[i];
+   if(x[1])cfgP([['pwr',v],['pwh',v],['pwa',v]],'Zasięg bazy: '+n+' ('+v+' %)',b);else cfg('power',v,'Zasięg: '+n+' ('+v+' %)',b)};e.appendChild(b);e._b.push(b)})}
+  var f=x[1]?'pwr':'power',cur=common(f,rcpt());e._b.forEach(function(b,i){var t=ZPN[i]+'|'+z[i];if(b._t!==t){b._t=t;b.innerHTML='';b.appendChild(document.createTextNode(ZPN[i]));var sm=document.createElement('small');sm.textContent=z[i]+' %';b.appendChild(sm)}cl(b,'act',cur===z[i])})})}
+function admRender(){var pk=$('admPick');if(!pk)return;var A=all();var key=A.map(function(d){return d.name+(online(d)?1:0)}).join(',')+'|'+admSel;
+ if(pk._k!==key){pk._k=key;pk.innerHTML='';A.forEach(function(d){var b=document.createElement('button');b.className='ch'+(d.name===admSel?' act':'');b.textContent=d.name+(online(d)?'':' (offline)');b.onclick=function(){admSel=d.name;$('admName').value=d.name;admAsk();admRender()};pk.appendChild(b)})}
+ var d=devs[admSel],I=infos[admSel];cl($('admBody'),'hide',!d);if(!d){txt($('admNote'),'Wybierz apteczkę. Zmiany działają od razu, przez internet (firmware 1.1.14+).');return}
+ var old=vcmp(d.fw,'1.1.14')<0;txt($('admNote'),old?admSel+' ma firmware '+V(d.fw)+' – zaktualizuj do 1.1.14+ w „Aktualizacja firmware”, żeby zmieniać ją stąd.':'');
+ if(document.activeElement!==$('admName')&&$('admName')._for!==admSel){$('admName').value=admSel;$('admName')._for=admSel}
+ txt($('admInfo'),'fw '+V(d.fw)+' · bateria '+V(d.batt,'%')+(I?' · '+(I.ssid?'Wi-Fi '+I.ssid+' ('+I.rssi+' dBm)':'bez Wi-Fi')+' · IP '+I.ip:''));
+ var wk=I?I.wifi.join('|'):'';var wb=$('admWifi');if(wb._k!==wk+admSel){wb._k=wk+admSel;wb.innerHTML='';if(!I){wb.textContent='…';}else I.wifi.forEach(function(n,i){if(!n)return;var r=document.createElement('div');r.className='awr';var sp=document.createElement('span');sp.textContent=n+(n===I.ssid?' · połączona':'');var b=document.createElement('button');b.className='btn sm';b.textContent='Usuń';b.onclick=function(){admWdel(i,n,b)};r.appendChild(sp);r.appendChild(b);wb.appendChild(r)});if(I&&!I.wifi.some(function(x){return x}))wb.textContent='Brak własnych sieci (działają wbudowane LaserNET).'}
+ var zb=$('admZp');if(I&&I.zp){if(zb._for!==admSel){zb._for=admSel;zb.innerHTML='';ZPN.forEach(function(n,i){var l=document.createElement('div');l.className='qlab';l.textContent=n;var c=document.createElement('div');c.id='admZp'+i;zb.appendChild(l);zb.appendChild(c);mkSliderEl(c,function(v){admZp(i,v)})})}
+  I.zp.forEach(function(v,i){var c=$('admZp'+i);if(c&&!c._drag){c._r.value=v;txt(c._b,v+' %')}})}else if(!I){zb.textContent='…'}
+ txt($('admStat'),I?('Napięcie '+(I.vb/1000).toFixed(2)+' V · respawnów '+I.tr+' · rund '+I.tro+' · uruchomień '+I.tb+' · praca '+Math.round(I.trs/3600)+' h · IR '+I.irm+' mAh · ogniwo '+I.cap+' mAh'+(I.pin?' · UWAGA: PIN domyślny (2026)':'')):'—')}
 function names(a){return a.map(function(d){return d.name}).join(', ')}
 function andJoin(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' i '+a[a.length-1]}
 function isBase(d){return d.wm===5}
@@ -511,7 +598,7 @@ function connect(){
  if(!/^[^\/+#;\s]{4,64}$/.test($('gk').value.trim())){toggleSetup(true);$('cinfo').textContent='Klucz grupy: 4–40 znaków, bez spacji i znaków / + # ;';setConn('off','zły klucz');return}
  if(cli)cli.end(true);devs=M();diagI=M();discAt=0;reconAt=0;resetDom();setConn('wait','łączę…');
  cli=mqtt.connect($('url').value.trim(),{clientId:'panel-'+Math.random().toString(16).slice(2,8),username:$('usr').value||undefined,password:$('pwd').value||undefined,reconnectPeriod:3000,connectTimeout:8000});
- cli.on('connect',function(){cli.subscribe(topic());cli.subscribe(preTopic());if(discAt){prevDisc=discAt;reconAt=Date.now()}discAt=0;setConn('on','połączono');toggleSetup(false);$('cinfo').textContent='';L('Połączono, grupa '+$('gk').value.trim())});
+ cli.on('connect',function(){cli.subscribe(topic());cli.subscribe(preTopic());setTimeout(function(){if(cli&&cli.connected)send('ADM;dst=*;a=info')},4000);if(discAt){prevDisc=discAt;reconAt=Date.now()}discAt=0;setConn('on','połączono');toggleSetup(false);$('cinfo').textContent='';L('Połączono, grupa '+$('gk').value.trim())});
  cli.on('reconnect',function(){setConn('wait','łączę…')});
  /* UX r2: telefon bez internetu – zamrazamy stan zamiast oznaczac apteczki jako offline */
  cli.on('close',function(){if(broker==='on'&&!discAt)discAt=Date.now();setConn('off','rozłączono')});
@@ -526,6 +613,7 @@ function connect(){
     fd:N(m,'fd'),up:N(m,'up'),rst:N(m,'rst'),t:Date.now()};
     d.tkx=d.tk==null?null:(d.tk?(d.tkm==null?null:(d.tkm?2:1)):0);d.thx=d.th==null?null:(d.th?d.thp:0);
     devs[n]=d;checkPend();sr()}
+  else if(ty==='INFO'){var inn=F(m,'name');if(inn){var I={wifi:(F(m,'wifi')||'').split('|').map(uhx),ssid:uhx(F(m,'ssid')||''),rssi:N(m,'rssi'),ip:F(m,'ip'),zp:(F(m,'zp')||'').split(',').map(Number).filter(function(x){return x>0}),cap:N(m,'cap'),vb:N(m,'vb'),tr:N(m,'tr'),tro:N(m,'tro'),tb:N(m,'tb'),trs:N(m,'trs'),irm:N(m,'irm'),pin:N(m,'pin'),t:Date.now()};if(I.zp.length!==4)I.zp=null;infos[inn]=I;admRender();zpQuickUpd()}}
   else if(ty==='OTAS'){var on_=F(m,'name');if(on_){otas[on_]={st:F(m,'st'),p:F(m,'p'),e:F(m,'e'),fw:F(m,'fw'),t:Date.now()};sr()}}
   else{if(ty==='DIAG'){var dn=F(m,'name');if(dn)diagI[dn]={up:N(m,'up'),rst:N(m,'rr'),t:Date.now()}}
    if(F(m,'src')!=='panel')L(m.replace(/;id=[^;]*/,''))}})}
@@ -728,6 +816,9 @@ function setR(v,el){if(!cli||!cli.connected)return warn('Brak połączenia z int
  render()}
 
 /* --- budowa DOM raz, potem tylko aktualizacja --- */
+function mkSliderEl(c,cb){c.className='sl';c._sl=1;c.innerHTML='<button type="button" class="ch">−</button><input type="range" min="1" max="100" step="1"><button type="button" class="ch">+</button><b>–</b>';
+ var r=c.children[1],b=c.children[3];c._r=r;c._b=b;function go(){c._drag=0;cb(+r.value)}r.addEventListener('input',function(){c._drag=1;txt(b,r.value+' %')});r.addEventListener('change',go);
+ c.children[0].onclick=function(){r.value=Math.max(1,+r.value-5);txt(b,r.value+' %');go()};c.children[2].onclick=function(){r.value=Math.min(100,+r.value+5);txt(b,r.value+' %');go()}}
 var SLK={chPow:1,chPwr:1,chPwk:1,chPwh:1,chPwa:1};   /* fw 1.1.7+: zasięg płynnie 1–100 % */
 function mkSlider(id,fn){var c=$(id);c.className='sl';c._sl=1;c.innerHTML='<button type="button" class="ch">−</button><input type="range" min="1" max="100" step="1" value="60"><button type="button" class="ch">+</button><b>–</b>';
  var r=c.children[1],b=c.children[3];c._r=r;c._b=b;function go(){c._drag=0;window[fn](+r.value,c)}
@@ -770,7 +861,7 @@ function baseTxt(d){if(!isBase(d))return '';return (d.tm!=null&&TNG[d.tm]?'Baza 
 function tkTxt(d){if(d.tkx==null)return d.tk?'ochrona wł.':'';return d.tkx===0?'bez ochrony':(d.tkx===2?'rani '+(d.thu!=null?d.thu+' HP':''):'zabija')+(d.pwk!=null?', zasięg '+d.pwk:'')+(d.tki!=null?', co '+sec(d.tki):'')}
 function baseSum(L,f,fn){if(!L.length)return '';if(L.every(function(d){return d[f]==null}))return 'brak danych';var c=common(f,L);return c===null?'różne':fn(c,L[0])}
 
-function render(){rq=0;try{fwUpd()}catch(e){}
+function render(){rq=0;try{fwUpd()}catch(e){}try{if(TAB==='S')admRender()}catch(e){}try{zpQuickUpd()}catch(e){}
  var A=all(),on=A.filter(online),off=A.filter(function(d){return !online(d)}),net=broker==='on';
  if(target!=='*'&&!devs[target])target='*';
  var g=grp(),d1=g?null:devs[target],R0=rcpt(),stale=!net&&!!discAt&&A.length>0;
