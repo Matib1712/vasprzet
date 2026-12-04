@@ -297,27 +297,27 @@ pre{background:#060d16;border:1px solid var(--ln);border-radius:10px;padding:10p
    <div class="q hide" id="qBaseHint"><div class="qlab">Bazy drużyn<span class="h">drużynę i zasięgi bazy ustawisz po wybraniu bazy</span></div><div class="row" id="baseBtns"></div><div class="note" style="margin-top:6px">Zasięg i ładunki niżej zmieniają tylko apteczki, które nie są bazami.</div></div>
    <div class="q hide" id="qTeam"><div class="qlab"><span id="lTeam">Drużyna bazy</span><span class="v" id="vTeam"></span></div><div class="chips g4" id="chTeam"></div><div class="note hide" id="nTeam"></div><div id="teamRows" class="hide"></div></div>
    <div class="hide" id="qBase">
-    <div class="q"><div class="qlab">Zasięg respawnu drużyny 1–7<span class="h">1 – blisko · 7 – daleko</span><span class="v" id="vPwr"></span></div><div class="chips g7" id="chPwr"></div></div>
+    <div class="q"><div class="qlab">Zasięg respawnu drużyny <span class="h">% · 15 – blisko · 100 – daleko</span><span class="v" id="vPwr"></span></div><div class="chips g7" id="chPwr"></div></div>
     <details class="sd" id="dTk"><summary>Ochrona bazy<span class="h" id="sTk"></span></summary><div class="in">
      <div class="q"><div class="chips" id="chTk"></div></div>
      <div id="wTk">
       <div class="q"><div class="qlab">Kogo<span class="v" id="vTka"></span></div><div class="chips" id="chTka"></div></div>
       <div class="q" id="wThu"><div class="qlab">Obrażenia<span class="v" id="vThu"></span></div><div class="chips" id="chThu"></div></div>
-      <div class="q"><div class="qlab">Zasięg ochrony 1–7<span class="h">mniejszy niż respawn</span><span class="v" id="vPwk"></span></div><div class="chips g7" id="chPwk"></div></div>
+      <div class="q"><div class="qlab">Zasięg ochrony (%)<span class="h">mniejszy niż respawn</span><span class="v" id="vPwk"></span></div><div class="chips g7" id="chPwk"></div></div>
       <div class="q"><div class="qlab">Ochrona co<span class="v" id="vTki"></span></div><div class="chips" id="chTki"></div></div>
      </div>
     </div></details>
     <details class="sd" id="dTh"><summary>Leczenie przy respawnie<span class="h" id="sTh"></span></summary><div class="in">
      <div class="q"><div class="chips" id="chTh"></div></div>
-     <div class="q" id="wTh"><div class="qlab">Zasięg leczenia 1–7<span class="v" id="vPwh"></span></div><div class="chips g7" id="chPwh"></div></div>
+     <div class="q" id="wTh"><div class="qlab">Zasięg leczenia (%)<span class="v" id="vPwh"></span></div><div class="chips g7" id="chPwh"></div></div>
     </div></details>
     <details class="sd" id="dTa"><summary>Amunicja przy respawnie<span class="h" id="sTa"></span></summary><div class="in">
      <div class="q"><div class="chips" id="chTa"></div></div>
-     <div class="q" id="wTa"><div class="qlab">Zasięg amunicji 1–7<span class="v" id="vPwa"></span></div><div class="chips g7" id="chPwa"></div></div>
+     <div class="q" id="wTa"><div class="qlab">Zasięg amunicji (%)<span class="v" id="vPwa"></span></div><div class="chips g7" id="chPwa"></div></div>
     </div></details>
     <div class="note hide" id="nBase"></div>
    </div>
-   <div class="q" id="qPow"><div class="qlab">Zasięg (moc IR) 1–7<span class="h">1 – blisko · 7 – daleko</span><span class="v" id="vPow"></span></div><div class="chips g7" id="chPow"></div></div>
+   <div class="q" id="qPow"><div class="qlab">Zasięg (moc IR) <span class="h">% · 15 – blisko · 100 – daleko</span><span class="v" id="vPow"></span></div><div class="chips g7" id="chPow"></div></div>
    <div class="q"><div class="qlab">Wysyłka co<span class="v" id="vInt"></span></div><div class="chips" id="chInt"></div></div>
    <div class="q" id="qChg"><div class="qlab">Ładunki na rundę<span class="h">zmiana od razu uzupełnia ładunki</span><span class="v" id="vChg"></span></div><div class="chips" id="chChg"></div></div>
    <div class="q" id="qRad"><div class="qlab">Obrażenia radiacji<span class="h">HP na wysyłkę</span><span class="v" id="vRad"></span></div><div class="chips" id="chRad"></div></div>
@@ -383,7 +383,7 @@ var TN=['Czerwoni','Niebiescy','Żółci','Zieloni'],TNG=['Czerwonych','Niebiesk
 /* UX r2: kolory trybow nie koliduja z kolorami zakresu (zloty/cyjan) ani z druzynami; baza = kolor jej druzyny */
 var MC=['#e2e8f0','#94a3b8','#fb923c','#2dd4bf','#a855f7','#64748b'],BASEDOT='conic-gradient(#ef4444 0 25%,#3b82f6 0 50%,#eab308 0 75%,#22c55e 0)';
 var FUN=['Wyłączone','Dyskoteka','Stroboskop','Policja','Kogut','Tęcza','Bicie serca','Ogień','Toksyczny','Burza','Skaner','Iskierki','Oddech'],FUNC=['#64748b','#e879f9','#f8fafc','#3b82f6','#f97316','#22c55e','#ef4444','#fb923c','#a3e635','#6366f1','#dc2626','#fcd34d','#1ab9e6'];
-var P7=[[1,'1'],[2,'2'],[3,'3'],[4,'4'],[5,'5'],[6,'6'],[7,'7']];
+var P7=[[15,'15%'],[30,'30%'],[45,'45%'],[60,'60%'],[75,'75%'],[90,'90%'],[100,'100%']];   /* fw 1.1.7: zasięg w % (1–100) */
 var OPT={rlen:[[0,'∞'],[5,'5'],[10,'10'],[15,'15'],[20,'20'],[30,'30'],[45,'45'],[60,'60']],
  power:P7,int:[[1000,'1 s'],[2000,'2 s'],[3000,'3 s'],[5000,'5 s'],[10000,'10 s'],[20000,'20 s']],
  chg:[[0,'∞'],[10,'10'],[20,'20'],[40,'40'],[80,'80'],[200,'200']],
