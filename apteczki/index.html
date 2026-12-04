@@ -174,6 +174,9 @@ select:disabled{border-style:dashed;color:var(--mut2)}
 .fr .m small{display:block;font-size:14px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fr .bt{font-weight:800;font-size:16px;font-variant-numeric:tabular-nums}
 .fr.off{border-style:dashed;border-left-style:solid}
+.slr{display:flex;align-items:center;gap:8px;min-height:60px;padding:6px 0 6px 10px;border-left:4px solid var(--one);border-bottom:1px solid #1c2a3b;margin-top:6px}
+.slr .m{flex:1;min-width:0}.slr .m b{display:block;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.slr .m small{display:block;font-size:14px;color:var(--mut)}
+.slr .sg{display:grid;grid-template-columns:1fr 1fr;gap:4px;flex:none;width:156px}.slr .sg .ch{min-width:0;padding:6px 4px;font-size:14px}
 .dl{display:flex;flex-direction:column;gap:4px;font-size:15px}
 .dl div{overflow-wrap:anywhere}
 .dl .w{color:var(--warn)}.dl .c{color:var(--crit)}.dl .o{color:var(--ok)}
@@ -191,6 +194,9 @@ select:disabled{border-style:dashed;color:var(--mut2)}
 body.srv .dock,body.kb .dock,body.kb .tabs,body.sh .dock,body.sh .tabs{display:none}
 .tpop{position:fixed;left:12px;right:12px;bottom:calc(var(--tabs) + var(--dock) + var(--sb) + 8px);z-index:27;background:var(--sheet);border:1px solid var(--ln);border-radius:14px;padding:12px;box-shadow:0 -10px 30px rgba(0,0,0,.6)}
 .tpop .chips .ch{flex:1 0 calc(25% - 6px);min-height:56px;font-size:17px}
+.tadj{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin-top:10px}.tadj b{min-width:84px;text-align:center;font-size:20px;font-variant-numeric:tabular-nums}
+.g4t{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.g4t .btn{min-height:56px;padding:6px 2px}
+button.clk{background:none;border:1px solid var(--ln);border-radius:12px;color:inherit;padding:2px 8px;min-height:52px;cursor:pointer}
 .hint{position:fixed;left:12px;right:12px;bottom:calc(var(--tabs) + var(--dock) + var(--sb) + 6px);z-index:24;display:flex;align-items:center;gap:8px;min-height:48px;padding:4px 4px 4px 12px;border-radius:12px;background:#1b2636;border:1px solid var(--ln);font-weight:700;font-size:15px}
 .hint>span{flex:1;min-width:0;overflow-wrap:anywhere}.hint.crit{border-color:#7f1d1d;background:#220c0f}.hint.warn{border-color:#78550a;background:#1e1707}
 /* zakladki 56 px */
@@ -204,6 +210,7 @@ body.srv .dock,body.kb .dock,body.kb .tabs,body.sh .dock,body.sh .tabs{display:n
 /* toast 48 px nad dokiem */
 .toast{position:fixed;left:12px;right:12px;bottom:calc(var(--tabs) + var(--dock) + var(--sb) + 8px);z-index:40;display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 6px 6px 14px;border-radius:12px;background:#0f2235;border:2px solid var(--mut2);color:#e6f6ff;font-weight:600;font-size:15px;opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .15s,transform .15s}
 .toast.show{opacity:1;transform:none}
+body .toast.top{top:calc(var(--top) + var(--st) + 12px);bottom:auto!important}
 .toast.show .btn{pointer-events:auto}
 .toast span{flex:1;min-width:0;overflow-wrap:anywhere}
 .toast.ok{border-color:var(--ok);background:#06210f;color:#dcfce7}.toast.warn{border-color:var(--warn);background:#241a05;color:#fef3c7}
@@ -325,11 +332,13 @@ a{color:var(--one)}
 </section>
 
 <section class="tab hide" id="tabA" role="tabpanel" aria-labelledby="tbA">
- <div class="card" id="cDay">
-  <div class="hd">Start dnia<span class="r" id="dayN"></span></div>
-  <div class="dl" id="dayList"></div>
-  <div class="g2" style="margin-top:12px"><button class="btn big" id="bWakeAll">Obudź wszystkie</button><button class="btn big hb" id="bSleepAll"><span>Uśpij wszystkie · przytrzymaj</span></button></div>
-  <div class="note hide" id="sleepNote">Najpierw zakończ rundę.</div>
+ <!-- R4c (decyzja właściciela): zamiast „Start dnia” – karta Uśpienie (apteczki po dniu stoją na ładowarkach w innej sali) -->
+ <div class="card" id="cSleep">
+  <div class="hd">Uśpienie<span class="r" id="slN"></span></div>
+  <div class="g2"><button class="btn big" id="bWakeAll">Obudź wszystkie</button><button class="btn big hb" id="bSleepAll"><span>Uśpij wszystkie · przytrzymaj</span></button></div>
+  <div class="note hide" id="sleepNote">Runda trwa – najpierw ją zakończ (uśpienie kończy grę).</div>
+  <div class="note">Uśpioną apteczkę obudzisz też dowolnym przyciskiem na niej.</div>
+  <div id="slList"></div>
  </div>
  <div class="card" id="cFleet">
   <div class="hd">Apteczki<span class="r">stuknij = tylko ta</span></div>
@@ -381,10 +390,16 @@ a{color:var(--one)}
 <div class="mand hide" id="manDock" aria-label="Respawn ręczny"></div>
 <!-- R4c: pas w strefie kciuka nad dokiem: najważniejszy alert z akcją (syrena, Dołącz, dwie bazy) albo „Zamień strony” po KOŃCU -->
 <div class="hint hide" id="nextHint" role="status"><span id="hintT">Następna runda: zamień strony</span><button class="btn" id="hintGo"><span id="hintGoT">Zamień · przytrzymaj</span></button><button class="btn" id="hintX" aria-label="Ukryj">✕</button></div>
-<div class="tpop hide" id="tPop" role="dialog" aria-label="Czas rundy"><div class="ql">Czas następnej rundy<span class="v" id="tPopV"></span></div><div class="chips" id="tChips"></div><button class="btn wide hide" id="tNoWake" style="margin-top:10px"></button></div>
+<!-- R4c (właściciel): czas rundy z dokładną regulacją – przed rundą (CFG rlen + RUN len) i w trakcie (TIME;rs= absolutnie, fw 1.1.14) -->
+<div class="tpop hide" id="tPop" role="dialog" aria-label="Czas rundy"><div class="ql">Czas następnej rundy<span class="v" id="tPopV"></span></div><div class="chips" id="tChips"></div>
+ <div class="tadj"><button class="btn big" id="tMinus" aria-label="minus 1 minuta">− 1 min</button><b id="tVal">15 min</b><button class="btn big" id="tPlus" aria-label="plus 1 minuta">+ 1 min</button></div>
+ <button class="btn wide hide" id="tNoWake" style="margin-top:10px"></button></div>
+<div class="tpop hide" id="tRun" role="dialog" aria-label="Zmień czas rundy"><div class="ql">Zmień czas rundy<span class="v" id="tRunV"></span></div>
+ <div class="g4t"><button class="btn big" data-d="-300">− 5</button><button class="btn big" data-d="-60">− 1 min</button><button class="btn big" data-d="60">+ 1 min</button><button class="btn big" data-d="300">+ 5</button></div>
+ <div class="ql" style="margin-top:10px">Ustaw: zostało</div><div class="chips" id="tRunQ"></div><div class="note" id="tRunN"></div></div>
 <div class="dock" id="dock" aria-label="Runda">
  <div id="dStop"><button class="tchip" id="bTime" aria-haspopup="dialog"><span id="bTimeT">15 min</span> ▾</button><button class="bstart" id="bStart"><span id="bStartT">START</span><small id="bStartS" class="hide"></small></button></div>
- <div id="dRun" class="hide"><div class="clk"><b id="clk">–:––</b><small id="clkS">zostało</small></div><button class="bend hb" id="bEnd"><span id="bEndT">KONIEC · przytrzymaj</span></button></div>
+ <div id="dRun" class="hide"><button class="clk" id="bClk" aria-label="Zmień czas rundy"><b id="clk">–:––</b><small id="clkS">zostało ▾</small></button><button class="bend hb" id="bEnd"><span id="bEndT">KONIEC · przytrzymaj</span></button></div>
  <div id="dOff" class="doff hide">Brak połączenia</div>
 </div>
 <nav class="tabs" id="tabs" role="tablist" aria-label="Zakładki">
@@ -583,12 +598,12 @@ function renameMove(o,n){renamePre(o,n);renameDev(o,n)}
 function renameDev(o,n){if(admLast[o]&&!admLast[n]){admLast[n]=admLast[o]}delete admLast[o];if(dlogs[o])dlogs[n]=dlogs[o];if(otas[o])otas[n]=otas[o];
  pend.forEach(function(p){var i=p.names.indexOf(o);if(i>=0){p.names[i]=n;if(p.per&&p.per[o]){p.per[n]=p.per[o]}p.ck0[n]=p.ck0[o];if(p.ids)p.ids.forEach(function(x){if(x.dst===o)x.dst=n})}});
  if(infos[o]&&!infos[n])infos[n]=infos[o];if(wifis[o]&&!wifis[n])wifis[n]=wifis[o];delete devs[o];delete infos[o];delete wifis[o];
- if(tiles[o]){tiles[o].remove();delete tiles[o]}if(gRows[o]){gRows[o].remove();delete gRows[o]}if(fRows[o]){fRows[o].remove();delete fRows[o]}if(mBtns[o]){mBtns[o].remove();delete mBtns[o]}}
+ if(tiles[o]){tiles[o].remove();delete tiles[o]}if(slRows[o]){slRows[o].remove();delete slRows[o]}if(gRows[o]){gRows[o].remove();delete gRows[o]}if(fRows[o]){fRows[o].remove();delete fRows[o]}if(mBtns[o]){mBtns[o].remove();delete mBtns[o]}}
 /* R4c: id polecenia ≤ 12 znaków [0-9a-z] (2 losowe litery telefonu + licznik base36); apteczka 1.1.14 odpowiada ACK;name=;id= */
 var PID=String.fromCharCode(97+Math.random()*26|0,97+Math.random()*26|0),idCnt=(Math.random()*1296)|0,idLog=[],ownId=M(),ackSet=M();
 function send(m,quiet){if(!net()){if(!quiet)warn('Brak połączenia – nie wysłano');return false}
  var id=PID+(idCnt++).toString(36);ownId[id]=1;var p=m.split(';'),ty=p[0],full=ty+';src=panel'+(p.length>1?';'+p.slice(1).join(';'):'')+';id='+id;
- if(ty==='CFG'||ty==='ACT'||ty==='RUN')idLog.push({id:id,dst:F(m,'dst')||'*'});
+ if(ty==='CFG'||ty==='ACT'||ty==='RUN'||ty==='TIME')idLog.push({id:id,dst:F(m,'dst')||'*'});
  cli.publish(topic(),full);L('→ '+full.replace(/;id=[^;]*/,''));return id}
 setInterval(function(){if(!net())return;var d=shDev&&shDev();if(d&&shSeg==='S'&&admOk(d))send('ADM;dst='+d.name+';a=info',1);else if(TAB==='A'&&!SRV){send('ADM;dst=*;a=info',1);infoAll=Date.now()}},300000);   /* R4b: odświeżanie INFO tylko gdy ktoś patrzy */
 
@@ -607,7 +622,7 @@ function badgeTxt(){var o=onl().length,a=all().length;return 'WSZYSTKIE ('+o+(a>
 
 /* ---------- toast (jeden naraz, nad dokiem) ---------- */
 var tTo=0,undoFn=null,undoUntil=0,undoLab='';
-function toast(t,kind,undo,ms,ulab){var e=$('toast');txt($('toastT'),t);e.className='toast show'+(kind?' '+kind:'');
+function toast(t,kind,undo,ms,ulab){var e=$('toast');txt($('toastT'),t);e.className='toast show'+(kind?' '+kind:'')+(!$('tRun').classList.contains('hide')||!$('tPop').classList.contains('hide')?' top':'');   /* nad otwartym okienkiem czasu toast idzie na górę */
  /* R4b: „Cofnij” należy tylko do toastu swojego polecenia (potwierdzenie tego samego polecenia je zachowuje) */
  if(undo&&undo===undoFn&&Date.now()<undoUntil){}else if(undo){undoFn=undo;undoUntil=Date.now()+10000;undoLab=ulab||''}else{undoFn=null;undoUntil=0}
  txt($('toastU'),'Cofnij'+(undoFn&&undoLab?' '+undoLab:''));cl($('toastU'),'hide',!undoFn);clearTimeout(tTo);var left=undoFn?Math.max(undoUntil-Date.now(),ms||3500):(ms||3500);tTo=setTimeout(function(){e.classList.remove('show');undoFn=null},left)}
@@ -654,7 +669,8 @@ function supersede(names,flds,except){var ks=Object.keys(flds);if(!ks.length)ret
 function track(o){var p={names:o.names.slice(),lab:o.lab,el:o.el,per:o.per||null,checks:o.checks||null,retry:o.retry||null,quiet:o.quiet,done:o.done,tail:o.tail||'',undo:o.undo||null,ulab:o.ulab||'',t0:Date.now(),ck0:M(),re:false,
   ids:o.s0!=null?idLog.slice(o.s0):null};
  if(!p.names.length)return;p.names.forEach(function(n){var d=devs[n];p.ck0[n]=d&&d.ck!=null?d.ck:null});
- if(p.per||p.checks)supersede(p.names,pfields(p));if(p.el)p.el.classList.add('pend');pend.push(p);return p}
+ if(p.per||p.checks)supersede(p.names,pfields(p));if(p.per)Object.keys(p.per).forEach(function(n){var w=want[n]||(want[n]=M());Object.keys(p.per[n]).forEach(function(k){w[k]={v:p.per[n][k],t:Date.now()}})});if(p.el)p.el.classList.add('pend');pend.push(p);return p}
+var want=M();   /* ostatnio zadana wartość pola (do czasu, aż HB ją pokaże) */
 function acked(p,n){return !!p.ids&&p.ids.some(function(x){return (x.dst===n||x.dst==='*')&&ackSet[n+'|'+x.id]})}
 function stOk(p,n){var d=devs[n];if(!d)return false;if(acked(p,n))return true;if(d.rb&&d.rb>p.t0)return null;
  var c=p.per?p.per[n]:p.checks,known=false,match=true;if(c)for(var k in c){if(d[k]==null)continue;known=true;if(d[k]!==c[k])match=false}
@@ -714,19 +730,20 @@ function rlenShown(){var on=onl().filter(function(d){return !d.zz||1});if(rlenSe
 var startPend=0,endPend=0,startAt=0,startSet=M();
 /* R4c: przez 6 s po START apteczki, do których poszedł START, traktujemy jak grające (bez fałszywego „poza rundą”, respawn dozwolony) */
 function inRound(d){return !!d&&(!!d.run||(!!startSet[d.name]&&Date.now()-startAt<6000&&!endPend))}   /* R4b: „Startuję…/Kończę…” w doku do potwierdzenia z HB (blokuje drugi START) */
-function startRound(b,noWake){if(startPend&&Date.now()-startPend<7000)return;if(!net())return warn('Brak połączenia – START nie dotrze');var on=onl();if(!on.length)return warn('Brak apteczek online – START nie dotrze do nikogo');
+function startRound(b,noWake){if(startPend&&Date.now()-startPend<7000)return;if(onl().some(function(d){return d.run})&&!endPend)return toast('Runda już trwa (START z innego telefonu)');   /* R4c: drugi telefon nie restartuje rundy */if(!net())return warn('Brak połączenia – START nie dotrze');var on=onl();if(!on.length)return warn('Brak apteczek online – START nie dotrze do nikogo');
  var len=rlenShown();if(len==null&&on.some(function(d){return d.rlm!=null})){openTime('Apteczki mają różny czas rundy – wybierz, potem START');return}
  var zz=noWake?[]:on.filter(function(d){return d.zz});zz.forEach(function(d){send('ACT;dst='+d.name+';a=wake')});if(noWake)on=on.filter(function(d){return !d.zz});
- var s0=idLog.length;if(!send('RUN;on=1'+(len!=null?';len='+len:'')))return;startPend=Date.now();startAt=startPend;startSet=M();on.forEach(function(d){startSet[d.name]=1});endPend=0;$('tPop').classList.add('hide');rEndLocal=len>0?Date.now()+len*60000:0;swapHint=false;vib([30,40,30]);
+ var s0=idLog.length;if(!send('RUN;on=1'+(len!=null?';len='+len:'')))return;tOv=null;startPend=Date.now();startAt=startPend;startSet=M();on.forEach(function(d){startSet[d.name]=1});endPend=0;$('tPop').classList.add('hide');rEndLocal=len>0?Date.now()+len*60000:0;swapHint=false;vib([30,40,30]);
  var lab='START'+(zz.length?' (obudzono '+names(zz)+')':'')+' → '+allTxt(on)+(len!=null?' · '+(len?len+' min':'bez limitu'):'');toast(lab);
  track({s0:s0,names:on.map(function(d){return d.name}),checks:{run:1},lab:lab});deadDock();wakeLock(true);sr()}
 function endRound(){if(!net())return warn('Brak połączenia – KONIEC nie dotrze');var on=onl();if(!on.length)return;
- var s0=idLog.length;if(!send('RUN;on=0'))return;endPend=Date.now();startPend=0;startSet=M();rEndLocal=0;if(on.some(isBase)&&!hintOff)swapHint=true;var lab='KONIEC rundy → '+allTxt(on);toast(lab);track({s0:s0,names:on.map(function(d){return d.name}),checks:{run:0},lab:lab});deadDock();wakeLock(false);sr()}
+ var s0=idLog.length;if(!send('RUN;on=0'))return;tOv=null;endPend=Date.now();startPend=0;startSet=M();rEndLocal=0;if(on.some(isBase)&&!hintOff)swapHint=true;var lab='KONIEC rundy → '+allTxt(on);toast(lab);track({s0:s0,names:on.map(function(d){return d.name}),checks:{run:0},lab:lab});deadDock();wakeLock(false);sr()}
 function restartRound(){var on=onl();if(!on.length||!net())return warn('Brak połączenia – nie wysłano');var len=rlenShown(),s0=idLog.length;if(!send('RUN;on=1'+(len!=null?';len='+len:'')))return;rEndLocal=len>0?Date.now()+len*60000:0;toast('Runda od nowa → '+allTxt(on));track({s0:s0,names:on.map(function(d){return d.name}),checks:{run:1},lab:'Runda od nowa'})}
-function setR(v,b){$('tPop').classList.add('hide');rlenSel=v;rlenAt=Date.now();if(!net())return warn('Brak połączenia – nie wysłano');var on=onl();if(!on.length)return;
+function setR(v,b,keep){if(!keep)$('tPop').classList.add('hide');rlenSel=v;if(v){rrecAdd(v);if(typeof tChipsBuild==='function')setTimeout(tChipsBuild,0)}rlenAt=Date.now();if(!net())return warn('Brak połączenia – nie wysłano');var on=onl();if(!on.length)return;
  var s0=idLog.length;if(!send('CFG;dst=*;rlen='+v))return;var lab='Czas rundy '+(v?v+' min':'bez limitu')+' → '+allTxt(on);toast(lab);track({s0:s0,names:on.map(function(d){return d.name}),checks:{rlm:v},lab:lab,retry:function(n){send('CFG;dst='+n+';rlen='+v,1)}});sr()}
 /* czas do końca rundy (sekundy, -1 = bez limitu, null = nie wiadomo) */
-function roundLeft(){var on=onl(),rl=null,newest=0;on.forEach(function(d){if(d.run&&d.rl!=null){if(d.rl>=0)rl=rl===null?d.rl-(Date.now()-d.t)/1000:Math.min(rl,d.rl-(Date.now()-d.t)/1000);else if(rl===null)rl=-1}});
+function roundLeft(){if(tOv&&Date.now()-tOv.at<7000)return tOv.rs?Math.max(0,tOv.rs-(Date.now()-tOv.at)/1000):-1;   /* świeżo zmieniony czas – do potwierdzenia z HB */
+ var on=onl(),rl=null,newest=0;on.forEach(function(d){if(d.run&&d.rl!=null){if(d.rl>=0)rl=rl===null?d.rl-(Date.now()-d.t)/1000:Math.min(rl,d.rl-(Date.now()-d.t)/1000);else if(rl===null)rl=-1}});
  if(rl===null&&rEndLocal)rl=(rEndLocal-Date.now())/1000;return rl}
 /* R4c: firmware < 1.1.14 ignoruje dst w RUN i zrestartowałby rundę – dołączanie tylko, gdy cała grupa ma 1.1.14 */
 function joinOld(d){return onl().filter(function(x){return x!==d&&x.fw&&!fwOk(x,'1.1.14')})}
@@ -739,7 +756,7 @@ function joinRound(d,b){if(!fwOk(d,'1.1.14'))return warn(d.name+' dołączy przy
  track({s0:s0,names:[d.name],checks:{run:1},lab:lab,el:b})}   /* R4b: bez ponowienia – drugi RUN restartuje rundę apteczki; zostaje alert „Dołącz” */
 /* zamiana stron: jawny CFG team każdej bazie (nie przełącznik swap), sprawdzenie w HB (tm) i ponowienie */
 /* R4c: drużyna liczona z celu polecenia w toku (nie z nieaktualnego HB) – szybkie „Zamień” dwa razy wraca do stanu wyjściowego */
-function tmNow(d){var t=d.tm;pend.forEach(function(q){if(q.per&&q.per[d.name]&&q.per[d.name].tm!=null&&q.names.indexOf(d.name)>=0)t=q.per[d.name].tm});return t}
+function tmNow(d){var t=d.tm,w=want[d.name];if(w&&w.tm&&Date.now()-w.tm.t<6000&&d.t<w.tm.t+2600)t=w.tm.v;pend.forEach(function(q){if(q.per&&q.per[d.name]&&q.per[d.name].tm!=null&&q.names.indexOf(d.name)>=0)t=q.per[d.name].tm});return t}
 function swapPlan(){var B=onl().filter(function(d){return isBase(d)&&tmNow(d)!=null}),ts=[];B.forEach(function(d){var t=tmNow(d);if(ts.indexOf(t)<0)ts.push(t)});
  return B.map(function(d){var c=tmNow(d),t=ts.length===2?(c===ts[0]?ts[1]:ts[0]):(c^1);return {d:d,t:t}})}
 function doSwap(b){var P=swapPlan();if(!P.length)return warn('Brak baz z drużyną – nie ma czego zamienić');if(!net())return warn('Brak połączenia – nie wysłano');
@@ -749,12 +766,35 @@ function doSwap(b){var P=swapPlan();if(!P.length)return warn('Brak baz z drużyn
 /* przycisk rundy: 600 ms martwego czasu po zmianie stanu doku */
 var dockMode='';function deadDock(){var t=Date.now()+600;$('bStart')._dead=t;$('bEnd')._dead=t}
 var wl=null;function wakeLock(on){try{if(on&&!wl&&navigator.wakeLock)navigator.wakeLock.request('screen').then(function(x){wl=x;x.addEventListener('release',function(){wl=null})}).catch(function(){});if(!on&&wl){wl.release();wl=null}}catch(e){}}
-document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&running())wakeLock(true)});
+document.addEventListener('visibilitychange',function(){if(document.visibilityState!=='visible')return;if(running())wakeLock(true);if(cli&&busAt&&Date.now()-busAt>10000)try{cli.reconnect()}catch(e){}});   /* R4c: po wybudzeniu telefonu sprawdź połączenie */
 function openTime(msg){var p=$('tPop');cl(p,'hide',!p.classList.contains('hide')&&!msg);txt($('tPopV'),msg||'');}
-OPT.rlen.forEach(function(o){var c=el('button','ch',o[0]?o[1]+' min':'∞ bez limitu');c.dataset.v=o[0];tap(c,function(){setR(o[0],c)});$('tChips').appendChild(c)});
-tap($('bTime'),function(){openTime()});tap($('tNoWake'),function(){startRound($('bStart'),true)});
+/* szybkie wartości, ostatnio użyte na górze */
+var RQ=[5,8,10,12,13,15,20,0];function rrec(){try{return JSON.parse(ls('rrec')||'[]').filter(function(x){return x>=1&&x<=240}).slice(0,3)}catch(e){return []}}
+function rrecAdd(v){var r=rrec().filter(function(x){return x!==v});r.unshift(v);ls('rrec',JSON.stringify(r.slice(0,3)))}
+var tSel=null,tDeb=0;
+function tChipsBuild(){var box=$('tChips'),r=rrec(),L=r.concat(RQ.filter(function(x){return r.indexOf(x)<0}));if(box._k===L.join(','))return;box._k=L.join(',');box.innerHTML='';
+ L.forEach(function(v){var c=el('button','ch',v?v+' min':'∞ bez limitu');c.dataset.v=v;tap(c,function(){tSel=null;setR(v,c)});box.appendChild(c)})}
+function tValShow(){var v=tSel!=null?tSel:rlenShown();txt($('tVal'),v==null?'—':(v?v+' min':'∞'))}
+function tStep(k){var v=tSel!=null?tSel:(rlenShown()||15);v=Math.max(1,Math.min(240,v+k));tSel=v;tValShow();clearTimeout(tDeb);tDeb=setTimeout(function(){var x=tSel;tSel=null;setR(x,null,true);tChipsBuild()},900)}
+tChipsBuild();tap($('tMinus'),function(){tStep(-1)});tap($('tPlus'),function(){tStep(1)});
+tap($('bTime'),function(){tChipsBuild();tValShow();openTime()});
+/* w trakcie rundy: TIME;dst=*;rs=<pozostałe s absolutnie> (fw 1.1.14) */
+var tOv=null;
+[5,8,10,13,0].forEach(function(v){var c=el('button','ch',v?v+':00':'∞');c.dataset.v=v;tap(c,function(){sendTime(v*60)});$('tRunQ').appendChild(c)});
+[].forEach.call(document.querySelectorAll('#tRun [data-d]'),function(b){tap(b,function(){var l=roundLeft();if(l==null)return;if(l<0)return warn('Runda bez limitu – wybierz „Ustaw: zostało”');sendTime(Math.max(10,Math.round(l)+(+b.dataset.d)))})});
+tap($('bClk'),function(){if(!running())return;var p=$('tRun');cl(p,'hide',!p.classList.contains('hide'));tRunUpd()});
+function tRunUpd(){var L=onl().filter(function(d){return d.run}),old=L.filter(function(d){return !fwOk(d,'1.1.14')});var l=roundLeft();txt($('tRunV'),l==null?'':(l<0?'bez limitu':'zostało '+fmt(l)));
+ txt($('tRunN'),old.length?old.map(function(d){return d.name}).join(', ')+': zaktualizuj firmware, żeby zmieniać czas w trakcie rundy (ta apteczka zachowa swój czas).':'')}
+function sendTime(rs){if(!net())return warn('Brak połączenia – nie wysłano');rs=Math.max(0,Math.min(14400,Math.round(rs)));var L=onl().filter(function(d){return d.run}),nw=L.filter(function(d){return fwOk(d,'1.1.14')}),old=L.filter(function(d){return !fwOk(d,'1.1.14')});
+ if(!nw.length)return warn('Zmiana czasu w trakcie rundy wymaga firmware 1.1.14 ('+names(old)+') – zaktualizuj.');
+ var prev=roundLeft(),s0=idLog.length,t0=Date.now();if(nw.length===onl().length)send('TIME;dst=*;rs='+rs);else nw.forEach(function(d){send('TIME;dst='+d.name+';rs='+rs)});
+ tOv={rs:rs,at:Date.now()};rEndLocal=rs?Date.now()+rs*1000:0;var who=whoTxt(nw,nw.length===onl().length),lab='Czas → '+(rs?'zostało '+fmt(rs):'bez limitu')+' · '+who,tail=old.length?' · bez '+names(old)+' (zaktualizuj firmware)':'';
+ var und=prev==null?null:function(){var el_=(Date.now()-t0)/1000;sendTime(prev<0?0:Math.max(10,prev-el_))};
+ toast(lab+tail,old.length?'warn':null,und,0,'czas');tRunUpd();
+ track({s0:s0,names:nw.map(function(d){return d.name}),checks:null,lab:lab,tail:tail,undo:und,ulab:'czas',retry:function(n){var e=(Date.now()-t0)/1000;send('TIME;dst='+n+';rs='+(rs?Math.max(1,Math.round(rs-e)):0),1)}});sr()}tap($('tNoWake'),function(){startRound($('bStart'),true)});
 tap($('bStart'),function(){if($('bStart')._dead>Date.now())return;startRound($('bStart'))});
 hold($('bEnd'),600,function(){if($('bEnd')._dead>Date.now())return;endRound()},'Przytrzymaj, żeby zakończyć');
+document.addEventListener('pointerdown',function(e){var q=$('tRun');if(!q.classList.contains('hide')&&!q.contains(e.target)&&!e.target.closest('#bClk'))q.classList.add('hide')},true);
 document.addEventListener('pointerdown',function(e){var p=$('tPop');if(!p.classList.contains('hide')&&!p.contains(e.target)&&e.target.closest('#bTime')==null&&e.target.closest('#bStart')==null)p.classList.add('hide')},true);
 
 /* ---------- scenariusze (retained /pre) ---------- */
@@ -813,7 +853,7 @@ function fleetSync(){if(!fleetRx||!net())return;var ch=false,now=Date.now(),mc=M
  var n0=FLEET.list.length;FLEET.list=FLEET.list.filter(function(x){return !(x.m&&mc[x.m]&&mc[x.m]!==x.n)});if(FLEET.list.length!==n0)ch=true;   /* R4b: duch po zmianie nazwy (ten sam mac) */onl().forEach(function(d){var f=FLEET.list.find(function(x){return x.n===d.name});
   if(!f){FLEET.list.push({n:d.name,m:d.mac||'',t:now});ch=true}else if(now-(f.t||0)>600000){f.t=now;ch=true}});if(ch)fleetPub()}
 setInterval(fleetSync,60000);
-function fleetRemove(n){FLEET.list=FLEET.list.filter(function(x){return x.n!==n});if(devs[n]&&!online(devs[n]))delete devs[n];fleetPub();[tiles,gRows,fRows,mBtns].forEach(function(o){if(o[n]){o[n].remove();delete o[n]}});toast('Usunięto '+n+' z listy');closeSheet();sr()}
+function fleetRemove(n){FLEET.list=FLEET.list.filter(function(x){return x.n!==n});if(devs[n]&&!online(devs[n]))delete devs[n];fleetPub();[tiles,gRows,fRows,mBtns,slRows].forEach(function(o){if(o[n]){o[n].remove();delete o[n]}});toast('Usunięto '+n+' z listy');closeSheet();sr()}
 function fleetAll(){var A=all(),s=M(),mc=M();A.forEach(function(d){s[d.name]=1;if(d.mac)mc[d.mac]=1});return A.concat(FLEET.list.filter(function(f){return !s[f.n]&&!(f.m&&mc[f.m])}).map(function(f){return {name:f.n,ghost:true,t:f.t||0}}))}
 </script>
 <script>
@@ -1108,7 +1148,7 @@ function syncAl(box,W){var m=box._m||(box._m=M()),seen=M(),els=[];
  W.forEach(function(w){var e=m[w.k];if(!e){e=el('div','al');e.appendChild(el('span','sy'));e.appendChild(el('span','t'));if(w.b){var b=el('button','btn',w.b[0]);tap(b,function(){if(e._f)e._f(b)});e.appendChild(b);e._b=b}m[w.k]=e}
   e._f=w.b?w.b[1]:null;var cn='al '+(w.c||'info');if(e.className!==cn)e.className=cn;txt(e.children[0],w.c==='crit'?'!':(w.c==='warn'?'▲':'i'));txt(e.children[1],w.t);if(e._b&&w.b)txt(e._b,w.b[0]);seen[w.k]=1;els.push(e)});
  Object.keys(m).forEach(function(k){if(!seen[k]){m[k].remove();delete m[k]}});order(box,els)}
-function resetDom(){[tiles,gRows,fRows,mBtns].forEach(function(o){Object.keys(o).forEach(function(k){o[k].remove();delete o[k]})})}
+function resetDom(){[tiles,gRows,fRows,mBtns,slRows].forEach(function(o){Object.keys(o).forEach(function(k){o[k].remove();delete o[k]})})}
 function devState(d){if(!online(d)&&!d.ghost&&(rbW[d.name]||(otas[d.name]&&otas[d.name].st==='ok'&&Date.now()-otas[d.name].t<90000)))return {w:'RESTART',c:'sl',s:'restartuje się (aktualizacja)'};if(!online(d))return {w:'BRAK',c:'off',s:d.ghost?'bez sygnału':'brak sygnału '+secTxt((Date.now()-d.t)/1000)};if(sirenOn(d))return {w:'SYRENA',c:'crit',s:'syrena'};if(d.batt!=null&&d.batt<15)return {w:'BATERIA',c:'crit',s:'bateria '+d.batt+' %'+(d.zz?' · śpi':'')};if(rbW[d.name]||(otas[d.name]&&otas[d.name].st==='ok'&&Date.now()-otas[d.name].t<90000))return {w:'RESTART',c:'sl',s:'restartuje się'};if(d.zz)return {w:'ŚPI',c:'sl',s:'śpi'};if(d.batt!=null&&d.batt<30)return {w:'BATERIA',c:'warn',s:'do ładowania'};return {w:d.run?'GRA':'STOP',c:'ok',s:d.run?'gra':'STOP'}}
 function probRank(d){var s=devState(d);return d.ghost?0:({off:1,crit:2,warn:3,sl:4,ok:9})[s.c]||9}
 var critSeen=M(),critInit=false,infoOpen=false,swNew=false;
@@ -1133,11 +1173,12 @@ function render(){rq=0;var A=all(),on=A.filter(online),off=A.filter(function(d){
  var mode=!nt?'off':((run||startPend)&&!endPend?'run':(endPend&&realRun?'run':'stop'));if(mode!==dockMode){if(dockMode)deadDock();dockMode=mode}
  cl($('bStart'),'dis',!!startPend);$('bStart').dataset.why='Startuję – czekam na apteczki';cl($('bEnd'),'dis',!!endPend||!!startPend);$('bEnd').dataset.why=startPend?'Startuję – za chwilę można zakończyć':'Kończę – czekam na apteczki';
  txt($('bEndT'),endPend?'KOŃCZĘ…':(startPend?'STARTUJĘ…':'KONIEC · przytrzymaj'));
+ if(mode!=='run')$('tRun').classList.add('hide');else if(!$('tRun').classList.contains('hide'))tRunUpd();
  cl($('dStop'),'hide',mode!=='stop');cl($('dRun'),'hide',mode!=='run');cl($('dOff'),'hide',mode!=='off');
  var rs=rlenShown();txt($('bTimeT'),rs==null?(on.some(function(d){return d.rlm!=null})?'różne':'czas'):(rs?rs+' min':'∞'));
  [].forEach.call($('tChips').children,function(b){cl(b,'act',rs===+b.dataset.v)});
  var zz=on.filter(function(d){return d.zz});txt($('bStartT'),startPend?'STARTUJĘ…':(zz.length?'OBUDŹ I START':'START'));cl($('bStartS'),'hide',!zz.length||!!startPend);cl($('tNoWake'),'hide',!zz.length||zz.length===on.length);txt($('tNoWake'),'START bez śpiących ('+names(zz)+')');txt($('bStartS'),zz.length===1?'1 śpi':(zz.length<5?zz.length+' śpią':zz.length+' śpi'));
- var rl=roundLeft();txt($('clk'),rl==null?'–:––':(rl<0?'∞':fmt(rl)));txt($('clkS'),rl!=null&&rl<0?'bez limitu':(stale?'szacowany':'zostało'));
+ var rl=roundLeft();txt($('clk'),rl==null?'–:––':(rl<0?'∞':fmt(rl)));txt($('clkS'),(rl!=null&&rl<0?'bez limitu':(stale?'szacowany':'zostało'))+' ▾');
  if(run)wakeLock(true);
 
  /* Runda: linia stanu */
@@ -1148,7 +1189,7 @@ function render(){rq=0;var A=all(),on=A.filter(online),off=A.filter(function(d){
  on.filter(function(d){return d.batt!=null&&d.batt<30}).forEach(function(d){W.push({k:'b'+d.name,c:d.batt<15?'crit':'warn',t:'Bateria '+d.name+' '+d.batt+' %'})});
  var bt=M();on.filter(function(d){return isBase(d)&&d.tm!=null}).forEach(function(d){(bt[d.tm]=bt[d.tm]||[]).push(d)});
  Object.keys(bt).forEach(function(t){var L=bt[t];if(L.length>1)W.push({k:'dup'+t,c:'crit',t:(L.length===2?'Dwie bazy ':'Bazy ')+TNG[t]+': '+names(L),b:['Napraw',function(b){fixDup(+t,b)}]})});
- if(run)on.filter(function(d){return !inRound(d)}).forEach(function(d){W.push({k:'nr'+d.name,c:'warn',t:d.name+(d.zz?' śpi – ':' ')+'poza rundą'+(joinCan(d)?'':(fwOk(d,'1.1.14')?' · dołączy przy następnym STARCIE (w grupie jest starszy firmware)':' · dołączy przy następnym STARCIE')),b:joinCan(d)?['Dołącz',function(b){joinRound(devs[d.name],b)}]:null})});
+ if(run)on.filter(function(d){return !inRound(d)}).forEach(function(d){W.push({k:'nr'+d.name,c:'warn',t:d.name+(d.zz?' śpi – ':' ')+'poza rundą'+(joinCan(d)?'':(fwOk(d,'1.1.14')?' · dołączy przy następnym STARCIE (w grupie jest starszy firmware)':' · dołączy przy następnym STARCIE')),b:fwOk(d,'1.1.14')?['Dołącz',function(b){joinRound(devs[d.name],b)}]:null})});
  if(!run&&zz.length)W.push({k:'zz',c:'info',t:'Śpią: '+names(zz)+' – START je obudzi'});
  var pa=preActive();if(pa&&preLoadAt>=grpChgAt&&pa.r.dif.length&&pa.r.dif.length<pa.r.same.length)pa.r.dif.forEach(function(n){W.push({k:'pd'+n,c:'info',t:n+' ma inne ustawienia niż „'+pa.p.n+'”',b:['Wyrównaj',function(){preAlign(n,pa.p)}]})});
  on.filter(function(d){return d.up!=null&&RSTS[d.rst]&&d.up<60}).forEach(function(d){W.push({k:'rs'+d.name,c:'warn',t:d.name+' restart po awarii ('+RSTS[d.rst]+') '+Math.round(d.up)+' min temu'})});
@@ -1219,15 +1260,7 @@ var fleetKey='';function fleetUpd(){var F=fleetAll(),on=F.filter(function(d){ret
  var fk0=F.filter(function(d){var c=devState(d).c;return d.ghost||c==='off'||c==='crit'}).map(function(d){return d.name}).sort().join(',');if(fk0!==fleetKey){fleetKey=fk0;fleetOrd=null}   /* R4c: nowe problemy – na górę (bez trzęsienia przy każdym HB) */
  if(!fleetOrd){fleetOrd=F.slice().sort(function(a,b){return probRank(a)-probRank(b)||(a.name<b.name?-1:1)}).map(function(d){return d.name})}
  F.forEach(function(d){if(fleetOrd.indexOf(d.name)<0)fleetOrd.push(d.name)});
- txt($('dayN'),on.length+'/'+F.length+' online');
- var dl=[],low=on.filter(function(d){return d.batt!=null&&d.batt<30}),chg=on.filter(function(d){return d.u===1}),fws=M();on.forEach(function(d){(fws[d.fw]=fws[d.fw]||[]).push(d.name)});var fk=Object.keys(fws),pin=on.filter(function(d){return infos[d.name]&&infos[d.name].pin===1});
- dl.push([on.length===F.length&&F.length?'o':'w',(F.length?'Online '+on.length+' z '+F.length:'Brak apteczek')]);
- miss.forEach(function(d){dl.push(['c','Brak '+d.name+(d.t?' od '+hhmm(d.t):'')])});
- if(low.length)dl.push(['w','Do ładowania: '+low.map(function(d){return d.name+' '+d.batt+' %'}).join(', ')]);
- if(chg.length)dl.push(['o','Ładują się: '+names(chg)]);
- if(fk.length>1)dl.push(['w','Różne wersje firmware: '+fk.map(function(k){return k+' ('+fws[k].join(', ')+')'}).join(' · ')]);
- if(pin.length)dl.push(['w','PIN domyślny: '+names(pin)]);
- var box=$('dayList'),k=dl.map(function(x){return x.join(':')}).join('|');if(box._k!==k){box._k=k;box.innerHTML='';dl.forEach(function(x){box.appendChild(el('div',x[0],x[1]))})}
+ slUpd(F);
  cl($('fEmpty'),'hide',F.length>0);var run=running();cl($('bSleepAll'),'dis',run||!net());cl($('sleepNote'),'hide',!run);cl($('bWakeAll'),'dis',!net()||!on.some(function(d){return d.zz}));
  F.forEach(function(d){var r=fRows[d.name];if(!r){r=el('button','fr');r.innerHTML='<span class="ic"></span><span class="m"><b></b><small></small></span><span class="pl"></span><span class="bt"></span>';r._pl=r.querySelector('.pl');var n=d.name;tap(r,function(){if(devs[n])openSheet(n,'T');else ghostAsk(n)});fRows[d.name]=r}
   var s=d.ghost?{c:'off',s:'nie widziana'}:devState(d),I=infos[d.name];plSet(r._pl,d);r.querySelector('.ic').className='ic '+(s.c==='ok'?'':s.c);txt(r.querySelector('b'),d.name);
@@ -1235,6 +1268,19 @@ var fleetKey='';function fleetUpd(){var F=fleetAll(),on=F.filter(function(d){ret
   var bt=r.querySelector('.bt');txt(bt,d.ghost?'':V(d.batt,' %'));bt.style.color=!d.ghost&&online(d)&&d.batt!=null?bcol(d.batt):'var(--mut)';cl(r,'off',d.ghost||!online(d))});
  Object.keys(fRows).forEach(function(n){if(!F.some(function(d){return d.name===n})){fRows[n].remove();delete fRows[n]}});
  order($('fleet'),fleetOrd.filter(function(n){return fRows[n]}).map(function(n){return fRows[n]}))}
+/* R4c: karta Uśpienie – licznik, przełącznik Czuwa/Śpi na wierszu (tylko ta apteczka, dst=NAZWA) */
+var slRows=M();
+function slUpd(F){var A=F.filter(function(d){return !d.ghost}),on=A.filter(online),aw=on.filter(function(d){return !d.zz}).length,sl=on.filter(function(d){return d.zz}).length,ch=on.filter(function(d){return d.u===1}).length;
+ txt($('slN'),'Czuwa '+aw+' · Śpi '+sl+' · Ładuje się '+ch);
+ A.forEach(function(d){var r=slRows[d.name];if(!r){r=el('div','slr');var pl=el('span','pl');r.appendChild(pl);r._pl2=pl;var m=el('div','m');m.appendChild(el('b'));m.appendChild(el('small'));r.appendChild(m);
+   var sg=el('div','sg'),bw=el('button','ch','Czuwa'),bs=el('button','ch','Śpi'),n=d.name;bw.setAttribute('aria-label','Obudź '+n);bs.setAttribute('aria-label','Uśpij '+n);sg.appendChild(bw);sg.appendChild(bs);r.appendChild(sg);r._bw=bw;r._bs=bs;
+   tap(bw,function(){var x=devs[n];if(!x)return;if(!x.zz)return toast(n+' już czuwa');sendAct([x],'wake',bw)});
+   hold(bs,function(){var x=devs[n];return x&&inRound(x)?600:0},function(){var x=devs[n];if(!x)return;if(x.zz)return toast(n+' już śpi');sendAct([x],'sleep',bs)},'Runda trwa – przytrzymaj, żeby uśpić grającą apteczkę');slRows[d.name]=r}
+  var o=online(d);plSet(r._pl2,d);txt(r.querySelector('b'),d.name);txt(r.querySelector('small'),(!o?sigTxt(d):(d.zz?'śpi':(inRound(d)?'czuwa · gra':'czuwa')))+(d.u===1?' · ⚡ ładuje się':'')+(d.batt!=null?' · '+d.batt+' %':''));
+  r.querySelector('small').style.color=o&&d.batt!=null&&d.batt<15?'var(--crit)':'';
+  cl(r._bw,'act',o&&!d.zz);cl(r._bs,'act',o&&!!d.zz);cl(r._bw,'dis',!o||!net());cl(r._bs,'dis',!o||!net());r._bw.dataset.why=r._bs.dataset.why=!net()?'Brak połączenia':d.name+' bez sygnału';
+  txt(r._bs,inRound(d)&&!d.zz?'Śpi · przytrz.':'Śpi')});
+ Object.keys(slRows).forEach(function(n){if(!A.some(function(d){return d.name===n})){slRows[n].remove();delete slRows[n]}});order($('slList'),A.map(function(d){return slRows[d.name]}))}
 function ghostAsk(n){var r=fRows[n];if(!r||r._a)return;r._a=1;var a=el('div','ask');a.appendChild(el('span',null,n+' nie zgłosiła się dziś. Usunąć z listy?'));var y=el('button','btn red','Usuń z listy'),c=el('button','btn','Zostaw');a.appendChild(y);a.appendChild(c);r.after(a);tap(y,function(){a.remove();fleetRemove(n)});tap(c,function(){a.remove();r._a=0})}
 function srvUpd(A){var ip=$('ipList'),k=A.map(function(d){return d.name+d.ip}).join(',');if(ip._k!==k){ip._k=k;ip.innerHTML='';if(!A.length)ip.appendChild(el('div',null,'Brak danych.'));A.forEach(function(d){var row=el('div');row.appendChild(el('span',null,d.name+': '));if(/^\d{1,3}(\.\d{1,3}){3}$/.test(d.ip||'')){var a=el('a',null,'http://'+d.ip);a.href='http://'+d.ip+'/';a.target='_blank';a.rel='noopener';row.appendChild(a)}else row.appendChild(el('span',null,'adres nieznany'));ip.appendChild(row)})}
  var on=A.filter(online),fws=M();on.forEach(function(d){(fws[d.fw]=fws[d.fw]||[]).push(d.name)});
