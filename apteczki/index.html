@@ -200,6 +200,7 @@ pre{background:#060d16;border:1px solid var(--ln);border-radius:10px;padding:10p
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .trow{display:block!important;margin:6px 0 10px}.trn{display:block;width:100%;font-size:14px;font-weight:700;margin:0 0 4px;color:#e2e8f0}.trow .ch{font-size:13px;padding-left:2px;padding-right:2px}
 .sl{display:flex;align-items:center;gap:8px;margin:6px 0}.sl input{flex:1;min-height:44px;accent-color:#1ab9e6}.sl b{min-width:56px;text-align:right}.sl .ch{min-width:48px}.sl.dis{opacity:.5}
+.prew{display:flex;gap:8px;margin:10px 0}.prew input{flex:1;min-width:0;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid #334155;background:#0b1220;color:#e2e8f0;font-size:15px}.prer{display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #1e293b}.pret{flex:1;min-width:0}.pret b{display:block}.pret small{display:block;color:#94a3b8;overflow-wrap:anywhere}
 </style></head><body data-scope="grp">
 <div class="wrap">
 
@@ -324,6 +325,14 @@ pre{background:#060d16;border:1px solid var(--ln);border-radius:10px;padding:10p
    <div class="q" id="qRad"><div class="qlab">Obrażenia radiacji<span class="h">HP na wysyłkę</span><span class="v" id="vRad"></span></div><div class="chips" id="chRad"></div></div>
   </div>
   <div class="note" id="sNote">Chcesz skopiować ustawienia jednej apteczki na resztę? Wybierz ją z listy → „Ustaw całą grupę jak …”.</div>
+ </div>
+
+ <!-- scenariusze grupy -->
+ <div class="card scp" id="cPre">
+  <div class="lbl">Scenariusze grupy<span class="badge s scopeB">Cała grupa</span></div>
+  <div id="preList"></div>
+  <div class="prew"><input id="preName" maxlength="30" placeholder="nazwa, np. Turniej – 2 bazy" autocomplete="off"><button class="btn" id="bPreS" onclick="preSave(this)">Zapisz obecne</button></div>
+  <div class="note">Zapisuje ustawienia każdej apteczki osobno (tryb, zasięgi, wysyłka, ładunki, drużyna i ochrona bazy, dźwięk, jasność). „Wczytaj” ustawia każdą apteczkę tak jak w zapisie. Scenariusze widać na każdym telefonie z tym linkiem.</div>
  </div>
 
  <!-- akcje -->
@@ -469,6 +478,28 @@ try{localStorage.removeItem('va_target');localStorage.removeItem('va_rlen')}catc
 var broker='wait';
 function keepHash(){var g=$('gk').value.trim();if(g&&location.hash!=='#g='+encodeURIComponent(g)){try{history.replaceState(null,'','#g='+encodeURIComponent(g))}catch(e){}}}
 function topic(){return 'vaapteczki/'+$('gk').value.trim()+'/bus'}
+/* scenariusze grupy: jedna wiadomosc retained na brokerze (wspolna dla wszystkich telefonow z kluczem) */
+function preTopic(){return 'vaapteczki/'+$('gk').value.trim()+'/pre'}
+var PRE={list:[]},PREK=['wm','power','int','chg','rad','bri','slp','beep','jg','lock','rlen','team','tkill','tkall','tkmode','thurt','theal','thp','tammo','pwr','pwk','pwh','pwa','tkint'];
+function preSnap(){var o=Object.create(null),n=0;onl().forEach(function(d){var c={};PREK.forEach(function(k){var v=d[HBF[k]];if(v!=null&&v===v)c[k]=v});o[d.name]=c;n++});return n?o:null}
+function prePub(){if(!cli||!cli.connected){warn('Brak połączenia – nie zapisano');return false}cli.publish(preTopic(),JSON.stringify(PRE),{retain:true,qos:1});return true}
+function preSave(el){var nm=$('preName').value.trim().replace(/[;=]/g,'').slice(0,30);if(!nm){warn('Wpisz nazwę scenariusza');$('preName').focus();return}
+ var sn=preSnap();if(!sn){warn('Żadna apteczka nie jest online – nie ma czego zapisać');return}
+ var ex=PRE.list.findIndex(function(p){return p.n===nm});if(ex>=0&&!guard(el,true,'Nadpisać „'+nm+'”? Stuknij ponownie'))return;
+ var e={n:nm,t:(function(d){function z(x){return (x<10?'0':'')+x}return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes())})(new Date()),d:sn};if(ex>=0)PRE.list[ex]=e;else{PRE.list.unshift(e);PRE.list=PRE.list.slice(0,12)}
+ if(prePub()){toast('Zapisano scenariusz „'+nm+'” ('+Object.keys(sn).join(', ')+')');$('preName').value='';preRender()}}
+function preLoad(i,el){var p=PRE.list[i];if(!p)return;var nm=Object.keys(p.d),on=nm.filter(function(n){return online(devs[n])}),off=nm.filter(function(n){return !online(devs[n])});
+ if(!on.length){warn('Żadna apteczka z „'+p.n+'” nie jest online ('+nm.join(', ')+')');return}
+ if(!guard(el,true,'Wczytać „'+p.n+'” na '+on.join(', ')+'? Stuknij ponownie'))return;
+ on.forEach(function(n){var c=p.d[n],m='CFG;dst='+n;Object.keys(c).forEach(function(k){if(PREK.indexOf(k)>=0&&/^-?\d+$/.test(String(c[k])))m+=';'+k+'='+c[k]});send(m)});
+ toast('Wczytano „'+p.n+'” → '+on.join(', ')+(off.length?' · bez sygnału: '+off.join(', '):''),off.length?'warn':'')}
+function preDel(i,el){var p=PRE.list[i];if(!p)return;if(!guard(el,true,'Usunąć „'+p.n+'”? Stuknij ponownie'))return;PRE.list.splice(i,1);if(prePub())preRender()}
+function preDesc(c){var a=[];if(c.wm!=null)a.push(WS[c.wm]||('tryb '+c.wm));if(c.wm==5){if(c.team!=null)a.push(['Czerwoni','Niebiescy','Żółci','Zieloni'][c.team]);if(c.pwr!=null)a.push('respawn '+c.pwr+'%');if(c.tkill)a.push('ochrona '+(c.pwk!=null?c.pwk+'%':''))}else if(c.power!=null)a.push(c.power+'%');if(c.int)a.push('co '+(c.int/1000)+' s');return a.join(' · ')}
+function preRender(){var e=$('preList');if(!e)return;e.innerHTML='';if(!PRE.list.length){var n=document.createElement('div');n.className='meta';n.textContent='Brak zapisanych scenariuszy.';e.appendChild(n);return}
+ PRE.list.forEach(function(p,i){var r=document.createElement('div');r.className='prer';var h=document.createElement('div');h.className='pret';var b=document.createElement('b');b.textContent=p.n;var sm=document.createElement('small');
+  sm.textContent=p.t+' · '+Object.keys(p.d).map(function(n){return n+': '+preDesc(p.d[n])}).join(' | ');h.appendChild(b);h.appendChild(sm);
+  var l=document.createElement('button');l.className='btn gpri';l.textContent='Wczytaj';l.onclick=function(){preLoad(i,l)};var d=document.createElement('button');d.className='btn';d.textContent='Usuń';d.onclick=function(){preDel(i,d)};
+  r.appendChild(h);r.appendChild(l);r.appendChild(d);e.appendChild(r)})}
 function setConn(cls,t){broker=cls;txt($('brokerT'),'serwer: '+t);render()}
 function toggleSetup(force){setupOpen=force!==undefined?force:!setupOpen;$('setup').classList.toggle('hide',!setupOpen)}
 function sr(){if(!rq)rq=requestAnimationFrame(render)}   /* UX r2: najwyzej jeden render na klatke */
@@ -480,12 +511,13 @@ function connect(){
  if(!/^[^\/+#;\s]{4,64}$/.test($('gk').value.trim())){toggleSetup(true);$('cinfo').textContent='Klucz grupy: 4–40 znaków, bez spacji i znaków / + # ;';setConn('off','zły klucz');return}
  if(cli)cli.end(true);devs=M();diagI=M();discAt=0;reconAt=0;resetDom();setConn('wait','łączę…');
  cli=mqtt.connect($('url').value.trim(),{clientId:'panel-'+Math.random().toString(16).slice(2,8),username:$('usr').value||undefined,password:$('pwd').value||undefined,reconnectPeriod:3000,connectTimeout:8000});
- cli.on('connect',function(){cli.subscribe(topic());if(discAt){prevDisc=discAt;reconAt=Date.now()}discAt=0;setConn('on','połączono');toggleSetup(false);$('cinfo').textContent='';L('Połączono, grupa '+$('gk').value.trim())});
+ cli.on('connect',function(){cli.subscribe(topic());cli.subscribe(preTopic());if(discAt){prevDisc=discAt;reconAt=Date.now()}discAt=0;setConn('on','połączono');toggleSetup(false);$('cinfo').textContent='';L('Połączono, grupa '+$('gk').value.trim())});
  cli.on('reconnect',function(){setConn('wait','łączę…')});
  /* UX r2: telefon bez internetu – zamrazamy stan zamiast oznaczac apteczki jako offline */
  cli.on('close',function(){if(broker==='on'&&!discAt)discAt=Date.now();setConn('off','rozłączono')});
  cli.on('error',function(e){$('cinfo').textContent='Błąd: '+e.message;L('Błąd: '+e.message)});
  cli.on('message',function(t,p){var m=p.toString(),ty=m.split(';')[0];
+  if(t===preTopic()){try{var j=JSON.parse(m);if(j&&Array.isArray(j.list))PRE={list:j.list.filter(function(x){return x&&typeof x.n=='string'&&x.d&&typeof x.d=='object'}).slice(0,12)}}catch(e){}preRender();return}
   if(ty==='HB'){var n=F(m,'name');if(!n)return;var d={name:n,ip:F(m,'ip'),wm:N(m,'wm'),power:N(m,'power'),batt:N(m,'batt'),sync:N(m,'sync'),run:N(m,'run'),chl:N(m,'chl'),chm:N(m,'chm'),cr:N(m,'cr'),fw:F(m,'fw').replace('-pcbv6',''),zz:N(m,'zz'),
     int:N(m,'int'),rad:N(m,'rad'),bri:N(m,'bri'),bp:N(m,'bp'),jg:N(m,'jg'),lk:N(m,'lk'),rl:N(m,'rl'),mv:N(m,'mv'),slp:N(m,'slp'),fun:N(m,'fun'),tm:N(m,'tm'),bs:N(m,'bs'),tk:N(m,'tk'),rlm:N(m,'rlm'),
     /* UX r2: ustawienia bazy w HB (nowy firmware); brak pola = starsza apteczka = „brak danych” (null), nie 0 */
@@ -708,7 +740,7 @@ function mkModes(id,names,cols,fn){var c=$(id);c.innerHTML='';names.forEach(func
 [['chRlen','rlen','setR'],['chPow','power','setPow'],['chInt','int','setInt'],['chChg','chg','setChg'],['chRad','rad','setRad'],['chBri','bri','setBri'],['chSlp','slp','setSlp'],['chTeam','team','setTeam'],
  ['chPwr','power','setPwr'],['chPwk','power','setPwk'],['chPwh','power','setPwh'],['chPwa','power','setPwa'],['chTk','tk','setTk'],['chTka','tka','setTka'],['chThu','thu','setThu'],['chTki','tki','setTki'],['chTh','th','setTh'],['chTa','ta','setTa']].forEach(function(x){mkChips(x[0],OPT[x[1]],x[2])});
 [].forEach.call($('chTeam').children,function(b,i){b.classList.add('team');b.style.color=TCL[i]});
-mkModes('modes',WS,MC,'setWm');mkModes('funs',FUN,FUNC,'setFun');
+mkModes('modes',WS,MC,'setWm');preRender();mkModes('funs',FUN,FUNC,'setFun');
 document.querySelectorAll('#cCopy input').forEach(function(e){e.addEventListener('change',sr)});
 function resetDom(){rows=M();scs=M();bbs=M();trs=M();$('teamRows').innerHTML='';$('list').querySelectorAll('.dev').forEach(function(e){e.remove()});$('scope').innerHTML='';$('baseBtns').innerHTML=''}
 /* wstawia elementy w kolejnosci, NIE ruszajac tych, ktore juz stoja dobrze (przeniesienie = zgubione klikniecie) */
