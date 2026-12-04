@@ -199,6 +199,7 @@ pre{background:#060d16;border:1px solid var(--ln);border-radius:10px;padding:10p
 @media(max-width:360px){.acts{grid-template-columns:repeat(2,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .trow{display:block!important;margin:6px 0 10px}.trn{display:block;width:100%;font-size:14px;font-weight:700;margin:0 0 4px;color:#e2e8f0}.trow .ch{font-size:13px;padding-left:2px;padding-right:2px}
+.sl{display:flex;align-items:center;gap:8px;margin:6px 0}.sl input{flex:1;min-height:44px;accent-color:#1ab9e6}.sl b{min-width:56px;text-align:right}.sl .ch{min-width:48px}.sl.dis{opacity:.5}
 </style></head><body data-scope="grp">
 <div class="wrap">
 
@@ -589,7 +590,7 @@ function tgl(k,f,row){var m=mixed(f),ask=row.querySelector('.mixask');
  var v=common(f);cfg(k,v?0:1,{beep:'Dźwięki',jg:'Dżingiel',lock:'Blokada przycisku'}[k]+(v?' wył.':' wł.'),row.querySelector('.sw'))}
 function tglSet(ev,k,v){ev.stopPropagation();var row=ev.target.closest('.tg');row.querySelector('.mixask').classList.add('hide');
  cfg(k,v,{beep:'Dźwięki',jg:'Dżingiel',lock:'Blokada przycisku'}[k]+(v?' wł. wszystkim':' wył. wszystkim'),row.querySelector('.sw'))}
-function setPow(v,el){cfg('power',v,'Zasięg '+v,el)}function setInt(v,el){cfg('int',v,'Wysyłka co '+(v/1000)+' s',el)}
+function setPow(v,el){cfg('power',v,'Zasięg '+v+' %',el)}function setInt(v,el){cfg('int',v,'Wysyłka co '+(v/1000)+' s',el)}
 function setChg(v,el){cfg('chg',v,v?('Ładunki '+v):'Ładunki bez limitu',el)}function setRad(v,el){cfg('rad',v,'Obrażenia radiacji '+v+' HP',el)}
 function setBri(v,el){cfg('bri',v,'Jasność '+(v>=120?'MAX':v),el)}function setSlp(v,el){cfg('slp',v,v?('Wygaszanie po '+v+' min'):'Bez wygaszania',el)}
 function setWm(v,el){cfg('wm',v,'Tryb '+WS[v],el)}
@@ -604,8 +605,8 @@ function updTeamRows(B,dis){var box=$('teamRows'),els=[],seen=M();B.slice().sort
  Object.keys(trs).forEach(function(k){if(!seen[k]){trs[k].remove();delete trs[k]}});order(box,els)}
 function setFun(v,el){cfg('fun',v,'Fun: '+FUN[v],el)}
 /* UX r2: ustawienia bazy (klucze z applyCfg) */
-function setPwr(v,el){cfg('pwr',v,'Zasięg respawnu '+v,el)}function setPwk(v,el){cfg('pwk',v,'Zasięg ochrony '+v,el)}
-function setPwh(v,el){cfg('pwh',v,'Zasięg leczenia '+v,el)}function setPwa(v,el){cfg('pwa',v,'Zasięg amunicji '+v,el)}
+function setPwr(v,el){cfg('pwr',v,'Zasięg respawnu '+v+' %',el)}function setPwk(v,el){cfg('pwk',v,'Zasięg ochrony '+v+' %',el)}
+function setPwh(v,el){cfg('pwh',v,'Zasięg leczenia '+v+' %',el)}function setPwa(v,el){cfg('pwa',v,'Zasięg amunicji '+v+' %',el)}
 function setTk(v,el){cfgP(v?[['tkill',1],['tkmode',v-1]]:[['tkill',0]],'Ochrona bazy: '+OPT.tk[v][1],el,v?{tk:1,tkm:v-1}:{tk:0})}
 function setTka(v,el){cfg('tkall',v,'Ochrona: '+OPT.tka[v][1],el)}function setThu(v,el){cfg('thurt',v,'Obrażenia ochrony '+v+' HP',el)}
 function setTki(v,el){cfg('tkint',v,'Ochrona co '+sec(v),el)}
@@ -681,7 +682,12 @@ function setR(v,el){if(!cli||!cli.connected)return warn('Brak połączenia z int
  render()}
 
 /* --- budowa DOM raz, potem tylko aktualizacja --- */
-function mkChips(id,list,fn){var c=$(id);c.innerHTML='';list.forEach(function(o){var b=document.createElement('button');b.className='ch';b.textContent=o[1];b.dataset.v=o[0];b.onclick=function(){window[fn](o[0],b)};c.appendChild(b)})}
+var SLK={chPow:1,chPwr:1,chPwk:1,chPwh:1,chPwa:1};   /* fw 1.1.7+: zasięg płynnie 1–100 % */
+function mkSlider(id,fn){var c=$(id);c.className='sl';c._sl=1;c.innerHTML='<button type="button" class="ch">−</button><input type="range" min="1" max="100" step="1" value="60"><button type="button" class="ch">+</button><b>–</b>';
+ var r=c.children[1],b=c.children[3];c._r=r;c._b=b;function go(){c._drag=0;window[fn](+r.value,c)}
+ r.addEventListener('input',function(){c._drag=1;txt(b,r.value+' %')});r.addEventListener('change',go);
+ c.children[0].onclick=function(){r.value=Math.max(1,+r.value-5);txt(b,r.value+' %');go()};c.children[2].onclick=function(){r.value=Math.min(100,+r.value+5);txt(b,r.value+' %');go()}}
+function mkChips(id,list,fn){if(SLK[id])return mkSlider(id,fn);var c=$(id);c.innerHTML='';list.forEach(function(o){var b=document.createElement('button');b.className='ch';b.textContent=o[1];b.dataset.v=o[0];b.onclick=function(){window[fn](o[0],b)};c.appendChild(b)})}
 function mkModes(id,names,cols,fn){var c=$(id);c.innerHTML='';names.forEach(function(n,i){var b=document.createElement('button');b.className='mode';b.dataset.v=i;
  var dot=document.createElement('i');dot.style.background=id==='funs'&&i===5?'linear-gradient(90deg,#ef4444,#eab308,#22c55e,#3b82f6,#a855f7)':(id==='modes'&&i===5?BASEDOT:cols[i]);
  var s=document.createElement('span');s.textContent=n;if(id==='modes'&&i===5){var sm=document.createElement('small');sm.className='hide';s.appendChild(sm)}b.appendChild(dot);b.appendChild(s);b.onclick=function(){window[fn](i,b)};c.appendChild(b)})}
@@ -704,6 +710,8 @@ function syncWarns(box,W){var m=box._m||(box._m=M()),seen=M(),els=[];
 /* wartosc w grupie: podswietlenie, "rozne", rozbicie per apteczka; brak pola = „brak danych” */
 function split(f,lab,l){var r=l||rcpt();if(r.length<2||!mixed(f,r))return '';return 'różne: '+r.map(function(d){return d.name+' '+(d[f]==null?'—':(lab?lab(d[f]):d[f]))}).join(' · ')}
 function updChips(id,f,vid,lab,dis,l){var r=l||rcpt(),cur=common(f,r),mx=mixed(f,r),present=M();r.forEach(function(d){present[d[f]]=1});
+ var E=$(id);if(E._sl){if(!E._drag&&cur!=null){E._r.value=cur;txt(E._b,cur+' %')}else if(!E._drag&&mx)txt(E._b,'różne');cl(E,'dis',dis);E._r.disabled=!!dis;
+  if(vid){var none0=r.length&&r.every(function(d){return d[f]==null}),s0=none0?'brak danych':split(f,lab,r);txt($(vid),s0);cl($(vid),'mx',!!s0)}return}
  [].forEach.call($(id).children,function(b){var v=+b.dataset.v;cl(b,'act',cur===v);cl(b,'some',mx&&present[v]);cl(b,'dis',dis)});
  if(vid){var none=r.length&&r.every(function(d){return d[f]==null}),s=none?'brak danych':split(f,lab,r);txt($(vid),s);cl($(vid),'mx',!!s)}}
 function updTeam(dis,l){var cur=common('tm',l),mx=mixed('tm',l),present=M();l.forEach(function(d){present[d.tm]=1});
