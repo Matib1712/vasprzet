@@ -413,7 +413,8 @@ function agoTxt(d){return d?secTxt(((discAt||Date.now())-d.t)/1000):'?'}
 function bcol(b){return b>=60?'var(--ok)':(b>=25?'var(--warn)':'var(--crit)')}
 /* fw 1.1.9+: zdalna aktualizacja z GitHuba (fw/latest.json); apteczka pobiera plik sama i sprawdza SHA-256 */
 var FWL=null,otas=Object.create(null);
-fetch('../fw/latest.json?'+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.f&&/^[0-9a-f]{64}$/.test(j.sha))FWL=j;sr()}).catch(function(){FWL=false;sr()});
+function fwCheck(){fetch('../fw/latest.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.f&&/^[0-9a-f]{64}$/.test(j.sha))FWL=j;sr()}).catch(function(){if(!FWL)FWL=false;sr()})}
+fwCheck();setInterval(fwCheck,60000);   /* sprawdza nowe wydanie co minute (bez przeladowania strony) */
 function vcmp(a,b){a=String(a||'0').split('-')[0].split('.').map(Number);b=String(b||'0').split('-')[0].split('.').map(Number);for(var i=0;i<3;i++){var x=(a[i]||0)-(b[i]||0);if(x)return x}return 0}
 function fwSets(){var r=rcpt(),need=r.filter(function(d){return d.fw&&vcmp(d.fw,FWL.v)<0});return {r:r,can:need.filter(function(d){return vcmp(d.fw,'1.1.9')>=0}),old:need.filter(function(d){return vcmp(d.fw,'1.1.9')<0})}}
 function fwUpd(){var b=$('bFw');if(!FWL){txt($('fwInfo'),FWL===false?'Najnowsza wersja: nie udało się sprawdzić':'Sprawdzam najnowszą wersję…');cl(b,'hide',true);return}
