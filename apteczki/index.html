@@ -503,7 +503,7 @@ body .pk.picking details.pu.pick .chips,body .pk.picking details.pu.pick .c4,bod
 #tabG #cGAct,#tabG #cTiles,#tabG #cAllSet{margin-top:16px}
 /* R9c: Apteczki – respawn RĘCZNEJ apteczki bez otwierania arkusza (biały – jedyny biały cel), pod wierszem */
 .frR{display:flex;width:100%;min-height:64px;margin-top:16px;font-size:17px;font-weight:800}.frR.hide{display:none!important}
-body #fleet .fr{margin-top:28px}body #fleet .fr:first-child{margin-top:0}body #fleet .fr.man{padding-bottom:20px}   /* budżet ≤ 7 celów: średni odstęp celów ≥ 94 px także przy wielu RĘCZNYCH */
+body #fleet .fr{margin-top:18px}body #fleet .fr:first-child{margin-top:0}body #fleet .fr.man{padding-bottom:6px}   /* budżet ≤ 7 celów: średni odstęp celów ≥ 94 px także przy wielu RĘCZNYCH */
 /* R9c (Mati 17:47): stały nagłówek podekranu na górze – „‹ Wstecz” (≥ 56 px) po lewej + tytuł; przyklejony pod nagłówkiem aplikacji (w arkuszu – u góry treści) */
 body .pkb .back{display:flex!important;align-items:center;justify-content:flex-start;min-width:112px;min-height:56px;padding:0 14px;font-size:17px;font-weight:700;background:var(--obj);box-shadow:inset 0 0 0 1px var(--objl);white-space:nowrap}
 .pkb{padding:8px 0 12px!important;min-height:76px}
@@ -2043,7 +2043,7 @@ function sheetUpd(){var d=shDev(),s=$('sheet');if(!d||s.classList.contains('hide
  txt($('shName'),d.name);var oc=all().filter(function(x){return x.name!==d.name&&((!online(x)&&!restarting(x)&&!sleepLost(x))||(online(x)&&sirenOn(x)))});   /* R9b: zgubiona uśpiona nie jest krytyczna */cl($('shCrit'),'hide',!oc.length);txt($('shCrit'),oc.length?'! Uwaga: '+oc.map(function(x){return online(x)?'syrena '+x.name:'brak sygnału '+x.name}).join(', '):'');plSet($('shPl'),d);var I0=infos[d.name];txt($('shSig'),'Sygnał: '+sigTxt(d)+(I0&&I0.rssi?' · Wi-Fi '+String(I0.rssi).replace('-','−')+' dBm':''));var nl=d.name.length;$('shName').style.setProperty('--nfs',nl<=13?'22px':(nl<=16?'17px':'15px'));cl($('shName'),'nw',nl<=8);txt($('cpFrom'),d.name);var st=$('shTeam');if(st._k!==String(isBase(d)?d.tm:'-')){st._k=String(isBase(d)?d.tm:'-');st.innerHTML='';if(isBase(d)&&d.tm!=null)st.appendChild(tpill(d.tm))}
  txt($('shBat'),V(d.batt,' %'));$('shBat').style.color=d.batt!=null?bcol(d.batt):'';var rl=roundLeft();txt($('shRun'),run?'Runda '+(rl==null||rl<0?'trwa':fmt(rl)):'');cl($('shRun').parentElement,'hide',!run);   /* R8: bez „STOP” + „Stan: STOP” */
  /* Teraz */
- var I=infos[d.name],kv=[['Stan',!o?'bez sygnału od '+secTxt((Date.now()-d.t)/1000):(d.zz?'śpi':(d.run?'w rundzie':'STOP'))],['Tryb',isBase(d)?'Baza '+(TNG[d.tm]||''):(WS[d.wm]||'—')],['Bateria',V(d.batt,' %')+(d.mv?' · '+(d.mv/1000).toFixed(2).replace('.',',')+' V':'')+(d.u?' · ładuje się':'')],
+ var I=infos[d.name],kv=[['Stan',!o?'bez sygnału od '+secTxt((Date.now()-d.t)/1000):(d.zz?'śpi':(d.run?'w rundzie':'zatrzymana (STOP)'))],['Tryb',isBase(d)?'Baza '+(TNG[d.tm]||''):(WS[d.wm]||'—')],['Bateria',V(d.batt,' %')+(d.mv?' · '+(d.mv/1000).toFixed(2).replace('.',',')+' V':'')+(d.u?' · ładuje się':'')],
   ['Ładunki',d.chm>0?V(d.chl)+'/'+d.chm:(d.chm==null?'—':'bez limitu')],['Firmware',V(d.fw||null)],['Sieć',I?(I.ssid||'—')+(I.rssi?' · '+I.rssi+' dBm':''):'—'],['Ostatnio',hhmm(d.t)]];
  var ri=d.up!=null?d:null;if(ri)kv.push(['Restart',(RST[d.rst]||'—')+' · '+Math.round(d.up)+' min temu']);
  var kb=$('shKv'),key=kv.map(function(x){return x.join(':')}).join('|');if(kb._k!==key){kb._k=key;kb.innerHTML='';kv.forEach(function(x){kb.appendChild(el('span',null,x[0]));kb.appendChild(el('span',null,x[1]))})}
@@ -2135,7 +2135,7 @@ function render(){rq=0;var A=all(),on=A.filter(online),off=A.filter(function(d){
 
  /* Runda: linia stanu */
  /* R9 (instruktor P3-8): bez trzeciego „6/6” – liczba online jest w nagłówku; tu tylko to, czego nagłówek nie mówi */
- var pl_=on.filter(function(d){return d.run}).length;txt($('stT'),!A.length?(nt?'Brak apteczek':'Łączę…'):(run?'Runda trwa':'STOP'));txt($('stS'),A.length?(run?'gra '+pl_+(pl_<A.length?' z '+A.length:''):(on.length<A.length?on.length+' z '+A.length+' online':'')):'');
+ var pl_=on.filter(function(d){return d.run}).length;txt($('stT'),!A.length?(nt?'Brak apteczek':'Łączę…'):(run?'Runda trwa':'Runda zatrzymana'));txt($('stS'),A.length?(run?'gra '+pl_+(pl_<A.length?' z '+A.length:''):(on.length<A.length?on.length+' z '+A.length+' online':'')):'');
  /* alerty (najgorsze na górze) */
  /* R9 (instruktor P3-13): w pasie kciuka „Zniknęła” przed „Syreną”, chyba że syrena wyje dłużej niż 30 s */
  var W=[];on.filter(sirenOn).forEach(function(d){if(!sirenAt[d.name])sirenAt[d.name]=Date.now();W.push({k:'fd'+d.name,c:'crit',p:Date.now()-sirenAt[d.name]>30000?0:2,t:'Syrena '+d.name,b:['Wyłącz syrenę',function(b){sendAct([devs[d.name]],'findoff',b)}]})});Object.keys(sirenAt).forEach(function(n){if(!devs[n]||!online(devs[n])||!sirenOn(devs[n]))delete sirenAt[n]});
