@@ -456,6 +456,18 @@ details.gr>summary .m{flex:1;min-width:0}details.gr>summary .m b{display:block}d
 /* R9c: ustawienia dla wszystkich na górze zakładki Gra – nagłówek przyklejony pod nagłówkiem aplikacji (nie pod paskiem „‹ Wstecz”) */
 #cAllSet>.hd{top:calc(var(--top) + var(--st) + 4px)}
 #sMoreSet>.in{padding:0}
+/* R9c: IR wyłączone (test) – fuksja (nie czerwony alarm, nie bursztyn); biały tekst na #a21caf ≈ 6,4:1 (AA) */
+:root{--irx:#a21caf;--irxD:#701a75}
+.irI{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+body.irx .top{background:var(--irx)!important;box-shadow:0 2px 0 #f0abfc}
+body.irx .brand{display:none}
+.irbar{flex:1;min-width:0;height:56px;display:flex;align-items:center;gap:8px;padding:0 8px;border:0;border-radius:10px;background:var(--irxD);color:#fff;text-align:left;cursor:pointer}
+.irbar .irt{display:flex;flex-direction:column;min-width:0;line-height:1.15}.irbar b{font-size:15px;font-weight:800;letter-spacing:.02em}.irbar small{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.irpill{flex:none;display:inline-flex;align-items:center;gap:4px;min-height:56px;padding:0 10px;margin-left:auto;border:0;border-radius:12px;background:var(--irx);color:#fff;font-size:15px;font-weight:800;white-space:nowrap}
+.irpill+.x{margin-left:8px}
+.irb{display:inline-flex;align-items:center;gap:3px;flex:none;padding:1px 6px;border-radius:6px;background:var(--irx);color:#fff;font-size:13px;font-weight:800;line-height:1.3;white-space:nowrap}
+.irb .irI{width:14px;height:14px}
+#irxAll,#svIrx{margin-bottom:0}.swr.on.irs .tr{background:var(--irx)}
 .btn.mb{background:var(--tx);color:#0b1220}.btn.mb small{color:#334155}.btn.mb.flash{background:var(--go);color:#fff}.btn.mb.dis{background:var(--b);color:var(--tx)}
 /* R6 – dopięcie gęstości */
 details.pu>summary .h{flex:0 1 45%;min-width:0;overflow-wrap:anywhere}
@@ -677,6 +689,8 @@ details.pu:not(.gr)>summary .qt{flex:none;max-width:100%}
 </style></head><body>
 <header class="top" id="top">
  <button class="hst" id="hst" onclick="tab('A')" aria-label="Stan apteczek – przejdź do listy"><span class="ic"></span><span id="hstT">…</span></button>
+ <!-- R9c (Mati 17:38): przy irx=1 na którejkolwiek apteczce nagłówek staje się fuksjowym paskiem „IR WYŁĄCZONE: … ›” (ta sama wysokość – nic się nie przesuwa) -->
+ <button class="irbar hide" id="irBar" aria-label="IR wyłączone – przejdź do przełącznika"><svg class="irI" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h2M10 8.5a5 5 0 0 1 0 7M14 5.5a9 9 0 0 1 0 13M18 3a12.5 12.5 0 0 1 0 18"/><path d="M3 3l18 18" class="irS"/></svg><span class="irt"><b>IR WYŁĄCZONE ›</b><small id="irBarL"></small></span></button>
  <div class="brand" id="brand"><span class="pl n" id="busPl" title="Serwer: brak wiadomości" aria-hidden="true"></span> VA <b>RESPAWN</b></div>
  <button class="ib hide" id="bBack" onclick="closeSrv()" aria-label="Wstecz z serwisu">‹ Wstecz</button>
  <button class="ib" id="bSrv" onclick="openSrv()" aria-label="Serwis"><svg class="i" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></button>
@@ -801,7 +815,10 @@ details.pu:not(.gr)>summary .qt{flex:none;max-width:100%}
   <div class="dl"><div>1. Włącz nową apteczkę w sieci areny (LaserNET).</div><div>2. Otwórz panel działającej apteczki → Sieć i dostęp → „Przekaż klucz grupy i PIN w tej sieci”.</div><div>3. Po chwili nowa apteczka pojawi się tutaj.</div></div>
   <div class="note">Klucz przekazuje się tylko w sieci lokalnej – celowo nie przez internet.</div>
  </div></details>
- <details class="card pu nav" id="cDiag"><summary>Diagnostyka i log grupy</summary><div class="in">
+ <details class="card pu nav" id="cDiag"><summary data-t="Test IR i diagnostyka">Test IR i diagnostyka<span class="h" id="irxH"></span></summary><div class="in">
+  <!-- R9c (Mati 17:38, fw 1.1.19): CFG irx=1 wyłącza nadawanie IR (gra, dźwięki, panel działają), irx=0 włącza; HB irx; zapamiętane po restarcie. Bez scenariuszy i kopiowania. -->
+  <button class="swr" id="irxAll" role="switch" aria-checked="false"><span class="swt"><b>IR wyłączone (test) – wszystkie</b><small id="irxAllS"></small></span><span class="tr"><span class="kn"></span></span></button>
+  <div class="note">Apteczka nie nadaje IR (respawn, radiacja, ochrona). Gra, dźwięki i panel działają. Zostaje po restarcie – pamiętaj włączyć IR przed grą.</div>
   <div class="note" id="diag" style="margin-top:0"></div>
   <pre id="log">-</pre>
  </div></details>
@@ -846,7 +863,7 @@ details.pu:not(.gr)>summary .qt{flex:none;max-width:100%}
 <section class="sheet hide" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shName">
  <div class="shh" id="shH">
   <div class="grip"></div>
-  <div class="r1"><span class="pl" id="shPl"></span><h2 id="shName" tabindex="-1">VA-00</h2><span id="shTeam"></span><span class="bat" id="shBat"></span><button class="x" id="shX" aria-label="Zamknij">✕</button></div>
+  <div class="r1"><span class="pl" id="shPl"></span><h2 id="shName" tabindex="-1">VA-00</h2><span id="shTeam"></span><span class="bat" id="shBat"></span><button class="irpill hide" id="shIrx" aria-label="IR wyłączone"><svg class="irI" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h2M10 8.5a5 5 0 0 1 0 7M14 5.5a9 9 0 0 1 0 13M18 3a12.5 12.5 0 0 1 0 18"/><path d="M3 3l18 18" class="irS"/></svg><span id="shIrxT">IR OFF</span></button><button class="x" id="shX" aria-label="Zamknij">✕</button></div>
   <div class="r2"><b id="shRun"></b></div>
   <div class="r2"><span id="shSig">Sygnał: —</span></div>
   <div class="r2 hide" id="shCrit" style="color:var(--critT);font-weight:700"></div>
@@ -889,6 +906,7 @@ details.pu:not(.gr)>summary .qt{flex:none;max-width:100%}
      <div class="prew"><input id="svPs" type="password" placeholder="hasło" autocomplete="new-password" aria-label="Hasło sieci"><button class="btn" id="svWadd">Dodaj</button></div>
      <div class="note">Nowa sieć zadziała po restarcie albo gdy apteczka zgubi obecną. Sieci areny LaserNET są wbudowane osobno.</div></div></details>
     <details class="card pu nav" style="margin-top:12px"><summary>PIN panelu w apteczce<span class="h" id="svPinN"></span></summary><div class="in"><div class="prew"><input id="svPin" type="password" inputmode="numeric" maxlength="8" placeholder="4–8 cyfr" autocomplete="new-password" aria-label="Nowy PIN"><button class="btn" id="svPinB">Ustaw</button></div><div id="svPinAsk"></div></div></details>
+    <div class="card" style="margin-top:12px;padding:0"><button class="swr" id="svIrx" role="switch" aria-checked="false"><span class="swt"><b>IR wyłączone (test)</b><small id="svIrxS"></small></span><span class="tr"><span class="kn"></span></span></button></div>
     <details class="card pu nav" style="margin-top:12px"><summary>Przyciski mocy IR (zasięgu)</summary><div class="in"><div id="svZp"></div></div></details>
     <details class="card pu nav" style="margin-top:12px"><summary>Dźwięk, jasność, blokada</summary><div class="in"><div id="rareOne"></div></div></details>
     <details class="card pu nav" style="margin-top:12px"><summary>Rytm i rozrzut</summary><div class="in">
@@ -933,7 +951,7 @@ var OPT={rlen:[[0,'∞'],[5,'5'],[10,'10'],[15,'15'],[20,'20'],[30,'30'],[45,'45
  th:[[0,'Wył.'],[10,'+10'],[25,'+25'],[50,'+50'],[100,'+100']],ta:[[0,'Wył.'],[1,'Pełna']],onoff:[[1,'Wł.'],[0,'Wył.']]};
 /* klucz CFG -> pole HB */
 var HBF={egg:'eg',wm:'wm',power:'power',int:'int',chg:'chm',rad:'rad',bri:'bri',slp:'slp',beep:'bp',jg:'jg',lock:'lk',team:'tm',fun:'fun',rlen:'rlm',sync:'sync',
- tkill:'tk',tkall:'tka',tkmode:'tkm',thurt:'thu',theal:'th',thp:'thp',tammo:'ta',pwr:'pwr',pwk:'pwk',pwh:'pwh',pwa:'pwa',tkint:'tki',mcd:'mcd'};   /* R9b: mcd – odstęp przycisku w trybie RĘCZNY (fw 1.1.17) */
+ tkill:'tk',tkall:'tka',tkmode:'tkm',thurt:'thu',theal:'th',thp:'thp',tammo:'ta',pwr:'pwr',pwk:'pwk',pwh:'pwh',pwa:'pwa',tkint:'tki',mcd:'mcd',irx:'irx'};   /* R9c: irx – IR wyłączone (test), fw 1.1.19; NIE w PREK ani CPK */   /* R9b: mcd – odstęp przycisku w trybie RĘCZNY (fw 1.1.17) */
 var PCTK={power:1,pwr:1,pwk:1,pwh:1,pwa:1,zp:1};
 var PREK=['wm','power','int','chg','rad','bri','slp','beep','jg','lock','rlen','team','tkill','tkall','tkmode','thurt','theal','thp','tammo','pwr','pwk','pwh','pwa','tkint','egg','mcd'];
 function $(i){return document.getElementById(i)}
@@ -1022,7 +1040,7 @@ function onMsg0(t,p){var m=p.toString(),ty=m.split(';')[0];var bp=$('busPl');fla
  var srcA=F(m,'src');if(ty==='RUN'&&srcA&&srcA!=='panel'&&F(m,'on')==='0'){var dA=F(m,'dst');if(dA&&dA!=='*'){if(devs[dA]){devs[dA].run=0;devs[dA].rl=-1}pend.forEach(function(q){if(q.kf&&q.kf['#time'])q.names=q.names.filter(function(x){return x!==dA})})}else{runKill('Koniec rundy – Cofnij wyłączone');endPend=Date.now();startPend=0;rEndLocal=0;tOv=null;startSet=M();Object.keys(devs).forEach(function(k){devs[k].run=0;devs[k].rl=-1})}sr();return}
  var n=F(m,'name');
  if(ty==='HB'){if(!n)return;var d={name:n,ip:F(m,'ip'),mac:F(m,'mac'),fw:F(m,'fw').replace(/-pcbv\d+$/,''),t:Date.now()};
-  ['eg','wm','power','batt','sync','run','chl','chm','cr','zz','int','rad','bri','bp','jg','lk','rl','mv','slp','fun','tm','bs','tk','rlm','pwr','pwk','pwh','pwa','tkm','tka','th','thp','ta','tki','thu','fd','up','rst','ck','u','mcd'].forEach(function(k){d[k]=N(m,k)});
+  ['eg','wm','power','batt','sync','run','chl','chm','cr','zz','int','rad','bri','bp','jg','lk','rl','mv','slp','fun','tm','bs','tk','rlm','pwr','pwk','pwh','pwa','tkm','tka','th','thp','ta','tki','thu','fd','up','rst','ck','u','mcd','irx'].forEach(function(k){d[k]=N(m,k)});
   d.tkx=d.tk==null?null:(d.tk?(d.tkm==null?null:(d.tkm?2:1)):0);d.thx=d.th==null?null:(d.th?d.thp:0);
   var isNew=!devs[n];
   /* ta sama apteczka (mac) pod inną nazwą = zmiana nazwy: stary wpis znika */
@@ -1349,7 +1367,7 @@ function sendCfg(T,pf,lab,el,o){o=o||{};if(!net())return warn('Brak połączenia
  track({s0:s0,names:ok.map(function(d){return d.name}),per:per,lab:full,el:el,tail:tail,prob:!!prob,tok:o.tok||null,undo:undo,ulab:ulab,retry:function(n){send('CFG;dst='+n+';'+bodies[n],1)}})}
 /* R9 (decyzja 7): skutek zawsze pierwszy, wyjątki po nim */
 function tFirst(lab,tail){return lab+(tail||'')}
-var ULAB={mcd:'odstęp przycisku',wm:'tryb',power:'moc IR (zasięg)',pwr:'moc IR (zasięg)',int:'wysyłkę',chg:'ładunki',rad:'radiację',team:'drużynę',fun:'Fun',bri:'jasność',slp:'wygaszanie',beep:'dźwięki',jg:'dżingiel',egg:'easter eggi',lock:'blokadę',sync:'rytm',tkill:'ochronę',tkall:'ochronę',thurt:'ochronę',pwk:'ochronę',tkint:'ochronę',theal:'leczenie',pwh:'leczenie',tammo:'amunicję',pwa:'amunicję'};
+var ULAB={irx:'IR',mcd:'odstęp przycisku',wm:'tryb',power:'moc IR (zasięg)',pwr:'moc IR (zasięg)',int:'wysyłkę',chg:'ładunki',rad:'radiację',team:'drużynę',fun:'Fun',bri:'jasność',slp:'wygaszanie',beep:'dźwięki',jg:'dżingiel',egg:'easter eggi',lock:'blokadę',sync:'rytm',tkill:'ochronę',tkall:'ochronę',thurt:'ochronę',pwk:'ochronę',tkint:'ochronę',theal:'leczenie',pwh:'leczenie',tammo:'amunicję',pwa:'amunicję'};
 /* akcje ACT */
 var ALAB={respawn:'Respawn',ammo:'Amunicja',heal:'Leczenie',healammo:'Leczenie + amunicja',rad:'Radiacja',recharge:'Uzupełnij ładunki',kill:'Strzał ochrony',sleep:'Uśpij',wake:'Obudź',findon:'Znajdź',findoff:'Wyłącz syrenę'};
 var lastAct=M();
