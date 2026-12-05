@@ -864,7 +864,7 @@ details.pu:not(.gr)>summary .qt{flex:none;max-width:100%}
  </div></details>
  <details class="card pu nav" id="cDiag"><summary data-t="Test IR i diagnostyka">Test IR i diagnostyka<span class="h" id="irxH"></span></summary><div class="in">
   <!-- R9c (Mati 17:38, fw 1.1.19): CFG irx=1 wyłącza nadawanie IR (gra, dźwięki, panel działają), irx=0 włącza; HB irx; zapamiętane po restarcie. Bez scenariuszy i kopiowania. -->
-  <button class="swr" id="irxAll" role="switch" aria-checked="false"><span class="swt"><b>IR wyłączone (test) – wszystkie</b><small id="irxAllS"></small></span><span class="tr"><span class="kn"></span></span></button>
+  <button class="swr" id="irxAll" role="switch" aria-checked="false"><span class="swt"><b>IR wyłączone (test)</b><small id="irxAllS"></small></span><span class="tr"><span class="kn"></span></span></button>
   <div class="note">Apteczka nie nadaje IR (respawn, radiacja, ochrona). Gra, dźwięki i panel działają. Zostaje po restarcie – pamiętaj włączyć IR przed grą.</div>
   <div class="note" id="diag" style="margin-top:0"></div>
   <pre id="log">-</pre>
@@ -1783,7 +1783,7 @@ tap($('irxAll'),function(b){var L=onl(),LL=L.filter(function(d){return d.irx!=nu
 tap($('svIrx'),function(b){var d=shDev();if(!d||d.irx==null)return;irSend([d],d.irx===1?0:1,b,false)});
 function irSw(b,s,L,one){var LL=L.filter(function(d){return d.irx!=null}),no=!LL.length,on=!!LL.length&&LL.every(function(d){return d.irx===1}),mx=!on&&LL.some(function(d){return d.irx===1}),od=L.filter(function(d){return d.irx==null});
  b.setAttribute('aria-checked',mx?'mixed':(on?'true':'false'));cl(b,'on',on||mx);cl(b,'irs',on||mx);cl(b,'dis',no||!net()||!L.some(online));b.dataset.why=no?'IR wyłączone (test): wymaga firmware 1.1.19':'Brak połączenia';
- txt(s,no?'wymaga firmware 1.1.19':(on?(one?'IR nie nadaje – stuknij, żeby włączyć':'Wszystkie bez IR – stuknij, żeby włączyć'):(mx?'Bez IR: '+names(LL.filter(function(d){return d.irx===1}))+' – stuknij, żeby włączyć IR wszystkim':'IR nadaje normalnie'))+(od.length&&!no?' · '+shortN(od)+': wymaga 1.1.19':''))}
+ txt(s,(one?'':'Wszystkie · ')+(no?'wymaga firmware 1.1.19':(on?(one?'IR nie nadaje – stuknij, żeby włączyć':'bez IR – stuknij, żeby włączyć'):(mx?'bez IR: '+names(LL.filter(function(d){return d.irx===1}))+' – stuknij, żeby włączyć IR wszystkim':'IR nadaje normalnie')))+(od.length&&!no?' · '+shortN(od)+': wymaga 1.1.19':''))}
 function irUpd(){var L=irxL(),on=!!L.length;cl(document.body,'irx',on);cl($('irBar'),'hide',!on);var nm=L.map(function(d){return d.name}).join(', ');txt($('irBarL'),nm);$('irBar').setAttribute('aria-label','IR wyłączone: '+nm+' – przejdź do przełącznika');
  txt($('irxH'),on?'IR wył.: '+L.length:'');irSw($('irxAll'),$('irxAllS'),onl(),false);
  var d=shDev(),sh=!$('sheet').classList.contains('hide');cl($('shIrx'),'hide',!(sh&&on));if(sh&&on){var me=d&&d.irx===1;txt($('shIrxT'),me?'IR OFF':'IR OFF: '+L.length);$('shIrx').setAttribute('aria-label',me?'IR wyłączone na '+d.name+' – przejdź do przełącznika':'IR wyłączone: '+nm)}
@@ -1812,10 +1812,11 @@ hold($('bSleepAll'),1200,function(b){if(running()){endRound();setTimeout(functio
 function sleepAllGo(b){var T=onl().filter(function(d){return !d.zz&&zzPend(d.name)!==1});if(!T.length)return toast('Wszystkie już śpią');sendAct(T,'sleep',b,{grp:T.length===onl().length,lab:'Uśpij'})}
 
 /* ---------- zakładki i Serwis ---------- */
-function tab(t){if(SRV)closeSrv(true);pkCloseAll($('tab'+t));if(TAB!==t)armG();TAB=t;tabSeq++;manAllClose();['R','G','A'].forEach(function(k){cl($('tab'+k),'hide',k!==t);$('tb'+k).setAttribute('aria-selected',k===t?'true':'false')});
+function tab(t){if(SRV)closeSrv(true);if(TAB!==t&&!undoFn&&$('toast').classList.contains('show')&&typeof toastHide==='function')toastHide();   /* R9c: zwykły „✓” bez Cofnij nie zasłania nowej zakładki (np. „⟳ Respawn” w Apteczkach po STARCIE) – skutek zostaje w „Ostatnio” */
+ pkCloseAll($('tab'+t));if(TAB!==t)armG();TAB=t;tabSeq++;manAllClose();['R','G','A'].forEach(function(k){cl($('tab'+k),'hide',k!==t);$('tb'+k).setAttribute('aria-selected',k===t?'true':'false')});
  if(t==='A')fleetOrd=null;try{scrollTo(0,0)}catch(e){}$('tPop').classList.add('hide');hSync();sr()}
 [].forEach.call(document.querySelectorAll('#tabs button'),function(b){b.addEventListener('click',function(){tab(b.dataset.t)})});
-function openSrv(){if(SRV)return;SRV=true;pkCloseAll($('tabS'));document.body.classList.add('srv');['R','G','A'].forEach(function(k){cl($('tab'+k),'hide',true);$('tb'+k).setAttribute('aria-selected','false')});cl($('tabS'),'hide',false);cl($('bSrv'),'hide',true);cl($('bBack'),'hide',true);
+function openSrv(){if(SRV)return;SRV=true;pkCloseAll($('tabS'));pkSync($('tabS'));   /* R9c: pasek „‹ Wstecz · Serwis” od razu */document.body.classList.add('srv');['R','G','A'].forEach(function(k){cl($('tab'+k),'hide',true);$('tb'+k).setAttribute('aria-selected','false')});cl($('tabS'),'hide',false);cl($('bSrv'),'hide',true);cl($('bBack'),'hide',true);
  armG();try{scrollTo(0,0)}catch(e){}hSync();sr()}
 function closeSrv(noBack){if(!SRV)return;SRV=false;document.body.classList.remove('srv');cl($('tabS'),'hide',true);cl($('bSrv'),'hide',false);cl($('bBack'),'hide',true);
  armG();tab(TAB)}
@@ -2012,7 +2013,7 @@ function rAlUpd(A,on,W,run){var zz=on.filter(function(d){return d.zz}).length,ma
  txt($('fSum'),!A.length?'':(on.length+' z '+A.length+' online'+(run?' · gra '+pl:'')+(zz?' · śpi '+zz:'')+(man?' · RĘCZNE '+man:'')+(bs?' · bazy '+bs:'')));
  var now=Date.now(),L=W.filter(function(w){return w.k!=='none'}).map(function(w){var n=wDev(w);if(!rAlSeen[w.k])rAlSeen[w.k]=now;return n?{k:'r'+w.k,c:w.c,t:w.t,row:function(){goDev(n)},_s:rAlSeen[w.k]}:Object.assign({_s:rAlSeen[w.k]},w)});
  Object.keys(rAlSeen).forEach(function(k){if(!W.some(function(w){return w.k===k}))delete rAlSeen[k]});
- var RK={crit:0,warn:1,info:2};L.sort(function(a,b){return (RK[a.c]||2)-(RK[b.c]||2)||a._s-b._s});   /* najpierw czerwone, w grupie w kolejności pojawienia się; alerty leżą pod „Akcje ›”, więc nowy nie przesuwa akcji */var MX=4,R=L.slice(0,MX);
+ var RK={crit:0,warn:1,info:2};L.sort(function(a,b){return (RK[a.c]!=null?RK[a.c]:2)-(RK[b.c]!=null?RK[b.c]:2)||a._s-b._s});   /* najpierw czerwone, w grupie w kolejności pojawienia się; alerty leżą pod „Akcje ›”, więc nowy nie przesuwa akcji */var MX=4,R=L.slice(0,MX);
  if(L.length>MX)R.push({k:'rmore',c:L[MX].c,t:'+'+(L.length-MX)+' – zobacz w Apteczkach',row:function(){tab('A')}});syncAl($('rAl'),R)}
 function syncAl(box,W){var m=box._m||(box._m=M()),seen=M(),els=[];
  W.forEach(function(w){var e=m[w.k];if(e&&!!e._row!==!!w.row){e.remove();delete m[w.k];e=null}
