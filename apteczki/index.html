@@ -456,6 +456,16 @@ details.gr>summary .m{flex:1;min-width:0}details.gr>summary .m b{display:block}d
 /* R9c: ustawienia dla wszystkich na górze zakładki Gra – nagłówek przyklejony pod nagłówkiem aplikacji (nie pod paskiem „‹ Wstecz”) */
 #cAllSet>.hd{top:calc(var(--top) + var(--st) + 4px)}
 #sMoreSet>.in{padding:0}
+/* R9c (Mati 19:03): tryb i moc IR inline – nagłówek o stałej wysokości, opcje 64 px co 12 px, jedna kolumna */
+details.q.inl{margin-top:16px;padding:0;border:0;background:transparent}
+details.q.inl:first-child{margin-top:4px}
+details.q.inl>summary,details.q.inl>.ql.now{display:none!important}
+.q.inl .inh{display:flex;align-items:baseline;gap:8px;height:32px;margin:0 0 12px;font-size:17px;font-weight:800;white-space:nowrap;overflow:hidden}
+.q.inl .inh .inn{font-size:15px;font-weight:600;color:var(--mut)}
+body .q.inl .modes,body .q.inl .c4{gap:12px!important}
+.q.inl .mode,.q.inl .ch{min-height:64px}
+#setQuick{margin-bottom:12px}#setQuick details.q.inl:first-child{margin-top:8px}
+#allHd{display:none!important}
 /* R9c (Mati 18:03): jeden przycisk powrotu (#navB, position:fixed) – lewy górny róg, Y = nagłówek + 20 px, 112 × 56; pasek podekranu zakładki rezerwuje to miejsce (tytuł obok) */
 :root{--navY:calc(var(--top) + var(--st) + 20px)}
 #navB{position:fixed;top:var(--navY);z-index:40;width:112px;min-width:112px;height:56px;min-height:56px;display:flex;align-items:center;justify-content:flex-start;padding:0 14px;font-size:17px;font-weight:700;background:var(--obj);box-shadow:inset 0 0 0 1px var(--objl);white-space:nowrap}
@@ -507,7 +517,7 @@ body.irx .brand{display:none}
 .irbar .irt{display:flex;flex-direction:column;min-width:0;line-height:1.15}.irbar b{font-size:15px;font-weight:800;letter-spacing:.02em}.irbar small{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .irpill{flex:none;display:inline-flex;align-items:center;gap:4px;min-height:56px;padding:0 10px;margin-left:auto;border:0;border-radius:12px;background:var(--irx);color:#fff;font-size:15px;font-weight:800;white-space:nowrap}
 .irpill:not(.hide)+.x{margin-left:8px}
-.shh .r1 h2,.shh .r1 .bat{white-space:nowrap}.shh .r1 .bat{min-width:0;overflow:hidden}.irpill{padding:0 8px;font-size:13px;gap:3px}.irpill .irI{width:18px;height:18px}
+.shh .r1 h2.nw,.shh .r1 .bat{white-space:nowrap}   /* krótka nazwa nie łamie się na „VA-” / „03”; długa (do 20 znaków) może zejść do 2. linii */.shh .r1 .bat{min-width:0;overflow:hidden}.irpill{padding:0 8px;font-size:13px;gap:3px}.irpill .irI{width:18px;height:18px}
 .irb{display:inline-flex;align-items:center;gap:3px;flex:none;padding:1px 6px;border-radius:6px;background:var(--irx);color:#fff;font-size:13px;font-weight:800;line-height:1.3;white-space:nowrap}
 .irb .irI{width:14px;height:14px}
 #irxAll,#svIrx{margin-bottom:0}.swr.on.irs .tr{background:var(--irx)}
@@ -931,7 +941,7 @@ details.pu:not(.gr)>summary .qt{flex:none;max-width:100%}
      <button class="btn big" data-a="respawn">Respawn</button><button class="btn big" data-a="rad">Radiacja</button><button class="btn big" data-a="kill">Strzał ochrony</button>
     </div>
     <!-- R9c (Mati 05.12 17:30): tryb i moc IR z bieżącą wartością – jedno stuknięcie otwiera listę opcji (segment Gra, „‹ Wstecz” wraca do Teraz); pod akcjami głównymi, więc Respawn zostaje na miejscu -->
-    <div class="g1" id="shQ"><button type="button" class="qrow" id="shQm" data-k="wm" aria-haspopup="true"><span class="qt"><b>Tryb gry</b><small id="shQmV">—</small></span></button><button type="button" class="qrow" id="shQp" data-k="zas" aria-haspopup="true"><span class="qt"><b>Moc IR (zasięg)</b><small id="shQpV">—</small></span></button></div>
+    <div class="g1 hide" id="shQ"><button type="button" class="qrow" id="shQm" data-k="wm" aria-haspopup="true"><span class="qt"><b>Tryb gry</b><small id="shQmV">—</small></span></button><button type="button" class="qrow" id="shQp" data-k="zas" aria-haspopup="true"><span class="qt"><b>Moc IR (zasięg)</b><small id="shQpV">—</small></span></button></div>
     <div class="g1"><button class="btn big" id="shJoin">Dołącz do rundy</button><button class="btn big" id="shFind">Znajdź</button>
     <button class="swr" id="shZz" role="switch" aria-checked="true"><span class="swt"><b id="shZzL">Czuwanie</b><small id="shZzS"></small></span><span class="tr"><span class="kn"></span></span></button></div>
     <div class="note" id="shActNote"></div>
@@ -940,6 +950,8 @@ details.pu:not(.gr)>summary .qt{flex:none;max-width:100%}
      <button class="btn" data-a="ammo">Amunicja</button><button class="btn" data-a="heal">Leczenie</button><button class="btn" data-a="healammo">Leczenie + amunicja</button><button class="btn" data-a="recharge">Uzupełnij ładunki</button>
     </div></details>
    </div>
+   <!-- R9c (Mati 19:03): tryb i moc IR tej apteczki od razu w Teraz (pod akcjami) -->
+   <div class="card" style="margin-top:12px" id="cQuick"><div id="setQuick"></div></div>
    <div class="card" style="margin-top:12px"><div class="hd">Stan</div><div class="kv" id="shKv"></div></div>
    <details class="card pu nav" id="shFunC" style="margin-top:12px"><summary>Efekty paska (Fun)<span class="note" id="shFunV" style="margin:0 0 0 auto"></span></summary><div class="in"><div class="modes" id="shFun"></div></div></details>
    <div class="card hide" id="shGone" style="margin-top:12px"><div class="note" style="margin-top:0">Apteczki nie ma od dłuższego czasu (wyłączona albo zmieniła nazwę)?</div><button class="btn wide" id="shRm" style="margin-top:8px">Usuń z listy</button></div>
@@ -1647,7 +1659,8 @@ function SetUI(box,ctx,kind){var S={c:[]};function add(u){S.c.push(u)}
  function T(){return ctx.list()}
  function lab(t){return t}
  function sc(pf,l,b,o){o=o||{};o.grp=ctx.grp;o.hold=!!(ctx.hm&&ctx.hm());sendCfg(o.T||T(),pf,l,b,o)}
- if(kind==='game'){
+ if(kind==='game'||kind==='quick'){   /* R9c (Mati 19:03): 'quick' – tryb i moc IR jednej apteczki inline w arkuszu (Teraz) */
+  var inlOn=ctx.grp||kind==='quick';
   /* tryb */
   var qm=qBox(box,'Tryb gry'),mg=el('div','modes');qm.dataset.k='wm';qm.appendChild(mg);var mb=[];
   /* R9c: wiersz „Tryb gry · Respawn AUTO” – sama nazwa trybu (bez opisu WSD), przy różnych „różne” */
@@ -1662,16 +1675,16 @@ function SetUI(box,ctx,kind){var S={c:[]};function add(u){S.c.push(u)}
   function setWm(v,b){var L=wmT();if(!L.length)return warn('Brak apteczek');
    /* R9c (audyt P2-3): Baza drużyny DLA WSZYSTKICH – drugie stuknięcie w 3 s potwierdza (tylko ta opcja w zakresie grupy) */
    if(ctx.grp&&v===5&&L.length>1&&!L.every(isBase)){if(!(b._a5>Date.now())){b._a5=Date.now()+3000;cl(b,'arm5',true);var tm=L.map(function(d){return d.tm}).filter(function(x){return x!=null}),one=tm.length===L.length&&tm.every(function(x){return x===tm[0]});
-     var m5='Stuknij jeszcze raz: wszystkie '+L.length+' zostaną bazami'+(one?' '+TNG[tm[0]]:'');txt(b._sm,m5);cl(b._sm,'hide',false);tip(m5,3000);srSay(m5);clearTimeout(b._t5);b._t5=setTimeout(function(){b._a5=0;cl(b,'arm5',false);sr()},3000);return}
+     var m5='Stuknij jeszcze raz: wszystkie '+L.length+' zostaną bazami'+(one?' '+TNG[tm[0]]:'');txt(b._who,m5);cl(b._who,'hide',false);cl(b,'hasWho',true);   /* w linii opisu – nic nie przesuwa się */tip(m5,3000);srSay(m5);clearTimeout(b._t5);b._t5=setTimeout(function(){b._a5=0;cl(b,'arm5',false);sr()},3000);return}
     b._a5=0;cl(b,'arm5',false);clearTimeout(b._t5)}
    sc(function(d){return [['wm',v]]},'Tryb: '+WS[v],b,{T:L,tail2:function(ok){var B=v===5?[]:ok.filter(isBase);return B.length?' · '+shortN(B)+' '+vb(B.length,'przestaje','przestają')+' być '+(B.length>1?'bazami':'bazą'):''}})}   /* R9c (QA P3-6) */
   add(function(dis){var all=T(),L=wmT(),cur=common('wm',L),mx=mixed('wm',L),pr=M();L.forEach(function(d){pr[d.wm]=1});
    mb.forEach(function(b,i){cl(b,'act',cur===i);cl(b,'some',mx&&!!pr[i]);optP(b);   /* R7: zakres raz – w bloku „Obecnie” (plakietka), nie w każdej opcji */var old=i===5?L.filter(function(d){return !baseOk(d)}):[];cl(b,'dis',dis||(i===5&&old.length&&old.length===L.length));if(!(b._a5>Date.now())){cl(b._sm,'hide',!old.length);txt(b._sm,old.length?'bez '+names(old)+' (fw < 1.0.9)':'')}
-    var wn=mx&&pr[i]?L.filter(function(d){return d.wm===i}).map(function(d){return d.name}):[];cl(b._who,'hide',!wn.length);txt(b._who,wn.length?'teraz: '+wn.join(', '):'');cl(b,'hasWho',!!wn.length)});   /* R9c (audyt P2-4): „VA-03, VA-04” pod opcją */
+    if(b._a5>Date.now())return;var wn=mx&&pr[i]?L.filter(function(d){return d.wm===i}).map(function(d){return d.name}):[];cl(b._who,'hide',!wn.length);txt(b._who,wn.length?'teraz: '+wn.join(', '):'');cl(b,'hasWho',!!wn.length)});   /* R9c (audyt P2-4): „VA-03, VA-04” pod opcją */
    txt(qm._v,splitTxt('wm',L,function(v){return WSS[v]||v}));
    if(inc){var B=all.filter(isBase);cl(inc,'hide',!B.length);txt(inc._s,B.length?(inc._i.checked?names(B)+' przestaną być bazami':'bazy '+names(B)+' zostają bez zmian'):'');cl(eff,'hide',!(B.length&&inc._i.checked));txt(eff,B.length?'Uwaga: '+andJoin(B.map(function(d){return d.name}))+' przestaną być bazami.':'')}});
   /* drużyna (tylko jedna baza – dla wszystkich jest tabela wierszy) */
-  if(!ctx.grp){var qt=qBox(box,'Drużyna bazy'),tc=el('div','c4');qt.appendChild(tc);var tb=[];TN.forEach(function(n,i){var b=teamOpt(i);
+  if(!ctx.grp&&kind==='game'){var qt=qBox(box,'Drużyna bazy'),tc=el('div','c4');qt.appendChild(tc);var tb=[];TN.forEach(function(n,i){var b=teamOpt(i);
     hold(b,ctx.hm,function(){sc(function(){return [['team',i]]},'Drużyna: '+TL[i]+' · '+n,b)},'Runda trwa – przytrzymaj, żeby zmienić drużynę');tc.appendChild(b);tb.push(b)});
    qt._val=function(){var L=T().filter(isBase),c=common('tm',L);return c==null?'':teamTxt(c)};
    add(function(dis){var L=T().filter(isBase);cl(qt,'hide',!L.length);var cur=common('tm',L);tb.forEach(function(b,i){cl(b,'act',cur===i);cl(b,'dis',dis);optP(b)})})}
@@ -1684,7 +1697,7 @@ function SetUI(box,ctx,kind){var S={c:[]};function add(u){S.c.push(u)}
   function zpAll(i,b){var L=T(),no=L.filter(function(d){return online(d)&&!zpOf(d)});
    sc(function(d){var z=zpOf(d);if(!z)return null;return isBase(d)?[['pwr',z[i]],['pwh',z[i]],['pwa',z[i]]]:[['power',z[i]]]},'Moc IR (zasięg): '+ZPN[i]+(L.length===1&&zpOf(L[0])?' ('+zpOf(L[0])[i]+' %)':''),b,{skipTxt:'brak danych o przyciskach: '})}
   /* R7: suwak i − / + tylko w arkuszu jednej apteczki (dla wszystkich – same presety) */
-  var sld=ctx.grp?null:slider(qr,ctx,function(v,c){sc(function(d){return isBase(d)?[['pwr',v]]:[['power',v]]},'Moc IR (zasięg) '+v+' %',c)});
+  var sld=inlOn?null:slider(qr,ctx,function(v,c){sc(function(d){return isBase(d)?[['pwr',v]]:[['power',v]]},'Moc IR (zasięg) '+v+' %',c)});
   var zpName=zpNameD;
   /* R9c: wiersz „Moc IR (zasięg) · Daleko · 75 %” – przycisk i procent, gdy wspólne; sam przycisk, gdy procenty różne; „różne” */
   qr._val=function(){var L=T().filter(online);if(!L.length)return '';var n=L.map(zpName),u=n.filter(function(x,i){return n.indexOf(x)===i});if(u.length!==1)return 'różne';
@@ -1697,6 +1710,12 @@ function SetUI(box,ctx,kind){var S={c:[]};function add(u){S.c.push(u)}
    var NB=L.filter(nb),B=L.filter(isBase),f=NB.length?'power':'pwr',LL=NB.length?NB:B;if(sld)updSlider(sld,f,LL,dis||L.some(function(d){return !pctOk(d)})&&L.every(function(d){return !pctOk(d)}));
    var old=L.filter(function(d){return !pctOk(d)}),nm=L.map(function(d){return d.name+' '+zpName(d)}),un=L.map(zpName).filter(function(x,i,a){return a.indexOf(x)===i});
    txt(qr._v,old.length?'stary firmware: '+names(old)+' – zaktualizuj':(L.length>1&&un.length>1?nm.join(' · '):''))});
+  /* R9c (Mati 19:03): tryb i moc IR od razu na karcie – wszystkie opcje widoczne (bez wiersza › i podekranu) */
+  if(inlOn)[qm,qr].forEach(function(q){q.classList.remove('pu');q.classList.add('inl');q.open=true;var h=el('div','inh');h.appendChild(el('b',null,q===qm?'Tryb gry':'Moc IR (zasięg)'));var sp=el('span','inn');h.appendChild(sp);q._inn=sp;q.insertBefore(h,q.children[1]);
+   q.addEventListener('toggle',function(){if(!q.open)q.open=true})});
+  if(inlOn)add(function(){var n=T().filter(online).length;[qm,qr].forEach(function(q){var mx=n>1&&!q.querySelector('.opt.act');txt(q._inn,(ctx.grp?'· dla wszystkich ('+n+')':'')+(mx?' · różne':''))})});   /* przy różnych wartościach bez ✓ – „różne” w nagłówku */
+ }
+ if(kind==='game'){
   /* R4c: dla wszystkich – rzadsze ustawienia zwinięte (Gra krótsza) */
   var box2=box,more=null;   /* R6: rzadsze ustawienia to i tak osobne wiersze „Nazwa ›” – bez dodatkowego rozwijacza */
   /* R9c: dla wszystkich (zakładka Gra) – na górze tylko Tryb gry, Moc IR i Odstęp przycisku (gdy są RĘCZNE); reszta za „Więcej ustawień ›” (budżet ≤ 7 celów) */
@@ -1770,6 +1789,7 @@ function SetUI(box,ctx,kind){var S={c:[]};function add(u){S.c.push(u)}
 
 var ctxAll={grp:true,list:function(){return onl()},hm:function(){return 0}};   /* R9b (Mati 05.12): rundy zwykle nieużywane (apteczka po włączeniu jest „w rundzie”) – ustawienia zmienia się stuknięciem także w rundzie */
 var ctxOne={grp:false,list:function(){var d=shDev();return d?[d]:[]},hm:function(){return 0}};   /* R9b: jak wyżej */   /* R4b: w rundzie także jedna apteczka – przytrzymanie */
+var quickUI=SetUI($('setQuick'),ctxOne,'quick');   /* R9c (Mati 19:03): tryb i moc IR jednej apteczki inline w Teraz */
 var setAllUI=SetUI($('setAll'),ctxAll,'game'),rareAllUI=SetUI($('rareAll'),ctxAll,'rare'),setOneUI=SetUI($('setOne'),ctxOne,'game'),rareOneUI=SetUI($('rareOne'),ctxOne,'rare');
 /* R9c (Mati 17:38): IR wyłączone (test) – CFG irx=0|1, HB irx (fw 1.1.19). Pasek w nagłówku, plakietki „IR OFF”, przełączniki w Serwisie. */
 var IRI='<svg class="irI" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h2M10 8.5a5 5 0 0 1 0 7M14 5.5a9 9 0 0 1 0 13M18 3a12.5 12.5 0 0 1 0 18"/><path d="M3 3l18 18"/></svg>';
@@ -1961,7 +1981,7 @@ hold($('bCopy'),function(){return running()?600:0},function(b){var d=cpSrcDev();
  /* R9 (decyzja 9): egg tylko do apteczek z polem eg (fw 1.1.15); flota bez eg – pominięta z informacją */
  tap(y,function(){box.innerHTML='';var eg0=pr.some(function(x){return x[0]==='egg'});sendCfg(T,function(x){var q=pr.filter(function(k){return (k[0]!=='egg'||x.eg!=null)&&(k[0]!=='mcd'||x.mcd!=null)});   /* R9b: mcd tylko do apteczek z polem mcd */return q.length?q:null},'Ustawienia jak '+d.name,b,{grp:true,tail:function(ok){var ne=eg0?T.filter(function(x){return x.eg==null&&online(x)}).map(function(x){return x.name}):[];return ne.length?' · bez Easter eggów: '+shortN(ne)+' (wymaga 1.1.15)':''}})});tap(n,function(){box.innerHTML=''})},'Runda trwa – przytrzymaj');
 function sheetUpd(){var d=shDev(),s=$('sheet');if(!d||s.classList.contains('hide'))return;shFootUpd();var o=online(d),run=running();
- txt($('shName'),d.name);var oc=all().filter(function(x){return x.name!==d.name&&((!online(x)&&!restarting(x)&&!sleepLost(x))||(online(x)&&sirenOn(x)))});   /* R9b: zgubiona uśpiona nie jest krytyczna */cl($('shCrit'),'hide',!oc.length);txt($('shCrit'),oc.length?'! Uwaga: '+oc.map(function(x){return online(x)?'syrena '+x.name:'brak sygnału '+x.name}).join(', '):'');plSet($('shPl'),d);var I0=infos[d.name];txt($('shSig'),'Sygnał: '+sigTxt(d)+(I0&&I0.rssi?' · Wi-Fi '+String(I0.rssi).replace('-','−')+' dBm':''));var nl=d.name.length;$('shName').style.setProperty('--nfs',nl<=13?'22px':(nl<=16?'17px':'15px'));txt($('cpFrom'),d.name);var st=$('shTeam');if(st._k!==String(isBase(d)?d.tm:'-')){st._k=String(isBase(d)?d.tm:'-');st.innerHTML='';if(isBase(d)&&d.tm!=null)st.appendChild(tpill(d.tm))}
+ txt($('shName'),d.name);var oc=all().filter(function(x){return x.name!==d.name&&((!online(x)&&!restarting(x)&&!sleepLost(x))||(online(x)&&sirenOn(x)))});   /* R9b: zgubiona uśpiona nie jest krytyczna */cl($('shCrit'),'hide',!oc.length);txt($('shCrit'),oc.length?'! Uwaga: '+oc.map(function(x){return online(x)?'syrena '+x.name:'brak sygnału '+x.name}).join(', '):'');plSet($('shPl'),d);var I0=infos[d.name];txt($('shSig'),'Sygnał: '+sigTxt(d)+(I0&&I0.rssi?' · Wi-Fi '+String(I0.rssi).replace('-','−')+' dBm':''));var nl=d.name.length;$('shName').style.setProperty('--nfs',nl<=13?'22px':(nl<=16?'17px':'15px'));cl($('shName'),'nw',nl<=8);txt($('cpFrom'),d.name);var st=$('shTeam');if(st._k!==String(isBase(d)?d.tm:'-')){st._k=String(isBase(d)?d.tm:'-');st.innerHTML='';if(isBase(d)&&d.tm!=null)st.appendChild(tpill(d.tm))}
  txt($('shBat'),V(d.batt,' %'));$('shBat').style.color=d.batt!=null?bcol(d.batt):'';var rl=roundLeft();txt($('shRun'),run?'Runda '+(rl==null||rl<0?'trwa':fmt(rl)):'');cl($('shRun').parentElement,'hide',!run);   /* R8: bez „STOP” + „Stan: STOP” */
  /* Teraz */
  var I=infos[d.name],kv=[['Stan',!o?'bez sygnału od '+secTxt((Date.now()-d.t)/1000):(d.zz?'śpi':(d.run?'w rundzie':'STOP'))],['Tryb',isBase(d)?'Baza '+(TNG[d.tm]||''):(WS[d.wm]||'—')],['Bateria',V(d.batt,' %')+(d.mv?' · '+(d.mv/1000).toFixed(2).replace('.',',')+' V':'')+(d.u?' · ładuje się':'')],
@@ -1983,7 +2003,7 @@ function sheetUpd(){var d=shDev(),s=$('sheet');if(!d||s.classList.contains('hide
  /* R9c: bieżący tryb i moc IR w wierszach Teraz */
  var qmv=isBase(d)&&d.tm!=null?WS[5]+' · '+teamTxt(d.tm):(WS[d.wm]||'—'),qpv=pwrTxt(d);txt($('shQmV'),qmv);txt($('shQpV'),qpv);
  $('shQm').setAttribute('aria-label','Tryb gry '+d.name+': '+qmv+' – zmień');$('shQp').setAttribute('aria-label','Moc IR (zasięg) '+d.name+': '+qpv.replace(/\u00a0/g,' ')+' – zmień');
- if(shSeg==='T')funOneU();if(shSeg==='G'){setOneUI.upd()}
+ if(shSeg==='T'){funOneU();quickUI.upd()}if(shSeg==='G'){setOneUI.upd()}
  if(shSeg==='S'){var ok=admOk(d);txt($('svNote'),!o?d.name+' bez sygnału – zmiany nie dojdą.':(!ok?d.name+' ma firmware '+V(d.fw||null)+'. Nazwa, Wi-Fi, PIN, statystyki i restart wymagają 1.1.14 – zaktualizuj w Serwisie (klucz u góry).':''));   /* R8: PIN domyślny tylko w wierszu PIN (bez dubla) */
   fill('svName',d.name,d.name);var W=wifis[d.name],wb=$('svWifi'),wk=(W||[]).join('|')+'#'+d.name+'#'+(I?I.ssid:'');
   if(wb._k!==wk){wb._k=wk;wb.innerHTML='';if(!W)wb.appendChild(el('div','note',ok?'Pobieram listę…':'—'));else{var used=W.filter(Boolean).length;txt($('svWifiN'),used+'/5');if(!used)wb.appendChild(el('div','note','Brak własnych sieci (działają wbudowane LaserNET).'));
