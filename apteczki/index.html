@@ -1071,7 +1071,7 @@ function badgeTxt(){var o=onl().length,a=all().length;return 'Wszystkie ('+o+(a>
 /* R8 (decyzja 7): toast w STAŁEJ rezerwie 64 px nad dolnym stosem (#tslot) – maks. 3 linie, pełna treść po stuknięciu („więcej ▾”); skutek pierwszy.
    „Cofnij <zmiana>” tylko przy toaście, który ma co cofać: inny komunikat w oknie 10 s chowa przycisk (komunikat przejściowy), a po nim – jeśli okno trwa – wraca toast zmiany z Cofnij.
    Przycisk znika równo z końcem okna 10 s (osobny zegar). Cofnij nie działa bez sieci, więc bez sieci okno 10 s STOI (liczy się dalej po powrocie połączenia).
-   Cofnij zmiany, która w rundzie wymagała przytrzymania, też wymaga przytrzymania (0,6 s). Stuknięcie w treść nie zabiera Cofnij. */
+   Cofnij zmiany, która w rundzie wymagała przytrzymania, też wymaga przytrzymania (0,6 s) – od R9b dotyczy to tylko zdjęcia limitu czasu; zmiany ustawień cofa się stuknięciem. Stuknięcie w treść nie zabiera Cofnij. */
 var tTo=0,uTo=0,undoFn=null,undoUntil=0,undoLab='',undoMsg=null,tLast='',tLastAt=0,TSLOT=64,tQ=null;
 /* R9: kind 'tip' = podpowiedź gestu (nie trafia do „Ostatnio” – tam tylko skutki poleceń); rozwinięty toast („więcej”) zostaje do zamknięcia, a nowe komunikaty czekają (ostatni) */
 function toast(t,kind,undo,ms,ulab){var e=$('toast'),now=Date.now(),was=e.classList.contains('show'),nu=false,mine=false,tip=kind==='tip',m0=$('tslot').dataset.m;if(tip)kind=null;
