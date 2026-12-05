@@ -67,6 +67,7 @@ details.sd>summary .h{margin-left:auto;font-weight:600;font-size:15px;color:var(
 details.sd>summary .h+*{margin-left:0}
 /* przytrzymanie: wypelnienie od lewej, opadanie 300 ms (w JS) */
 .hb{overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.hb.armd{box-shadow:inset 0 0 0 3px #7dd3fc}   /* R9b: PC – uzbrojony po pierwszym kliknięciu */
 .hb::before{content:'';position:absolute;inset:0;background:var(--hf,rgba(255,255,255,.28));transform-origin:left center;transform:scaleX(var(--p,0));pointer-events:none}
 .hb>*{position:relative}
 /* stan i alerty (Runda) */
@@ -556,6 +557,8 @@ body .shf .toast.full{max-height:min(50vh,360px)}
 .opt.act{background:var(--sel)!important;color:#fff!important;box-shadow:inset 0 0 0 2px #f1f5f9!important}
 .opt.act::after{content:'✓';position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:22px;font-weight:900;color:#fff}
 .opt.some{box-shadow:inset 0 -3px 0 #94a3b8!important}
+.opt .wml{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.opt .wml .wmd{display:block!important;margin:0!important;font-size:14px!important;font-weight:500;color:#cbd5e1!important;line-height:1.25}   /* R9b: opis trybu */
 .opt small{display:inline!important;margin-left:auto;font-size:15px!important;font-weight:600;color:#cbd5e1!important;opacity:1!important}
 .opt .dot{display:inline-block;width:24px;height:24px;border-radius:50%;flex:none;box-shadow:0 0 0 2px rgba(0,0,0,.4)}
 .opt.dis{opacity:.45;outline:1px dashed #94a3b8;outline-offset:-1px}
@@ -890,6 +893,8 @@ details.pu:not(.gr)>summary .qt{flex:none;max-width:100%}
 function M(){return Object.create(null)}
 var cli=null,devs=M(),infos=M(),wifis=M(),dlogs=M(),otas=M(),diagI=M(),logs=[],pend=[],findT=M(),findAt=M(),broker='wait',discAt=0,reconAt=0,prevDisc=0,rq=0,TAB='R',SRV=false;
 var rlenSel=null,rlenAt=0,rEndLocal=0,swapHint=false,hintOff=false,PRE={list:[]},FLEET={list:[]},fleetRx=false,fleetOrd=null,admLast=M(),infoAll=0;
+/* R9b (Mati 05.12): krótki opis każdego trybu pod nazwą – co apteczka robi sama, a co po naciśnięciu przycisku */
+var WSD=['Sama odradza graczy co kilka sekund','Odradza tylko po naciśnięciu przycisku','Sama odradza, przycisk daje amunicję','Sama odradza, przycisk: HP + amunicja','Zabiera życie graczom w zasięgu','Odradza tylko swoją drużynę'];
 var WS=['Respawn AUTO','Respawn RĘCZNY','AUTO + amunicja','AUTO + leczenie + amunicja','Radiacja','Baza drużyny'],WSS=['AUTO','RĘCZNY','AUTO+amun.','AUTO+lecz.+amun.','RADIACJA','BAZA'];
 var TN=['Czerwoni','Niebiescy','Żółci','Zieloni'],TNG=['Czerwonych','Niebieskich','Żółtych','Zielonych'],TL=['R','B','Y','G'],TC=['#ef4444','#3b82f6','#fde047','#22c55e'];
 var FUN=['Wyłączone','Dyskoteka','Stroboskop','Policja','Kogut','Tęcza','Bicie serca','Ogień','Toksyczny','Burza','Skaner','Iskierki','Oddech'];
@@ -1158,7 +1163,13 @@ $('popBg').addEventListener('pointerdown',function(){manAllClose()});
 function warn(t){toast(t,'warn',null,5000)}
 
 /* ---------- przytrzymanie: 0,6 s (gra) / 1,2 s (rzadkie); opadanie 300 ms, tolerancja 24 px; ms=0 -> zwykłe stuknięcie ---------- */
-function hold(b,getMs,fn,hint,armFn){b.classList.add('hb');var prog=0,down=false,raf=0,last=0,sx=0,sy=0,t0=0,fired=false,base=0,tmo=0,keyAt=0,arm=0;
+/* R9b: PC (mysz, kursor) – „przytrzymaj” zamienione na dwa kliknięcia; teksty przepisywane w locie */
+var FINE=!!(window.matchMedia&&matchMedia('(hover:hover) and (pointer:fine)').matches);
+function pcTxt(t){return !FINE||!t||t.indexOf('rzytrzym')<0?t:t.replace(/Przytrzymaj, żeby/g,'Kliknij dwa razy, żeby').replace(/przytrzymaj, żeby/g,'kliknij dwa razy, żeby').replace(/ · przytrzymaj/g,' · 2× klik').replace(/ – przytrzymaj/g,' – kliknij 2×').replace(/przytrzymaj/g,'kliknij 2×').replace(/Przytrzymaj/g,'Kliknij dwa razy')}
+if(FINE){(function(){function fix(n){if(n.nodeType===3){var v=pcTxt(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;return}if(n.nodeType!==1)return;var a=n.getAttribute&&n.getAttribute('aria-label');if(a){var w=pcTxt(a);if(w!==a)n.setAttribute('aria-label',w)}for(var c=n.firstChild;c;c=c.nextSibling)fix(c)}
+ function go(){fix(document.body);new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='characterData')fix(m.target);else if(m.type==='attributes')fix(m.target);else m.addedNodes.forEach(fix)})}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['aria-label']})}
+ if(document.body)go();else document.addEventListener('DOMContentLoaded',go)})()}
+function hold(b,getMs,fn,hint,armFn){b.classList.add('hb');var prog=0,down=false,raf=0,last=0,sx=0,sy=0,t0=0,fired=false,base=0,tmo=0,keyAt=0,arm=0,mouse=false;
  function ms(){return typeof getMs==='function'?getMs():getMs}
  function set(p){b.style.setProperty('--p',p.toFixed(3))}
  /* R4b: postęp liczony z czasu (nie z liczby klatek) + zapasowy timer – przytrzymanie działa też przy zdławionych klatkach */
@@ -1168,16 +1179,18 @@ function hold(b,getMs,fn,hint,armFn){b.classList.add('hb');var prog=0,down=false
  function start(){var m=ms()||600;down=true;fired=false;base=performance.now()-prog*m;clearTimeout(tmo);tmo=setTimeout(function(){if(down&&performance.now()-base>=m-5)fire()},(1-prog)*m+30);loop()}
  function blocked(){return b.disabled||b.classList.contains('dis')||(b._dead&&Date.now()<b._dead)||(sheetGuard&&b.closest('#sheet')&&Date.now()<sheetGuard)}
  b.addEventListener('contextmenu',function(e){e.preventDefault()});
- b.addEventListener('pointerdown',function(e){if(e.button>0||!ms())return;if(blocked()){disTip(b);return}sx=e.clientX;sy=e.clientY;t0=Date.now();try{b.setPointerCapture(e.pointerId)}catch(_){}start()});
+ b.addEventListener('pointerdown',function(e){mouse=e.pointerType==='mouse';if(mouse)return;   /* R9b (Mati 05.12): myszą na PC nie przytrzymujemy – dwa kliknięcia */
+  if(e.button>0||!ms())return;if(blocked()){disTip(b);return}sx=e.clientX;sy=e.clientY;t0=Date.now();try{b.setPointerCapture(e.pointerId)}catch(_){}start()});
  b.addEventListener('pointermove',function(e){if(down&&Math.hypot(e.clientX-sx,e.clientY-sy)>24)down=false});
  function up(){if(!down)return;down=false;if(Date.now()-t0<350&&hint){if(typeof hint==='function')hint(b);else tip(hint,1800)}}
  b.addEventListener('pointerup',up);b.addEventListener('pointercancel',function(){down=false});b.addEventListener('lostpointercapture',function(){down=false});
- b.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' ')keyAt=Date.now();if((e.key==='Enter'||e.key===' ')&&ms()&&!e.repeat&&!blocked()){e.preventDefault();t0=Date.now();start()}});
+ b.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' ')keyAt=Date.now();if((e.key==='Enter'||e.key===' ')&&ms()&&!e.repeat&&!blocked()&&!FINE){e.preventDefault();t0=Date.now();start()}});
  b.addEventListener('keyup',function(e){if(e.key==='Enter'||e.key===' ')down=false});
  b.addEventListener('click',function(e){if(ms()){
    /* R7: czytnik ekranu (TalkBack/VoiceOver) aktywuje przycisk zdarzeniem click bez wskaźnika – nie da się przytrzymać: pierwsze aktywowanie uzbraja na 3 s, drugie wykonuje */
    /* R9 (decyzja 2): przycisk zostaje widoczny, podpowiedź w regionie aria-live; okno drugiej aktywacji ≥ 3 s od pierwszej, toast go nie skraca */
-   if(e.detail===0&&Date.now()-keyAt>1000){if(blocked()){disTip(b);return}if(arm>Date.now()){arm=0;b._arm=0;holdAt=Date.now();fn(b)}else{arm=Date.now()+3000;b._arm=arm;if(armFn)armFn(b);else{srSay('Aktywuj ponownie w ciągu 3 sekund, żeby potwierdzić');tip('Aktywuj ponownie, żeby potwierdzić',3000)}}}return}
+   var two=mouse&&e.detail>0||FINE&&e.detail===0&&Date.now()-keyAt<=1000;mouse=false;   /* R9b: PC – mysz i klawiatura: pierwsze kliknięcie uzbraja na 3 s, drugie wykonuje */
+   if(two||e.detail===0&&Date.now()-keyAt>1000){if(blocked()){disTip(b);return}if(arm>Date.now()){arm=0;b._arm=0;cl(b,'armd',false);holdAt=Date.now();fn(b)}else{arm=Date.now()+3000;b._arm=arm;if(armFn)armFn(b);else{srSay('Aktywuj ponownie w ciągu 3 sekund, żeby potwierdzić');tip(two?'Kliknij jeszcze raz, żeby potwierdzić':'Aktywuj ponownie, żeby potwierdzić',3000)}if(two){cl(b,'armd',true);clearTimeout(b._at);b._at=setTimeout(function(){cl(b,'armd',false)},3000)}}}return}
   if(blocked()){disTip(b);return}fn(b)})}
 
 /* ---------- R6: stopniowe odkrywanie. Kontener .pk (zakładka, segment arkusza) zawiera jednostki details.pu (wiersz „Nazwa ›”).
@@ -1292,7 +1305,8 @@ function sendCfg(T,pf,lab,el,o){o=o||{};if(!net())return warn('Brak połączenia
  var undo=canU&&o.undo!==false?function(){var L=uN.map(function(n){return devs[n]}).filter(Boolean);sendCfg(L,function(d){var pv=prev[d.name]||{};return Object.keys(pv).map(function(k){return [k,pv[k]]})},'Przywrócono '+ulab+' sprzed zmiany',null,{undo:false,grpTxt:o.grp})}:null;   /* cofnięcie zawsze po nazwach (bez dst=*), „wszystkie” tylko w tekście */
  /* R9 (decyzja 1): przed cofnięciem – stan z ostatniego HB: pole z inną wartością niż nasza i niż sprzed zmiany = zmienił ktoś inny → nie cofamy */
  var prevF=M(),tC=Date.now();ok.forEach(function(d){var pf2={};Object.keys(per[d.name]).forEach(function(f){pf2[f]=d[f]});prevF[d.name]=pf2});   /* stara wartość dopuszczalna tylko w HB sprzed potwierdzenia (≤ 3 s od zmiany) */
- if(undo){undo._f=uF;undo._n=uN;undo._hr=!o.tapUndo;undo._chk=function(){for(var i=0;i<uN.length;i++){var n=uN[i],d=devs[n];if(!d)continue;for(var f in per[n]){if(d[f]==null)continue;if(d[f]!==per[n][f]&&(d[f]!==prevF[n][f]||d.t>tC+3000))return 'Zmienione w międzyczasie ('+n+') – nie cofnięto'}}return ''}}
+ if(undo){undo._f=uF;undo._n=uN;undo._hr=false;   /* R9b: zmiana ustawień cofa się stuknięciem */
+ undo._chk=function(){for(var i=0;i<uN.length;i++){var n=uN[i],d=devs[n];if(!d)continue;for(var f in per[n]){if(d[f]==null)continue;if(d[f]!==per[n][f]&&(d[f]!==prevF[n][f]||d.t>tC+3000))return 'Zmienione w międzyczasie ('+n+') – nie cofnięto'}}return ''}}
  toast(full+tail,prob?'warn':null,undo,tail?7000:0,ulab);
  track({s0:s0,names:ok.map(function(d){return d.name}),per:per,lab:full,el:el,tail:tail,prob:!!prob,tok:o.tok||null,undo:undo,ulab:ulab,retry:function(n){send('CFG;dst='+n+';'+bodies[n],1)}})}
 /* R9 (decyzja 7): skutek zawsze pierwszy, wyjątki po nim */
@@ -1424,7 +1438,7 @@ var preLk=M();function preLoad(i,b){var p=PRE.list[i];if(!p)return;if(preLk[p.n]
  PRE.act=p.n;prePub();preLoadAt=Date.now();
  var lab='Scenariusz „'+p.n+'” → '+on.length+' apt.',tail=(off.length?' · bez sygnału: '+shortN(off):'')+(noEg.length?' · bez Easter eggów: '+shortN(noEg)+' (wymaga firmware 1.1.15)':'')+(extra.length?' · '+shortN(extra)+' nie ma w scenariuszu – bez zmian':'')+(old.length?' · '+shortN(old)+': część ustawień wymaga nowszego firmware':'');
  var und=function(){sendCfg(on.map(function(n){return devs[n]}).filter(Boolean),function(d){var pv=prev[d.name]||{};return Object.keys(pv).filter(function(k){return pv[k]!=null}).map(function(k){return [k,pv[k]]})},'Przywrócono ustawienia sprzed „'+p.n+'”',null,{undo:false})};
- var uF=M();on.forEach(function(n){Object.keys(per[n]).forEach(function(k){uF[k]=1})});und._f=uF;und._n=on.slice();und._hr=true;
+ var uF=M();on.forEach(function(n){Object.keys(per[n]).forEach(function(k){uF[k]=1})});und._f=uF;und._n=on.slice();und._hr=false;
  toast(tFirst(lab,tail),off.length?'warn':null,und,tail?7000:0,'scenariusz');
  track({s0:s0,names:on,per:per,lab:lab,el:b,tail:tail,prob:off.length>0,undo:und,ulab:'scenariusz',retry:function(n){send('CFG;dst='+n+';'+bodies[n],1)}})}
 function preAlign(n,p){var d=devs[n];if(!d)return;var pr=preBody(p.d[n],d);sendCfg([d],function(){return pr},'Wyrównaj do „'+p.n+'”',null)}
@@ -1495,12 +1509,13 @@ function SetUI(box,ctx,kind){var S={c:[]};function add(u){S.c.push(u)}
  if(kind==='game'){
   /* tryb */
   var qm=qBox(box,'Tryb gry'),mg=el('div','modes');qm.appendChild(mg);var mb=[];
-  WS.forEach(function(n,i){var b=el('button','mode opt'+(i===4?' r':''));b.appendChild(el('span',null,n));b.setAttribute('aria-pressed','false');b._n0=n;var sm=el('small','hide');b.appendChild(sm);b._sm=sm;b.dataset.v=i;
+  WS.forEach(function(n,i){var b=el('button','mode opt'+(i===4?' r':''));var bl=el('span','wml');bl.appendChild(el('span',null,n));bl.appendChild(el('small','wmd',WSD[i]));b.appendChild(bl);b.setAttribute('aria-pressed','false');b._n0=n;var sm=el('small','hide');b.appendChild(sm);b._sm=sm;b.dataset.v=i;
    hold(b,ctx.hm,function(){setWm(i,b)},'Runda trwa – przytrzymaj, żeby zmienić tryb');mg.appendChild(b);mb.push(b)});
-  var inc=null,eff=el('div','eff hide');if(ctx.grp){inc=el('label','cb');var ci=el('input');ci.type='checkbox';inc.appendChild(ci);var cs=el('span');cs.appendChild(el('span',null,'Także bazy'));var csm=el('small');cs.appendChild(csm);inc.appendChild(cs);qm.appendChild(inc);inc._i=ci;inc._s=csm;ci.addEventListener('change',sr)}
+  if(!ctx.grp){var qn=qm.querySelector('.ql.now');if(qn)qn.classList.add('hide')}   /* R9b: przy jednej apteczce ✓ przy opcji wystarcza */
+  var inc=null,eff=el('div','eff hide');   /* R9b (Mati 05.12): baza to też apteczka – zmiana trybu dla wszystkich obejmuje bazy, bez „Także bazy” */
   qm.appendChild(eff);
   function wmT(){var L=T();if(ctx.grp&&inc&&!inc._i.checked)L=L.filter(nb);return L}
-  function setWm(v,b){var L=wmT();if(!L.length)return warn('Nie ma apteczek do zmiany (same bazy – zaznacz „Także bazy”)');sc(function(d){return [['wm',v]]},'Tryb: '+WS[v],b,{T:L})}
+  function setWm(v,b){var L=wmT();if(!L.length)return warn('Brak apteczek');sc(function(d){return [['wm',v]]},'Tryb: '+WS[v],b,{T:L})}
   add(function(dis){var all=T(),L=wmT(),cur=common('wm',L),mx=mixed('wm',L),pr=M();L.forEach(function(d){pr[d.wm]=1});
    mb.forEach(function(b,i){cl(b,'act',cur===i);cl(b,'some',mx&&!!pr[i]);optP(b);   /* R7: zakres raz – w bloku „Obecnie” (plakietka), nie w każdej opcji */var old=i===5?L.filter(function(d){return !baseOk(d)}):[];cl(b,'dis',dis||(i===5&&old.length&&old.length===L.length));cl(b._sm,'hide',!old.length);txt(b._sm,old.length?'bez '+names(old)+' (fw < 1.0.9)':'')});
    txt(qm._v,splitTxt('wm',L,function(v){return WSS[v]||v}));
@@ -1591,8 +1606,8 @@ function SetUI(box,ctx,kind){var S={c:[]};function add(u){S.c.push(u)}
  /* R6: zakres widoczny także na ekranie wyboru (dla wszystkich) */if(ctx.grp)[].forEach.call(box.querySelectorAll('.ql'),function(l){var bb=el('span','badge all aAll');bb.style.marginLeft='auto';l.appendChild(bb)});
  S.upd=function(){var L=T(),dis=!net()||!L.some(online);S.c.forEach(function(f){try{f(dis)}catch(e){console.error(e)}});if(ctx.grp)[].forEach.call(box.querySelectorAll('.ql.now .badge'),function(b){if(b._sc)txt(b,'Dotyczy '+b._sc)})};return S}
 
-var ctxAll={grp:true,list:function(){return onl()},hm:function(){return running()?600:0}};
-var ctxOne={grp:false,list:function(){var d=shDev();return d?[d]:[]},hm:function(){var d=shDev();return d&&d.run?600:0}};   /* R4b: w rundzie także jedna apteczka – przytrzymanie */
+var ctxAll={grp:true,list:function(){return onl()},hm:function(){return 0}};   /* R9b (Mati 05.12): rundy zwykle nieużywane (apteczka po włączeniu jest „w rundzie”) – ustawienia zmienia się stuknięciem także w rundzie */
+var ctxOne={grp:false,list:function(){var d=shDev();return d?[d]:[]},hm:function(){return 0}};   /* R9b: jak wyżej */   /* R4b: w rundzie także jedna apteczka – przytrzymanie */
 var setAllUI=SetUI($('setAll'),ctxAll,'game'),rareAllUI=SetUI($('rareAll'),ctxAll,'rare'),setOneUI=SetUI($('setOne'),ctxOne,'game'),rareOneUI=SetUI($('rareOne'),ctxOne,'rare');
 /* Fun */
 function funGrid(box,ctx){var bs=[];FUN.forEach(function(n,i){var b=el('button','mode opt',n);b.setAttribute('aria-pressed','false');b.dataset.v=i;tap(b,function(){sendCfg(ctx.list(),function(){return [['fun',i]]},'Fun: '+n,b,{grp:ctx.grp,tapUndo:true})});box.appendChild(b);bs.push(b)});
