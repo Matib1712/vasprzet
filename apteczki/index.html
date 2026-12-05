@@ -1179,7 +1179,7 @@ function hold(b,getMs,fn,hint,armFn){b.classList.add('hb');var prog=0,down=false
  function start(){var m=ms()||600;down=true;fired=false;base=performance.now()-prog*m;clearTimeout(tmo);tmo=setTimeout(function(){if(down&&performance.now()-base>=m-5)fire()},(1-prog)*m+30);loop()}
  function blocked(){return b.disabled||b.classList.contains('dis')||(b._dead&&Date.now()<b._dead)||(sheetGuard&&b.closest('#sheet')&&Date.now()<sheetGuard)}
  b.addEventListener('contextmenu',function(e){e.preventDefault()});
- b.addEventListener('pointerdown',function(e){mouse=e.pointerType==='mouse';if(mouse)return;   /* R9b (Mati 05.12): myszą na PC nie przytrzymujemy – dwa kliknięcia */
+ b.addEventListener('pointerdown',function(e){mouse=FINE&&e.pointerType==='mouse';if(mouse)return;   /* R9b (Mati 05.12): myszą na PC nie przytrzymujemy – dwa kliknięcia; R9b-fix: tylko gdy FINE (telefon/tablet bez zmian, także z myszą) */
   if(e.button>0||!ms())return;if(blocked()){disTip(b);return}sx=e.clientX;sy=e.clientY;t0=Date.now();try{b.setPointerCapture(e.pointerId)}catch(_){}start()});
  b.addEventListener('pointermove',function(e){if(down&&Math.hypot(e.clientX-sx,e.clientY-sy)>24)down=false});
  function up(){if(!down)return;down=false;if(Date.now()-t0<350&&hint){if(typeof hint==='function')hint(b);else tip(hint,1800)}}
