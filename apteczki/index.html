@@ -2137,8 +2137,8 @@ var fleetKey='';function fleetUpd(){var F=fleetAll(),on=F.filter(function(d){ret
  /* R8 (decyzja 3): wiersz floty = jeden cel „›” (otwiera arkusz); czuwanie przełącza się w arkuszu. Na liście tylko stan „Czuwa / Śpi” jako tekst. */
  F.forEach(function(d){var r=fRows[d.name];if(!r){r=el('div','fr');var b0=el('button','fr0');b0.innerHTML='<span class="ic"></span><span class="pl"></span><span class="m"><b></b><small></small></span><span class="bt"></span>';r.appendChild(b0);r._b0=b0;r._pl=b0.querySelector('.pl');var n=d.name;
    tap(b0,function(){if(devs[n])openSheet(n,'T');else ghostAsk(n)});
-   var rb=el('button','btn mb frR hide');r.appendChild(rb);r._rb=rb;tap(rb,function(){var dd=devs[n];if(dd)sendAct([dd],'respawn',rb)});   /* R9c: respawn RĘCZNEJ bez arkusza (blokada 900 ms w sendAct) */
    fRows[d.name]=r}
+  if(!r._rb&&!d.ghost&&d.wm===1){(function(r,n){var rb=el('button','btn mb frR hide');r.appendChild(rb);r._rb=rb;tap(rb,function(){var dd=devs[n];if(dd)sendAct([dd],'respawn',rb)})})(r,d.name)}   /* R9c: respawn RĘCZNEJ bez arkusza (blokada 900 ms w sendAct); przycisk tworzony przy pierwszym trybie RĘCZNY */
   if(r._rb){var man_=!d.ghost&&d.wm===1,rb_=r._rb;cl(rb_,'hide',!man_);if(man_){var ok_=online(d)&&net()&&inRound(d);txt(rb_,'⟳ Respawn '+d.name+(d.chm>0?' · '+V(d.chl)+'/'+d.chm:''));cl(rb_,'dis',!ok_);rb_.dataset.why=!online(d)||!net()?d.name+' bez sygnału':(d.zz?d.name+' śpi':'Działa w trakcie rundy');rb_.setAttribute('aria-label','Respawn '+d.name)}}
   var o_=!d.ghost&&online(d),zp=d.ghost?null:zzPend(d.name),zz=zp!=null?!!zp:!!d.zz,zs=d.ghost?'':(!o_?'':(zp!=null?(zz?'Usypiam…':'Budzę…'):(zz?'Śpi':'Czuwa')));
   var s=d.ghost?{c:'off',s:'nie widziana'}:devState(d);plSet(r._pl,d);irBadge(r._b0,d,r._b0.querySelector('.bt'));   /* R9c */r.querySelector('.ic').className='ic '+(s.c==='ok'?'':s.c);txt(r.querySelector('b'),d.name);
