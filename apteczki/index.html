@@ -650,6 +650,11 @@ body .shf .toast.full{max-height:min(50vh,360px)}
 /* jedna kolumna wszędzie: pole + przycisk, potwierdzenia, poprzednia/następna, − / + suwaka, PIN */
 .ask,.nav3,.prew,.sl,.pdlg .g2{grid-template-columns:1fr!important}
 .tpop>.ql{flex-wrap:wrap;row-gap:2px}
+/* R9b (Mati 05.12): czas z palca – pole „Inny czas (min)” + „Ustaw” pod polem (jedna kolumna, cele 56 px); przy wpisywaniu lista i − / + chowają się, okienko stoi nad klawiaturą */
+.tcus{flex:none;display:grid!important;grid-template-columns:1fr!important;gap:12px}
+.tcus input{min-height:56px;width:100%;box-sizing:border-box;font-size:20px;padding:0 14px;border-radius:12px;border:1px solid var(--ln);background:var(--b);color:var(--tx)}
+.tcus .btn{min-height:56px!important;width:100%}
+.tpop.typing #tChips,.tpop.typing #tRunQ,.tpop.typing .tadj,.tpop.typing .g4t,.tpop.typing #tRunN,.tpop.typing #tNoWake{display:none!important}
 body.subo .cbar{position:fixed;left:0;right:0;top:calc(var(--top) + var(--st) + 4px);height:48px;overflow:hidden;padding:0 16px;justify-content:center;box-shadow:0 1px 0 #1e293b}
 body.subo .cbar .al>span.t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .toast.show{z-index:28!important}
@@ -802,10 +807,12 @@ details.pu:not(.gr)>summary .qt{flex:none;max-width:100%}
  <!-- R7: szybkie wartości (przewijane do bieżącej) u góry, para −/+ z bieżącą wartością na dole – przy kciuku, jak w okienku w trakcie rundy -->
  <div class="chips" id="tChips"></div>
  <!-- R9 (decyzja 5): jeden wiersz-stepper – wartość pośrodku, „− 1 min” i „+ 1 min” po bokach (jeden komponent) --><div class="tadj"><button class="btn big" id="tMinus" aria-label="minus 1 minuta">− 1 min</button><b id="tVal" class="tv" aria-live="polite">15 min</b><button class="btn big" id="tPlus" aria-label="plus 1 minuta">+ 1 min</button></div>
+ <div class="tcus" id="tCus"><input id="tCusI" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" enterkeyhint="done" placeholder="Inny czas (min)" aria-label="Inny czas w minutach, od 1 do 180"><button class="btn" id="tCusB">Ustaw</button></div>
  <button class="btn wide hide" id="tNoWake" style="margin-top:10px"></button></div>
 <div class="tpop hide" id="tRun" role="dialog" aria-label="Zmień czas rundy"><div class="ql">Zmień czas rundy<span class="badge all aAll">WSZYSTKIE</span></div>
  <div class="note" id="tRunN"></div><div class="chips" id="tRunQ"></div>
- <div class="g4t"><button class="btn big" data-d="-60" aria-label="minus 1 minuta">− 1 min</button><b class="tv" id="tRunV"></b><button class="btn big" data-d="60" aria-label="plus 1 minuta">+ 1 min</button></div></div>
+ <div class="g4t"><button class="btn big" data-d="-60" aria-label="minus 1 minuta">− 1 min</button><b class="tv" id="tRunV"></b><button class="btn big" data-d="60" aria-label="plus 1 minuta">+ 1 min</button></div>
+ <div class="tcus" id="tRunC"><input id="tRunI" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" enterkeyhint="done" placeholder="Inny czas (min)" aria-label="Zostało – inny czas w minutach, od 1 do 180"><button class="btn" id="tRunB">Ustaw</button></div></div>
 <div class="tpop hide" id="manAll" role="dialog" aria-label="Respawn ręczny – wszystkie apteczki ręczne"><button class="btn wide back3" id="manAllX">‹ Wstecz · Runda</button><div class="ql">Respawn ręczny – wszystkie ręczne</div><div class="mwrap" id="manWrap"><div class="mgrid" id="manGridAll"></div></div></div>
 <div class="dock" id="dock" aria-label="Runda">
  <div id="dStop"><button class="tchip" id="bTime" aria-haspopup="dialog"><span id="bTimeT">15 min</span> ▾</button><button class="bstart" id="bStart"><span id="bStartT">START</span><small id="bStartS" class="hide"></small></button></div>
@@ -1144,6 +1151,9 @@ function layB(){var t=$('toast'),md=$('manDock'),hn=$('nextHint'),sl=$('tslot'),
  /* R9: okienka czasu i pełna lista ręcznych zawsze tuż nad dokiem – przykrywają siatkę respawnu i pas kciuka (≤ 7 celów, „+ / −” zawsze w widoku) */
  var bt=vis_(tb)?Math.max(0,H-tb.getBoundingClientRect().top):0;
  [$('tPop'),$('tRun'),$('manAll')].forEach(function(p){var bb=p.id==='tRun'?bt:b0;p.style.bottom=(bb+4)+'px';p.style.setProperty('max-height',Math.max(160,H-bb-4-(hd+4))+'px','important')});   /* okienko w rundzie przykrywa też dok (KONIEC pod nim jest bezpieczniej), więc 4 wartości + stepper mieszczą się przy 360×640 */
+ /* R9b: pole „Inny czas” w okienku – przy klawiaturze ekranowej okienko stoi tuż nad nią (visualViewport), pole i „Ustaw” zawsze widoczne */
+ var vv_=window.visualViewport,ae_=document.activeElement,kbH_=vv_&&innerHeight-vv_.height>120?Math.max(0,innerHeight-vv_.height-vv_.offsetTop):0;
+ [$('tPop'),$('tRun')].forEach(function(p){if(p.classList.contains('typing')&&!(ae_&&p.contains(ae_)&&ae_.tagName==='INPUT'))p.classList.remove('typing');if(kbH_&&ae_&&p.contains(ae_)){p.style.bottom=(kbH_+4)+'px';p.style.setProperty('max-height',Math.max(140,vv_.height-Math.max(0,hd-vv_.offsetTop)-8)+'px','important')}});
  var pop=[$('tPop'),$('tRun'),$('manAll')].filter(vis_)[0];if(pop)popFit(pop);var pb_=$('popBg');cl(pb_,'hide',!pop);pb_.style.bottom=b0+'px';   /* R9: tło okienka przyciemnione – cele pod spodem nie są widoczne ani klikalne */
  var bk=m==='back'&&!inSh,tbv=pop?Math.max(tb0,H-pop.getBoundingClientRect().top+6):tb0;
  /* R9: toast zastępuje pas – na podekranie ma wtedy własny przycisk „‹” (powrót dostępny także w oknie Cofnij 10 s, treść nie jest zasłaniana ani przesuwana) */
@@ -1151,10 +1161,11 @@ function layB(){var t=$('toast'),md=$('manDock'),hn=$('nextHint'),sl=$('tslot'),
  if(t.classList.contains('show'))tMore();shFootUpd();
  document.body.style.setProperty('--resv',(tb0+(kb?0:TSLOT))+'px')}
 /* R9: lista w okienku = całe wiersze (bez częściowo widocznych), maks. 5 wartości przed rundą / 4 w rundzie / 3 rzędy ręcznych – razem z „+ / −” ≤ 7 celów */
+/* R9b: pole „Inny czas” + „Ustaw” to 2 cele – lista maks. 3 wiersze w obu okienkach (reszta przewijana), razem ≤ 7 */
 /* widoczny naprawdę: zawartość zamkniętego <details> ma w Chrome pudełka (content-visibility), więc sprawdzamy przodków */
 function shownE(e){if(!e.offsetParent)return false;for(var d=e.closest('details:not([open])');d;d=d.parentElement&&d.parentElement.closest('details:not([open])')){if(!d.children[0].contains(e))return false}return true}
 function bandHit(y0,y1){var hd=$('top').getBoundingClientRect().bottom,hit=false;[].forEach.call(document.querySelectorAll('main button,main summary,main select,main input'),function(e){if(hit)return;var q=e.getBoundingClientRect();if(q.height<2||q.bottom<=y0||q.top>=y1||q.bottom<=hd||!shownE(e))return;hit=true});return hit}
-function popFit(p){var L=p.id==='tPop'?$('tChips'):(p.id==='tRun'?$('tRunQ'):$('manWrap')),cap=p.id==='tPop'?5:(p.id==='tRun'?4:3),n=p.id==='manAll'?Math.ceil($('manGridAll').children.length/2):L.children.length;
+function popFit(p){var L=p.id==='tPop'?$('tChips'):(p.id==='tRun'?$('tRunQ'):$('manWrap')),cap=p.id==='tPop'?3:(p.id==='tRun'?3:3),n=p.id==='manAll'?Math.ceil($('manGridAll').children.length/2):L.children.length;
  var mh=parseFloat(p.style.maxHeight)||400,used=8,k=0;[].forEach.call(p.children,function(c){if(c===L||!vis_(c))return;used+=c.offsetHeight;k++});used+=12*k;
  var rows=Math.max(1,Math.min(cap,n||1,Math.floor((mh-used+12)/76))),h=rows*76-12;if(L._h!==h){L._h=h;L.style.height=h+'px';L.style.flex='none'}}
 addEventListener('resize',function(){layB()});
@@ -1389,6 +1400,16 @@ var tOv=null;
 [5,8,10,0].forEach(function(v){var c=el('button','ch opt',v?'zostało '+v+':00':'∞ bez limitu · przytrzymaj');c.dataset.v=v;if(v)c.setAttribute('aria-label','zostało '+v+':00 – ustaw czas');if(v)tap(c,function(){$('tRun').classList.add('hide');sendTime(v*60)});
  else{c.setAttribute('aria-label','bez limitu – przytrzymaj');hold(c,600,function(){$('tRun').classList.add('hide');sendTime(0)},'Przytrzymaj, żeby zdjąć limit czasu')}$('tRunQ').appendChild(c)});
 [].forEach.call(document.querySelectorAll('#tRun [data-d]'),function(b){tap(b,function(){var l=roundLeft();if(l==null)return;if(l<0)return warn('Runda bez limitu – wybierz „Ustaw: zostało”');sendTime(Math.max(10,Math.round(l)+(+b.dataset.d)))})});
+/* R9b (Mati 05.12): czas z palca – ten sam tor co lista (przed rundą setR → CFG rlen, w rundzie sendTime → TIME rs, z Cofnij); 1–180 min */
+function tCusSet(inp,btn,fn){function go(){var s=String(inp.value||'').trim(),v=/^\d{1,3}$/.test(s)?parseInt(s,10):NaN;if(!(v>=1&&v<=180)){warn(s?'Czas: wpisz liczbę minut od 1 do 180':'Wpisz czas w minutach (1–180)');try{inp.focus()}catch(_){}return}inp.value='';try{inp.blur()}catch(_){}fn(v,btn)}
+ btn.addEventListener('mousedown',function(e){e.preventDefault()});   /* stuknięcie „Ustaw” nie zabiera fokusu przed kliknięciem – okienko nie skacze pod palcem */
+ tap(btn,go);inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();go()}});
+ inp.addEventListener('input',function(){var c=inp.value.replace(/\D/g,'').slice(0,3);if(c!==inp.value)inp.value=c});
+ var p=inp.closest('.tpop');inp.addEventListener('focus',function(){p.classList.add('typing');layB();setTimeout(function(){layB();try{inp.scrollIntoView({block:'nearest'})}catch(_){}},320)});
+ inp.addEventListener('blur',function(){setTimeout(function(){if(document.activeElement!==inp){p.classList.remove('typing');layB()}},60)})}
+tCusSet($('tCusI'),$('tCusB'),function(v,b){tSel=null;setR(v,b)});
+tCusSet($('tRunI'),$('tRunB'),function(v){if(!running())return warn('Runda nie trwa – nie wysłano');$('tRun').classList.add('hide');sendTime(v*60)});
+if(window.visualViewport)visualViewport.addEventListener('resize',function(){if(vis_($('tPop'))||vis_($('tRun')))layB()});
 tap($('bClk'),function(){if(!running())return;var p=$('tRun');cl(p,'hide',!p.classList.contains('hide'));tRunUpd();if(!p.classList.contains('hide')){armG();try{$('tRunQ').scrollTop=0}catch(_){}}layB();hSync()});
 function oldEnd(d){return d.rl!=null&&d.rl>=0?' za '+fmt(d.rl):''}
 function tRunUpd(){var L=onl().filter(inRound),old=L.filter(function(d){return !fwOk(d,'1.1.14')});var l=roundLeft();txt($('tRunV'),l==null?'–:––':(l<0?'∞':fmt(l)));$('tRunV').setAttribute('aria-label',l==null?'':(l<0?'bez limitu':'zostało '+fmt(l)));
