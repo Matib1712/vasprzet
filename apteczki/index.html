@@ -909,14 +909,15 @@ var RST={0:'nieznana',1:'włączenie zasilania',2:'przycisk reset',3:'programowy
 var ZPN=['Blisko','Daleko','Blisko zew.','Daleko zew.'];
 var OPT={rlen:[[0,'∞'],[5,'5'],[10,'10'],[15,'15'],[20,'20'],[30,'30'],[45,'45'],[60,'60']],
  int:[[1000,'1 s'],[2000,'2 s'],[3000,'3 s'],[5000,'5 s'],[10000,'10 s'],[20000,'20 s']],chg:[[0,'∞'],[10,'10'],[20,'20'],[40,'40'],[80,'80'],[200,'200']],
+ mcd:[[0,'bez limitu'],[2,'2 s'],[3,'3 s'],[5,'5 s'],[10,'10 s']],   /* R9b: odstęp przycisku (RĘCZNY), fw 1.1.17 */
  rad:[[10,'10 HP'],[25,'25 HP'],[50,'50 HP'],[100,'100 HP']],bri:[[10,'10'],[25,'25'],[40,'40'],[80,'80'],[120,'MAX']],slp:[[0,'nigdy'],[5,'5 min'],[10,'10 min'],[30,'30 min']],
  tk:[[0,'Wył.'],[1,'Zabij'],[2,'Rań']],tka:[[0,'Przeciwnicy'],[1,'Wszyscy inni']],thu:[[10,'10 HP'],[25,'25 HP'],[50,'50 HP'],[100,'100 HP']],tki:[[1000,'1 s'],[2000,'2 s'],[3000,'3 s'],[5000,'5 s']],
  th:[[0,'Wył.'],[10,'+10'],[25,'+25'],[50,'+50'],[100,'+100']],ta:[[0,'Wył.'],[1,'Pełna']],onoff:[[1,'Wł.'],[0,'Wył.']]};
 /* klucz CFG -> pole HB */
 var HBF={egg:'eg',wm:'wm',power:'power',int:'int',chg:'chm',rad:'rad',bri:'bri',slp:'slp',beep:'bp',jg:'jg',lock:'lk',team:'tm',fun:'fun',rlen:'rlm',sync:'sync',
- tkill:'tk',tkall:'tka',tkmode:'tkm',thurt:'thu',theal:'th',thp:'thp',tammo:'ta',pwr:'pwr',pwk:'pwk',pwh:'pwh',pwa:'pwa',tkint:'tki'};
+ tkill:'tk',tkall:'tka',tkmode:'tkm',thurt:'thu',theal:'th',thp:'thp',tammo:'ta',pwr:'pwr',pwk:'pwk',pwh:'pwh',pwa:'pwa',tkint:'tki',mcd:'mcd'};   /* R9b: mcd – odstęp przycisku w trybie RĘCZNY (fw 1.1.17) */
 var PCTK={power:1,pwr:1,pwk:1,pwh:1,pwa:1,zp:1};
-var PREK=['wm','power','int','chg','rad','bri','slp','beep','jg','lock','rlen','team','tkill','tkall','tkmode','thurt','theal','thp','tammo','pwr','pwk','pwh','pwa','tkint','egg'];
+var PREK=['wm','power','int','chg','rad','bri','slp','beep','jg','lock','rlen','team','tkill','tkall','tkmode','thurt','theal','thp','tammo','pwr','pwk','pwh','pwa','tkint','egg','mcd'];
 function $(i){return document.getElementById(i)}
 function el(tag,cls,t){var e=document.createElement(tag);if(cls)e.className=cls;if(t!=null)e.textContent=t;return e}
 function txt(e,s){s=String(s);if(e&&e.textContent!==s)e.textContent=s}
@@ -1003,7 +1004,7 @@ function onMsg0(t,p){var m=p.toString(),ty=m.split(';')[0];var bp=$('busPl');fla
  var srcA=F(m,'src');if(ty==='RUN'&&srcA&&srcA!=='panel'&&F(m,'on')==='0'){var dA=F(m,'dst');if(dA&&dA!=='*'){if(devs[dA]){devs[dA].run=0;devs[dA].rl=-1}pend.forEach(function(q){if(q.kf&&q.kf['#time'])q.names=q.names.filter(function(x){return x!==dA})})}else{runKill('Koniec rundy – Cofnij wyłączone');endPend=Date.now();startPend=0;rEndLocal=0;tOv=null;startSet=M();Object.keys(devs).forEach(function(k){devs[k].run=0;devs[k].rl=-1})}sr();return}
  var n=F(m,'name');
  if(ty==='HB'){if(!n)return;var d={name:n,ip:F(m,'ip'),mac:F(m,'mac'),fw:F(m,'fw').replace(/-pcbv\d+$/,''),t:Date.now()};
-  ['eg','wm','power','batt','sync','run','chl','chm','cr','zz','int','rad','bri','bp','jg','lk','rl','mv','slp','fun','tm','bs','tk','rlm','pwr','pwk','pwh','pwa','tkm','tka','th','thp','ta','tki','thu','fd','up','rst','ck','u'].forEach(function(k){d[k]=N(m,k)});
+  ['eg','wm','power','batt','sync','run','chl','chm','cr','zz','int','rad','bri','bp','jg','lk','rl','mv','slp','fun','tm','bs','tk','rlm','pwr','pwk','pwh','pwa','tkm','tka','th','thp','ta','tki','thu','fd','up','rst','ck','u','mcd'].forEach(function(k){d[k]=N(m,k)});
   d.tkx=d.tk==null?null:(d.tk?(d.tkm==null?null:(d.tkm?2:1)):0);d.thx=d.th==null?null:(d.th?d.thp:0);
   var isNew=!devs[n];
   /* ta sama apteczka (mac) pod inną nazwą = zmiana nazwy: stary wpis znika */
@@ -1322,7 +1323,7 @@ function sendCfg(T,pf,lab,el,o){o=o||{};if(!net())return warn('Brak połączenia
  track({s0:s0,names:ok.map(function(d){return d.name}),per:per,lab:full,el:el,tail:tail,prob:!!prob,tok:o.tok||null,undo:undo,ulab:ulab,retry:function(n){send('CFG;dst='+n+';'+bodies[n],1)}})}
 /* R9 (decyzja 7): skutek zawsze pierwszy, wyjątki po nim */
 function tFirst(lab,tail){return lab+(tail||'')}
-var ULAB={wm:'tryb',power:'zasięg',pwr:'zasięg',int:'wysyłkę',chg:'ładunki',rad:'radiację',team:'drużynę',fun:'Fun',bri:'jasność',slp:'wygaszanie',beep:'dźwięki',jg:'dżingiel',egg:'easter eggi',lock:'blokadę',sync:'rytm',tkill:'ochronę',tkall:'ochronę',thurt:'ochronę',pwk:'ochronę',tkint:'ochronę',theal:'leczenie',pwh:'leczenie',tammo:'amunicję',pwa:'amunicję'};
+var ULAB={mcd:'odstęp przycisku',wm:'tryb',power:'zasięg',pwr:'zasięg',int:'wysyłkę',chg:'ładunki',rad:'radiację',team:'drużynę',fun:'Fun',bri:'jasność',slp:'wygaszanie',beep:'dźwięki',jg:'dżingiel',egg:'easter eggi',lock:'blokadę',sync:'rytm',tkill:'ochronę',tkall:'ochronę',thurt:'ochronę',pwk:'ochronę',tkint:'ochronę',theal:'leczenie',pwh:'leczenie',tammo:'amunicję',pwa:'amunicję'};
 /* akcje ACT */
 var ALAB={respawn:'Respawn',ammo:'Amunicja',heal:'Leczenie',healammo:'Leczenie + amunicja',rad:'Radiacja',recharge:'Uzupełnij ładunki',kill:'Strzał ochrony',sleep:'Uśpij',wake:'Obudź',findon:'Znajdź',findoff:'Wyłącz syrenę'};
 var lastAct=M();
@@ -1448,7 +1449,7 @@ function preDiff(p){var dif=[],same=[];Object.keys(p.d).forEach(function(n){var 
 var BASEK={team:1,tkill:1,tkall:1,tkmode:1,thurt:1,theal:1,thp:1,tammo:1,tkint:1};
 function preActive(){var best=null;PRE.list.forEach(function(p,i){var r=preDiff(p);if(r.same.length&&!r.dif.length&&(!best||r.same.length>best.r.same.length))best={i:i,p:p,r:r}});
  if(best)return {p:best.p,ok:true,r:best.r};if(PRE.act){var q=PRE.list.find(function(x){return x.n===PRE.act});if(q){var r=preDiff(q);if(r.same.length||r.dif.length)return {p:q,ok:false,r:r}}}return null}
-function preBody(c,d){return Object.keys(c).filter(function(k){if(PREK.indexOf(k)<0||!/^-?\d+$/.test(String(c[k])))return false;if(k==='egg'&&d.eg==null)return false;   /* R8: Easter eggi tylko fw 1.1.15 (pole eg w HB) */if(PCTK[k]&&!pctOk(d))return false;if(k==='wm'&&+c[k]===5&&!baseOk(d))return false;return true}).map(function(k){return [k,c[k]]})}
+function preBody(c,d){return Object.keys(c).filter(function(k){if(PREK.indexOf(k)<0||!/^-?\d+$/.test(String(c[k])))return false;if(k==='egg'&&d.eg==null)return false;if(k==='mcd'&&d.mcd==null)return false;   /* R9b: odstęp przycisku tylko fw 1.1.17 (pole mcd) */   /* R8: Easter eggi tylko fw 1.1.15 (pole eg w HB) */if(PCTK[k]&&!pctOk(d))return false;if(k==='wm'&&+c[k]===5&&!baseOk(d))return false;return true}).map(function(k){return [k,c[k]]})}
 var preLk=M();function preLoad(i,b){var p=PRE.list[i];if(!p)return;if(preLk[p.n]>Date.now())return;   /* R7: podwójne stuknięcie „Wczytaj” – raz (blokada po nazwie: przycisk bywa przebudowany po echu /pre) */if(!net())return warn('Brak połączenia – nie wysłano');preLk[p.n]=Date.now()+1200;var nm=Object.keys(p.d),on=nm.filter(function(n){return online(devs[n])}),off=nm.filter(function(n){return !online(devs[n])});
  if(!on.length)return warn('Żadna apteczka z „'+p.n+'” nie jest online ('+nm.join(', ')+')');
  var extra=onl().filter(function(d){return nm.indexOf(d.name)<0}).map(function(d){return d.name}),prev=M(),per=M(),bodies=M(),old=[];
@@ -1576,6 +1577,13 @@ function SetUI(box,ctx,kind){var S={c:[]};function add(u){S.c.push(u)}
   var qc=qBox(box2,'Ładunki na rundę','zmiana uzupełnia'),cc=chipRow(qc,OPT.chg,'',function(v,b){sc(function(d){return isBase(d)||d.wm===4?null:[['chg',v]]},v?'Ładunki '+v:'Ładunki bez limitu',b,{skipTxt:'nie dotyczy: '})},ctx);
   if(!ctx.grp)customVal(qc,0,200,'Ładunki',ctx,function(v,b){sc(function(){return [['chg',v]]},'Ładunki '+v,b)});
   add(function(dis){var L=T().filter(function(d){return nb(d)&&d.wm!==4});cl(qc,'hide',!L.length);updChipRow(cc,'chm',L,dis);var ch=common('chm',L);txt(qc._v,splitTxt('chm',L,function(v){return v||'∞'})||(L.length===1&&ch>0?'zostało '+V(L[0].chl)+'/'+ch:''))});
+  /* R9b (Mati 05.12): odstęp przycisku w trybie RĘCZNY – CFG mcd=<s>, HB mcd (fw 1.1.17); widoczne, gdy apteczka / któraś z grupy jest RĘCZNA i ma pole mcd */
+  var qm2=qBox(box2,'Odstęp przycisku (RĘCZNY)');qm2.dataset.k='mcd';qm2.appendChild(el('div','note','Ile sekund musi minąć między respawnami z przycisku'));
+  function mcdT(){return T().filter(function(d){return d.wm===1})}
+  var mcc=chipRow(qm2,OPT.mcd,'',function(v,b){var L=mcdT();if(!L.length)return warn('Brak apteczek w trybie RĘCZNY');sc(function(d){return d.mcd!=null?[['mcd',v]]:null},v?'Odstęp przycisku '+v+' s':'Odstęp przycisku bez limitu',b,{T:L,skipTxt:'wymaga 1.1.17: '})},ctx);
+  var mcn=el('div','note hide');qm2.appendChild(mcn);
+  add(function(dis){var A=mcdT(),L=A.filter(function(d){return d.mcd!=null}),od=A.filter(function(d){return d.mcd==null});cl(qm2,'hide',!L.length);updChipRow(mcc,'mcd',L,dis);
+   txt(qm2._v,splitTxt('mcd',L,function(v){return v?v+' s':'bez limitu'}));cl(mcn,'hide',!od.length);txt(mcn,od.length?names(od)+' – wymaga 1.1.17':'')});
   /* radiacja */
   var qd=qBox(box2,'Obrażenia radiacji','HP'),dc=chipRow(qd,OPT.rad,'',function(v,b){sc(function(d){return d.wm===4?[['rad',v]]:null},'Radiacja '+v+' HP',b)},ctx);
   if(!ctx.grp)customVal(qd,1,100,'Obrażenia radiacji (HP)',ctx,function(v,b){sc(function(d){return d.wm===4?[['rad',v]]:null},'Radiacja '+v+' HP',b)});
@@ -1777,7 +1785,7 @@ var zpTun=[];ZPN.forEach(function(n,i){var q=qBox($('svZp'),n),s=slider(q,ctxOne
 function resetSv(){['svName','svSs','svPs','svPin','svCap','svVm','svJit','svWr','svWg','svWb'].forEach(function(i){$(i)._for=null});$('svPinAsk').innerHTML='';txt($('svNameN'),'');cl($('svLog'),'hide',true)}
 function fill(id,v,key){var e=$(id);if(document.activeElement===e)return;if(e._for!==key){e._for=key;e.value=v==null?'':v}}
 /* kopiowanie ustawień jednej apteczki na wszystkie */
-var CPK=[['cpA','Tryb',[['wm','wm']]],['cpP','Zasięg',[['power','power']]],['cpB','Wysyłka co',[['int','int']]],['cpC','Ładunki i radiacja',[['chg','chm'],['rad','rad']]],
+var CPK=[['cpA','Tryb',[['wm','wm']]],['cpP','Zasięg',[['power','power']]],['cpB','Wysyłka co',[['int','int']]],['cpC','Ładunki, radiacja, odstęp przycisku',[['chg','chm'],['rad','rad'],['mcd','mcd']]],   /* R9b: mcd (fw 1.1.17) */
  ['cpD','Dźwięki, jasność, Easter eggi',[['beep','bp'],['jg','jg'],['bri','bri'],['egg','eg']]],   /* R9 (decyzja 9): Easter eggi (pole eg, fw 1.1.15) */['cpF','Blokada i wygaszanie',[['lock','lk'],['slp','slp']]],
  ['cpE','Opcje bazy (ochrona, leczenie, zasięgi)',[['tkill','tk'],['tkall','tka'],['tkmode','tkm'],['thurt','thu'],['theal','th'],['thp','thp'],['tammo','ta'],['pwr','pwr'],['pwk','pwk'],['pwh','pwh'],['pwa','pwa'],['tkint','tki']]]];
 CPK.forEach(function(k,i){var l=el('label','cb'),c=el('input');c.type='checkbox';c.id=k[0];c.checked=false;   /* R4c: nic domyślnie zaznaczone */l.appendChild(c);var s=el('span');s.appendChild(el('span',null,k[1]));var sm=el('small');sm.id=k[0]+'s';s.appendChild(sm);l.appendChild(s);$('cpBox').appendChild(l);c.addEventListener('change',sr)});
@@ -1794,7 +1802,7 @@ hold($('bCopy'),function(){return running()?600:0},function(b){var d=cpSrcDev();
  var box=$('cpAsk');box.innerHTML='';var a=el('div','ask');a.appendChild(el('span',null,'Skopiować '+sel.map(function(k){return k[1].toLowerCase()}).join(', ')+' z '+d.name+' na '+T.length+' '+plA(T.length)+'?'+(eff.length?' Skutek: '+eff.join('; ')+'.':'')));
  var y=el('button','btn','Skopiuj'),n=el('button','btn','Anuluj');a.appendChild(y);a.appendChild(n);box.appendChild(a);
  /* R9 (decyzja 9): egg tylko do apteczek z polem eg (fw 1.1.15); flota bez eg – pominięta z informacją */
- tap(y,function(){box.innerHTML='';var eg0=pr.some(function(x){return x[0]==='egg'});sendCfg(T,function(x){var q=pr.filter(function(k){return k[0]!=='egg'||x.eg!=null});return q.length?q:null},'Ustawienia jak '+d.name,b,{grp:true,tail:function(ok){var ne=eg0?T.filter(function(x){return x.eg==null&&online(x)}).map(function(x){return x.name}):[];return ne.length?' · bez Easter eggów: '+shortN(ne)+' (wymaga 1.1.15)':''}})});tap(n,function(){box.innerHTML=''})},'Runda trwa – przytrzymaj');
+ tap(y,function(){box.innerHTML='';var eg0=pr.some(function(x){return x[0]==='egg'});sendCfg(T,function(x){var q=pr.filter(function(k){return (k[0]!=='egg'||x.eg!=null)&&(k[0]!=='mcd'||x.mcd!=null)});   /* R9b: mcd tylko do apteczek z polem mcd */return q.length?q:null},'Ustawienia jak '+d.name,b,{grp:true,tail:function(ok){var ne=eg0?T.filter(function(x){return x.eg==null&&online(x)}).map(function(x){return x.name}):[];return ne.length?' · bez Easter eggów: '+shortN(ne)+' (wymaga 1.1.15)':''}})});tap(n,function(){box.innerHTML=''})},'Runda trwa – przytrzymaj');
 function sheetUpd(){var d=shDev(),s=$('sheet');if(!d||s.classList.contains('hide'))return;shFootUpd();var o=online(d),run=running();
  txt($('shName'),d.name);var oc=all().filter(function(x){return x.name!==d.name&&((!online(x)&&!restarting(x))||(online(x)&&sirenOn(x)))});cl($('shCrit'),'hide',!oc.length);txt($('shCrit'),oc.length?'! Uwaga: '+oc.map(function(x){return online(x)?'syrena '+x.name:'brak sygnału '+x.name}).join(', '):'');plSet($('shPl'),d);var I0=infos[d.name];txt($('shSig'),'Sygnał: '+sigTxt(d)+(I0&&I0.rssi?' · Wi-Fi '+String(I0.rssi).replace('-','−')+' dBm':''));var nl=d.name.length;$('shName').style.setProperty('--nfs',nl<=13?'22px':(nl<=16?'17px':'15px'));txt($('cpFrom'),d.name);var st=$('shTeam');if(st._k!==String(isBase(d)?d.tm:'-')){st._k=String(isBase(d)?d.tm:'-');st.innerHTML='';if(isBase(d)&&d.tm!=null)st.appendChild(tpill(d.tm))}
  txt($('shBat'),V(d.batt,' %'));$('shBat').style.color=d.batt!=null?bcol(d.batt):'';var rl=roundLeft();txt($('shRun'),run?'Runda '+(rl==null||rl<0?'trwa':fmt(rl)):'');cl($('shRun').parentElement,'hide',!run);   /* R8: bez „STOP” + „Stan: STOP” */
