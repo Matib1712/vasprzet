@@ -448,7 +448,7 @@ details.gr>summary .m{flex:1;min-width:0}details.gr>summary .m b{display:block}d
 .acts .btn{min-height:64px}
 #shActs{margin-bottom:12px}
 /* R9c: wiersze „Tryb gry · Respawn AUTO ›” i „Moc IR (zasięg) · Daleko · 75 % ›” w arkuszu (Teraz) – wygląd wiersza „›” (64 px, etykieta i wartość pod nią) */
-#shQ{margin-bottom:12px}
+#shQ{display:none!important}   /* R9d (audyt R9c P2-4): w Teraz tryb i moc tylko na liście inline (wiersze „Tryb gry ›” / „Moc IR ›” były widoczne mimo .hide – .g1 ma display:grid!important) */
 .qrow{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;width:100%;min-height:64px;padding:8px 40px 8px 14px;border-radius:12px;background:var(--obj);border:1px solid var(--objl);box-shadow:none;color:var(--tx);text-align:left;font:inherit;cursor:pointer}
 .qrow::after{content:'›';position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:22px;color:var(--mut)}
 .qrow .qt{display:flex;flex-direction:column;gap:2px;max-width:100%;min-width:0}
@@ -739,6 +739,7 @@ details.pu:not(.gr)>summary .h,details.pu:not(.gr)>summary .badge,details.pu:not
 details.pu:not(.gr)>summary .qt{flex:none;max-width:100%}
 /* Easter eggi: podpis maks. 2 linie */
 .swr .swt small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+body #fleet .fr0 .m b,body #fleet .fr0 .m small{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;overflow-wrap:normal!important}   /* R9d (audyt R9c P2): stała wysokość wiersza – „brak sygnału · ostatnio…” w jednej linii (360 px) */
 /* R9d (Mati 20:41): kreator „Baza drużyny” – pełny ekran pod nagłówkiem, „‹ Wstecz” = #navB (to samo miejsce), ✕ anuluje; opcje 64 px co 12 px, jedna kolumna */
 .bwz{position:fixed;left:0;right:0;top:calc(var(--top) + var(--st) + 4px);bottom:0;z-index:38;display:flex;flex-direction:column;background:var(--bg);max-width:720px;margin:0 auto}
 .bwz.hide{display:none!important}
@@ -852,13 +853,14 @@ details.pu:not(.gr)>summary .qt{flex:none;max-width:100%}
  <!-- R4c (decyzja właściciela): zamiast „Start dnia” – karta Uśpienie (apteczki po dniu stoją na ładowarkach w innej sali) -->
  <div class="card" id="cSleep">
   <div class="hd">Apteczki<span class="badge all aAll">WSZYSTKIE</span></div><div class="note" id="slN" style="margin:-4px 0 8px;font-weight:700;color:var(--tx)"></div>
+  <!-- R9d (audyt instruktora R9c P2): na górze lista apteczek (najpierw RĘCZNE z ⟳ Respawn), blok uśpienia niżej -->
+  <div id="fleet"></div>
+  <div class="empty" id="fEmpty">Brak apteczek.</div>
+  <div class="hd" id="slHd" style="margin-top:24px">Uśpienie</div>
   <div class="g2"><button class="btn big" id="bWakeAll">Obudź wszystkie</button><button class="btn big hb col" id="bSleepAll"><span>Uśpij wszystkie</span><small>przytrzymaj</small></button></div>
   <div class="note hide" id="sleepNote">Runda trwa – najpierw ją zakończ (uśpienie kończy grę).</div>
   <div class="note">Uśpioną apteczkę obudzisz też dowolnym przyciskiem na niej, jedną usypiasz w jej arkuszu.</div>
   <div id="slList" class="hide"></div>
-  <div class="hd" style="margin-top:16px">Każda apteczka</div>
-  <div id="fleet"></div>
-  <div class="empty" id="fEmpty">Brak apteczek.</div>
  </div>
  <details class="card pu nav" id="cFunAll"><summary>Efekty paska (Fun)<span class="badge all aAll" style="margin-left:auto">WSZYSTKIE</span></summary><div class="in">
   <div class="modes" id="funAll"></div>
@@ -1256,7 +1258,7 @@ $('toast').addEventListener('click',function(e){if(e.target.closest('#toastU')||
  if(t.classList.contains('more')||t.classList.contains('full')){tFull(!t.classList.contains('full'));return}
  if(!undoFn||$('toastU').classList.contains('hide'))toastHide()});
 /* R9: pas rezerwy na ekranie głównym bywa schowany – toast, który zasłoniłby widoczny cel treści, najpierw przewija treść (z blokadą stuknięć 450 ms) */
-function tCover(){var t=$('toast');if(t.parentNode!==document.body||document.body.classList.contains('kb'))return;var r=t.getBoundingClientRect();if(!r.height)return;var hd=$('top').getBoundingClientRect().bottom,need=0;
+function tCover(){return;   /* R9d (audyt instruktora R9c P1/P2): toast NIGDY nie przewija treści – pod palcem nie może pojawić się inna opcja (np. „Moc IR: Blisko” po potwierdzeniu bazy) */var t=$('toast');if(t.parentNode!==document.body||document.body.classList.contains('kb'))return;var r=t.getBoundingClientRect();if(!r.height)return;var hd=$('top').getBoundingClientRect().bottom,need=0;
  [].forEach.call(document.querySelectorAll('main button,main summary,main select,main input,main [role=switch]'),function(e){var q=e.getBoundingClientRect();if(q.height<2||q.bottom<=r.top||q.top>=r.bottom||q.top<hd||!shownE(e))return;need=Math.max(need,q.bottom-r.top+8)});
  if(!need)return;var se=document.scrollingElement||document.documentElement,mx=se.scrollHeight-innerHeight-scrollY;if(mx<=0)return;scrollBy(0,Math.min(need,mx));mainGuard=Date.now()+450}
 /* R7/R8/R9: układ dolnego stosu (od dołu): zakładki, dok, siatka respawnu, pas kciuka, pas rezerwy. Rezerwa treści (padding) stała – bez skoku po toaście. */
@@ -2053,7 +2055,7 @@ var tiles=M(),gRows=M(),fRows=M(),mBtns=M();
 function order(box,els,after){var prev=after||null;els.forEach(function(e){var want=prev?prev.nextSibling:box.firstChild;if(want!==e)box.insertBefore(e,want);prev=e})}
 /* R9c (Mati 17:47): Runda – podsumowanie floty (bez celów) i alerty; alert apteczki = wiersz „›” → zakładka Apteczki + arkusz tej apteczki.
    Maks. 4 wiersze + „+N – Apteczki ›” (≤ 7 celów z „Akcje ›”, „Zamień strony” i pasem kciuka). */
-function goDev(n){tab('A');if(devs[n])openSheet(n,'T')}
+function goDev(n){tab('A');try{render();var r=fRows[n];if(r)r.scrollIntoView({block:'center'})}catch(_){}if(devs[n])openSheet(n,'T')}   /* R9d: z alertu – lista przewinięta do tej apteczki (bez przestawiania), na wierzchu jej arkusz */
 function wDev(w){var m=/^(fd|rb|zl|off|nr|pd|rs|b|ir)(.+)$/.exec(w.k);return m&&devs[m[2]]?m[2]:null}
 var rAlSeen=M();
 function rAlUpd(A,on,W,run){var zz=on.filter(function(d){return d.zz}).length,man=on.filter(function(d){return d.wm===1}).length,bs=on.filter(isBase).length,pl=on.filter(function(d){return d.run}).length;
@@ -2224,8 +2226,8 @@ function gTable(A){cl($('gEmpty'),'hide',A.length>0);A.forEach(function(d){var r
 /* stan docelowy uśpienia w toku (polecenie sleep/wake czeka na potwierdzenie): 1 = śpi, 0 = czuwa, null = brak */
 function zzPend(n){var r=null;pend.forEach(function(q){if(q.checks&&q.checks.zz!=null&&q.names.indexOf(n)>=0)r=q.checks.zz});return r}
 var fleetKey='';function fleetUpd(){var F=fleetAll(),on=F.filter(function(d){return !d.ghost&&online(d)}),miss=F.filter(function(d){return d.ghost||!online(d)});
- var fk0=F.filter(function(d){var c=devState(d).c;return d.ghost||c==='off'||c==='crit'}).map(function(d){return d.name}).sort().join(',');if(fk0!==fleetKey){fleetKey=fk0;if(TAB!=='A'||SRV||!$('sheet').classList.contains('hide'))fleetOrd=null}   /* R9c: na widocznej liście (z przyciskami Respawn) kolejność się nie zmienia – nowe problemy idą na górę przy następnym wejściu */   /* R4c: nowe problemy – na górę (bez trzęsienia przy każdym HB) */
- if(!fleetOrd){fleetOrd=F.slice().sort(function(a,b){return probRank(a)-probRank(b)||(a.name<b.name?-1:1)}).map(function(d){return d.name})}
+ var fk0=F.filter(function(d){return !d.ghost&&d.wm===1}).map(function(d){return d.name}).sort().join(',')+'|'+F.filter(function(d){return d.ghost}).map(function(d){return d.name}).sort().join(',');   /* R9d (audyt R9c P2): kolejność zależy tylko od trybu RĘCZNY (i duchów) – alerty jej nie zmieniają */if(fk0!==fleetKey){fleetKey=fk0;if(TAB!=='A'||SRV||!$('sheet').classList.contains('hide'))fleetOrd=null}   /* R9c: na widocznej liście (z przyciskami Respawn) kolejność się nie zmienia – nowe problemy idą na górę przy następnym wejściu */   /* R4c: nowe problemy – na górę (bez trzęsienia przy każdym HB) */
+ if(!fleetOrd){fleetOrd=F.slice().sort(function(a,b){function rk(d){return d.ghost?2:(d.wm===1?0:1)}return rk(a)-rk(b)||(a.name<b.name?-1:1)}).map(function(d){return d.name})}   /* R9d: najpierw RĘCZNE (biały ⟳ Respawn), potem reszta, na końcu niewidziane; stan problemu – w wierszu */
  F.forEach(function(d){if(fleetOrd.indexOf(d.name)<0)fleetOrd.push(d.name)});
  slUpd(F);
  cl($('fEmpty'),'hide',F.length>0);var run=running();var allS=!!on.length&&on.every(function(d){return d.zz||zzPend(d.name)===1});cl($('bSleepAll'),'dis',!net()||allS);$('bSleepAll').dataset.why=allS?'Wszystkie już śpią':'Brak połączenia';cl($('sleepNote'),'hide',true);txt($('bSleepAll').children[0],run?'Zakończ grę i uśpij':'Uśpij wszystkie');cl($('bSleepAll').children[1],'hide',!run);   /* R9d: „przytrzymaj” tylko przy „Zakończ grę i uśpij” */   /* R9c (audyt P2-5) */$('bWakeAll').dataset.why=!net()?'Brak połączenia':'Żadna apteczka nie śpi';cl($('bWakeAll'),'dis',!net()||!on.some(function(d){return d.zz}));
