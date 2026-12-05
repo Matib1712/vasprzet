@@ -456,6 +456,29 @@ details.gr>summary .m{flex:1;min-width:0}details.gr>summary .m b{display:block}d
 /* R9c: ustawienia dla wszystkich na górze zakładki Gra – nagłówek przyklejony pod nagłówkiem aplikacji (nie pod paskiem „‹ Wstecz”) */
 #cAllSet>.hd{top:calc(var(--top) + var(--st) + 4px)}
 #sMoreSet>.in{padding:0}
+/* R9c (audyt P2-5): KONIEC spokojniejszy – neutralny przycisk z czerwonym obrysem i przytrzymaniem (wypełnienie postępu czerwone) */
+.bend{background:var(--obj)!important;color:#fecaca!important;box-shadow:inset 0 0 0 2px #b91c1c!important;--hf:#991b1b!important}
+/* R9c (audyt P2-1/P2-2): ekran wyboru zwarty – nagłówek zakresu w jednej linii o stałej wysokości (nic nie skacze po stuknięciu), rytm opcji 64 + 12 px */
+.pk.picking details.pu.pick>.ql.now,.pk.picking details.pu.pick>.in>.ql.now{flex-direction:row!important;align-items:center!important;flex-wrap:nowrap;gap:8px!important;min-height:0!important;height:48px;padding:0 14px!important;margin:0 0 12px!important;overflow:hidden}
+.pk.picking details.pu.pick>.ql.now .cur,.pk.picking details.pu.pick>.in>.ql.now .cur{order:1;flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:16px}
+.pk.picking details.pu.pick>.ql.now .badge,.pk.picking details.pu.pick>.in>.ql.now .badge{order:2;flex:0 1 auto;min-width:0;margin-left:auto!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk.picking details.pu.pick>.ql.now .v,.pk.picking details.pu.pick>.ql.now>.h,.pk.picking details.pu.pick>.in>.ql.now .v{display:none!important}
+body .pk.picking details.pu.pick .chips,body .pk.picking details.pu.pick .c4,body .pk.picking details.pu.pick .modes{gap:12px!important}
+.pk.picking details.pu.pick>.note:first-of-type{margin-top:0}
+/* R9c (audyt P2-4): tryby w dwóch grupach, przy różnych – nazwy apteczek pod opcją zamiast szarego podkreślenia */
+.modes .wmg{font-size:15px;font-weight:800;color:var(--mut);letter-spacing:.04em;margin:4px 0 -4px}
+.mode.opt.some{box-shadow:none!important}
+.mode.opt small.who{display:block;align-self:flex-start;text-align:left;margin-left:0!important;font-size:14px;font-weight:700;color:#e2e8f0;margin-top:2px}
+.mode.opt.arm5{box-shadow:inset 0 0 0 3px #fbbf24!important}
+/* R9c (Mati 17:47): Runda bez sterowania jedną apteczką – bez kafli, siatki respawnu ręcznego i „Apteczki: n ›” */
+#tabR #tGrid,#tabR #sRest,#tabR #tEmpty,#cMan,#manDock,#manAll{display:none!important}
+#tabR #sAct{margin-top:16px}#tabR #cTiles{margin-top:16px}
+/* R9c: Apteczki – respawn RĘCZNEJ apteczki bez otwierania arkusza (biały – jedyny biały cel), pod wierszem */
+.frR{display:flex;width:100%;min-height:64px;margin-top:12px;font-size:17px;font-weight:800}.frR.hide{display:none!important}
+/* R9c (Mati 17:47): stały nagłówek podekranu na górze – „‹ Wstecz” (≥ 56 px) po lewej + tytuł; przyklejony pod nagłówkiem aplikacji (w arkuszu – u góry treści) */
+body .pkb .back{display:flex!important;align-items:center;justify-content:flex-start;min-width:112px;min-height:56px;padding:0 14px;font-size:17px;font-weight:700;background:var(--obj);box-shadow:inset 0 0 0 1px var(--objl);white-space:nowrap}
+.pkb{padding:8px 0 12px!important;min-height:76px}
+.pkb .pkt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* R9c: IR wyłączone (test) – fuksja (nie czerwony alarm, nie bursztyn); biały tekst na #a21caf ≈ 6,4:1 (AA) */
 :root{--irx:#a21caf;--irxD:#701a75}
 .irI{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
@@ -464,7 +487,8 @@ body.irx .brand{display:none}
 .irbar{flex:1;min-width:0;height:56px;display:flex;align-items:center;gap:8px;padding:0 8px;border:0;border-radius:10px;background:var(--irxD);color:#fff;text-align:left;cursor:pointer}
 .irbar .irt{display:flex;flex-direction:column;min-width:0;line-height:1.15}.irbar b{font-size:15px;font-weight:800;letter-spacing:.02em}.irbar small{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .irpill{flex:none;display:inline-flex;align-items:center;gap:4px;min-height:56px;padding:0 10px;margin-left:auto;border:0;border-radius:12px;background:var(--irx);color:#fff;font-size:15px;font-weight:800;white-space:nowrap}
-.irpill+.x{margin-left:8px}
+.irpill:not(.hide)+.x{margin-left:8px}
+.shh .r1 h2,.shh .r1 .bat{white-space:nowrap}.shh .r1 .bat{min-width:0;overflow:hidden}.irpill{padding:0 8px;font-size:13px;gap:3px}.irpill .irI{width:18px;height:18px}
 .irb{display:inline-flex;align-items:center;gap:3px;flex:none;padding:1px 6px;border-radius:6px;background:var(--irx);color:#fff;font-size:13px;font-weight:800;line-height:1.3;white-space:nowrap}
 .irb .irI{width:14px;height:14px}
 #irxAll,#svIrx{margin-bottom:0}.swr.on.irs .tr{background:var(--irx)}
@@ -711,14 +735,6 @@ details.pu:not(.gr)>summary .qt{flex:none;max-width:100%}
   <div class="bpair" id="bPair"></div>
   <button class="btn wide big hb" id="bSwap"><span>Zamień strony · przytrzymaj</span></button>
  </div>
- <div class="card" id="cTiles">
-  <div class="hd">Apteczki</div>
-  <div class="tgrid" id="tGrid"></div>
-  <!-- R8 (decyzja 3): powyżej limitu 7 celów pozostałe apteczki pod jednym wierszem -->
-  <!-- R9 (decyzja 3): jedna forma zwiniętej listy – wiersz „Apteczki: n ›” z najgorszym problemem w podtytule; ekran: ostrzeżenia z akcjami + wszystkie apteczki -->
-  <details class="pu nav hide" id="sRest"><summary data-t="Apteczki"><span class="qt"><b id="sRestT">Apteczki</b><small id="sRestH"></small></span></summary><div class="card" id="sRestC"><div class="alerts" id="alerts"></div><div class="tgrid" id="tGrid2"></div></div></details>
-  <div class="empty" id="tEmpty">Czekam na apteczki… Pojawią się, gdy mają internet i ten sam klucz grupy.</div>
- </div>
  <!-- R6: rzadsze akcje grupowe na osobnym ekranie („Akcje dla wszystkich ›”) -->
  <details class="pu nav" id="sAct"><summary data-t="Akcje">Akcje<span class="h" id="sActH"></span></summary>
  <div class="card" id="cGAct">
@@ -734,6 +750,18 @@ details.pu:not(.gr)>summary .qt{flex:none;max-width:100%}
   <div class="note hide" id="gActNote"></div>
  </div>
  </details>
+ <!-- R9c (Mati 17:47): Runda = tylko sterowanie grupowe i podsumowanie; jedna apteczka – w zakładce Apteczki. Alerty pod akcjami (pojawienie się nie przesuwa celów wyżej);
+      stuknięcie w alert przełącza na Apteczki i otwiera arkusz tej apteczki -->
+ <div class="card" id="cTiles">
+  <div class="hd">Apteczki</div>
+  <div class="note" id="fSum" style="margin:0 0 12px;font-weight:700;color:var(--tx)"></div>
+  <div class="alerts" id="rAl"></div>
+  <div class="tgrid" id="tGrid"></div>
+  <!-- R8 (decyzja 3): powyżej limitu 7 celów pozostałe apteczki pod jednym wierszem -->
+  <!-- R9 (decyzja 3): jedna forma zwiniętej listy – wiersz „Apteczki: n ›” z najgorszym problemem w podtytule; ekran: ostrzeżenia z akcjami + wszystkie apteczki -->
+  <details class="pu nav hide" id="sRest"><summary data-t="Apteczki"><span class="qt"><b id="sRestT">Apteczki</b><small id="sRestH"></small></span></summary><div class="card" id="sRestC"><div class="alerts" id="alerts"></div><div class="tgrid" id="tGrid2"></div></div></details>
+  <div class="empty" id="tEmpty">Czekam na apteczki… Pojawią się, gdy mają internet i ten sam klucz grupy.</div>
+ </div>
 </section>
 
 <section class="tab hide pk" id="tabG" role="tabpanel" aria-labelledby="tbG">
@@ -909,9 +937,9 @@ details.pu:not(.gr)>summary .qt{flex:none;max-width:100%}
     <div class="card" style="margin-top:12px;padding:0"><button class="swr" id="svIrx" role="switch" aria-checked="false"><span class="swt"><b>IR wyłączone (test)</b><small id="svIrxS"></small></span><span class="tr"><span class="kn"></span></span></button></div>
     <details class="card pu nav" style="margin-top:12px"><summary>Przyciski mocy IR (zasięgu)</summary><div class="in"><div id="svZp"></div></div></details>
     <details class="card pu nav" style="margin-top:12px"><summary>Dźwięk, jasność, blokada</summary><div class="in"><div id="rareOne"></div></div></details>
-    <details class="card pu nav" style="margin-top:12px"><summary>Rytm i rozrzut</summary><div class="in">
-     <div class="q"><div class="ql">Ta apteczka nadaje rytm grupie<span class="v" id="svSyncV"></span></div><div class="chips" id="svSync"></div><div class="note hide" id="svSyncW"></div></div>
-     <div class="q"><div class="ql">Rozrzut wysyłki (± ms)<span class="v" id="svJitV"></span></div><div class="prew"><input id="svJit" type="number" inputmode="numeric" min="0" max="2000" aria-label="Rozrzut w ms"><button class="btn" id="svJitB">Ustaw</button></div></div></div></details>
+    <!-- R9c (Mati 17:39): „Rytm i rozrzut” → „Wspólny takt apteczek” z opisem; rozrzut (jit) usunięty z interfejsu (scenariusze z jit działają jak dotąd) -->
+    <details class="card pu nav" style="margin-top:12px"><summary data-t="Wspólny takt apteczek">Wspólny takt apteczek<span class="h" id="svSyncH"></span></summary><div class="in">
+     <div class="q"><div class="ql">Ta apteczka daje takt grupie<span class="v" id="svSyncV"></span></div><div class="note">Apteczki odradzają w tym samym momencie – takt daje jedna z nich. Wyłączone: każda apteczka w swoim rytmie.</div><div class="chips" id="svSync"></div><div class="note hide" id="svSyncW"></div></div></div></details>
     <details class="card pu nav" style="margin-top:12px"><summary>Bateria i statystyki</summary><div class="in"><div class="kv" id="svStat"></div>
      <label class="lb" for="svCap">Pojemność ogniwa (mAh)</label><div class="prew"><input id="svCap" type="number" inputmode="numeric" min="500" max="50000"><button class="btn" id="svCapB">Ustaw</button></div>
      <label class="lb" for="svVm">Kalibracja: zmierzone napięcie (V)</label><div class="prew"><input id="svVm" type="number" inputmode="decimal" step="0.01" min="2.8" max="4.5" placeholder="np. 3,95"><button class="btn" id="svVmB">Ustaw</button></div>
@@ -1177,18 +1205,19 @@ var PKN={tabR:'Runda',tabG:'Gra',tabA:'Apteczki',tabS:'Serwis',segT:'Teraz',segG
 function puTitle(u){var sm=u&&u.children[0];if(!sm)return '';return (sm.dataset.t||(sm.firstChild&&sm.firstChild.textContent)||'').trim()}
 function puParentT(pk,u){var p=u.parentElement&&u.parentElement.closest('details.pu[open]');return p&&pk.contains(p)?puTitle(p):(PKN[pk.id]||'')}
 function curPk(){return SRV?$('tabS'):$('tab'+TAB)}
-function slotMode(){if(!$('sheet').classList.contains('hide')||vis_($('manAll')))return 'idle';var u=pkDeep(curPk());if(u||SRV)return 'back';
+function slotMode(){if(!$('sheet').classList.contains('hide')||vis_($('manAll')))return 'idle';/* R9c (Mati 17:47): powrót na górze (pasek podekranu „‹ Wstecz” + tytuł, nagłówek „‹ Wstecz” w Serwisie) – pas nad dokiem już tylko dla „Ostatnio” */
  if(tLast&&Date.now()-tLastAt<60000&&innerHeight>=700)return 'last';return 'idle'}
 function backLab(){var pk=curPk(),u=pkDeep(pk);return '‹ Wstecz · '+(u?puParentT(pk,u):PKN['tab'+TAB])}
 function backGo(){var pk=curPk();if(pkDeep(pk))pkBack(pk);else if(SRV)closeSrv()}
 function shBackLab(){var pk=$('seg'+shSeg),u=pkDeep(pk);return u?'‹ Wstecz · '+(shRet&&shSeg==='G'&&u.parentElement&&!u.parentElement.closest('details.pu[open]')?'Teraz':puParentT(pk,u)):''}
-function shFootUpd(){var b=$('shIdle');if($('sheet').classList.contains('hide'))return;var u=pkDeep($('seg'+shSeg)),d=shDev(),t=u?shBackLab():'Zamknij '+(d?d.name:(shName||''));   /* R9c */txt(b,t);if(b.getAttribute('aria-label')!==t)b.setAttribute('aria-label',t)}
+function shFootUpd(){var b=$('shIdle');if($('sheet').classList.contains('hide'))return;var d=shDev(),t='Zamknij '+(d?d.name:(shName||''));   /* R9c (Mati 17:47): stopka zawsze zamyka arkusz; „‹ Wstecz” podekranu na górze */
+ var pkS=$('seg'+shSeg),bb=pkS._pkb&&pkS._pkb.querySelector('.back');if(bb&&pkDeep(pkS)){var bt=shBackLab().replace(/^‹ Wstecz · /,'');var bl='‹ Wstecz'+(bt==='Teraz'?' · Teraz':'');if(bb.textContent!==bl){bb.textContent=bl;bb.setAttribute('aria-label',bl)}}txt(b,t);if(b.getAttribute('aria-label')!==t)b.setAttribute('aria-label',t)}
 function layB(){var t=$('toast'),md=$('manDock'),hn=$('nextHint'),sl=$('tslot'),H=innerHeight,base=H;
  var dk=$('dock'),tb=$('tabs');if(vis_(dk))base=dk.getBoundingClientRect().top;else if(vis_(tb))base=tb.getBoundingClientRect().top;
  var b0=Math.max(0,H-base),mh=vis_(md)?md.offsetHeight:0;md.style.bottom=b0+'px';
  var hh=vis_(hn)?hn.offsetHeight:0;hn.style.bottom=(b0+mh)+'px';
  var inSh=t.parentNode!==document.body,kb=document.body.classList.contains('kb'),tb0=b0+mh+hh;
- sl.style.setProperty('--tsb',tb0+'px');var m=kb?'idle':slotMode();if(m==='last'&&bandHit(H-tb0-TSLOT,H-tb0))m='idle';   /* „Ostatnio” nie przycina celu treści */if(sl.dataset.m!==m)sl.dataset.m=m;cl(sl,'hide',m==='idle');if(m==='back'){var bl=backLab();txt($('tslotB'),bl);if($('tslotB').getAttribute('aria-label')!==bl)$('tslotB').setAttribute('aria-label',bl)}
+ sl.style.setProperty('--tsb',tb0+'px');var m=kb?'idle':slotMode();if(m==='last'&&bandHit(H-tb0-TSLOT,H-tb0))m='idle';   /* „Ostatnio” nie przycina celu treści */if(sl.dataset.m!==m)sl.dataset.m=m;cl(sl,'hide',m==='idle');cl($('bBack'),'hide',!SRV||!!pkDeep($('tabS')));   /* R9c: wyjście z Serwisu w nagłówku (na podekranie – pasek „‹ Wstecz” podekranu) */if(m==='back'){var bl=backLab();txt($('tslotB'),bl);if($('tslotB').getAttribute('aria-label')!==bl)$('tslotB').setAttribute('aria-label',bl)}
  var hd=$('top').getBoundingClientRect().bottom;
  /* R9: okienka czasu i pełna lista ręcznych zawsze tuż nad dokiem – przykrywają siatkę respawnu i pas kciuka (≤ 7 celów, „+ / −” zawsze w widoku) */
  var bt=vis_(tb)?Math.max(0,H-tb.getBoundingClientRect().top):0;
@@ -1199,7 +1228,7 @@ function layB(){var t=$('toast'),md=$('manDock'),hn=$('nextHint'),sl=$('tslot'),
  var pop=[$('tPop'),$('tRun'),$('manAll')].filter(vis_)[0];if(pop)popFit(pop);var pb_=$('popBg');cl(pb_,'hide',!pop);pb_.style.bottom=b0+'px';   /* R9: tło okienka przyciemnione – cele pod spodem nie są widoczne ani klikalne */
  var shBk=inSh&&!!pkDeep($('seg'+shSeg)),bk=m==='back'&&!inSh||shBk,tbv=pop?Math.max(tb0,H-pop.getBoundingClientRect().top+6):tb0;
  /* R9: toast zastępuje pas – na podekranie ma wtedy własny przycisk „‹” (powrót dostępny także w oknie Cofnij 10 s, treść nie jest zasłaniana ani przesuwana) */
- var tB=$('toastB');cl(tB,'hide',!bk);if(bk){var bl2=shBk?shBackLab():backLab();   /* R9c: w arkuszu toast zastępuje stopkę – „‹” wraca jak „‹ Wstecz” stopki (np. do Teraz po zmianie trybu) */if(tB.getAttribute('aria-label')!==bl2)tB.setAttribute('aria-label',bl2)}if(!inSh){t.style.setProperty('--tb',tbv+'px');t.style.setProperty('--tmax',Math.max(120,H-tbv-hd-8)+'px')}else t.style.setProperty('--tmax',Math.round(H*0.5)+'px');   /* rozwinięty toast nie wchodzi pod nagłówek */
+ bk=false;var tB=$('toastB');cl(tB,'hide',!bk);   /* R9c: powrót zawsze na górze – toast bez „‹” */if(bk){var bl2=shBk?shBackLab():backLab();   /* R9c: w arkuszu toast zastępuje stopkę – „‹” wraca jak „‹ Wstecz” stopki (np. do Teraz po zmianie trybu) */if(tB.getAttribute('aria-label')!==bl2)tB.setAttribute('aria-label',bl2)}if(!inSh){t.style.setProperty('--tb',tbv+'px');t.style.setProperty('--tmax',Math.max(120,H-tbv-hd-8)+'px')}else t.style.setProperty('--tmax',Math.round(H*0.5)+'px');   /* rozwinięty toast nie wchodzi pod nagłówek */
  if(t.classList.contains('show'))tMore();shFootUpd();
  document.body.style.setProperty('--resv',(tb0+(kb?0:TSLOT))+'px')}
 /* R9: lista w okienku = całe wiersze (bez częściowo widocznych), maks. 5 wartości przed rundą / 4 w rundzie / 3 rzędy ręcznych – razem z „+ / −” ≤ 7 celów */
@@ -1266,7 +1295,9 @@ function pkCloseAll(root){[].forEach.call((root||document).querySelectorAll('det
 document.addEventListener('toggle',function(e){var u=e.target;if(!u||!u.matches||!u.matches('details.pu'))return;var pk=u.closest('.pk');if(!pk)return;
  if(Date.now()-revealAt>400)armG();
  if(u.open){[].forEach.call(pk.querySelectorAll('details.pu[open]'),function(x){if(x!==u&&!x.contains(u)&&!u.contains(x))x.open=false});if(Date.now()-revealAt>400)try{var r=pk.getBoundingClientRect();if(!u.closest('#sheet')&&r.top<0)scrollTo(0,0);var sb=$('shBody');if(u.closest('#sheet'))sb.scrollTop=0}catch(_){}}
- pkSync(pk);hSync();if(u.open){sr();try{if(document.activeElement===u.children[0]){layB();var fb=u.closest('#sheet')?$('shIdle'):$('tslotB');if(fb.offsetParent)fb.focus()}}catch(_){}}},true);   /* R9: fokus na „‹ Wstecz” w pasie rezerwy (stopce arkusza) */
+ pkSync(pk);hSync();if(u.open&&u.matches('details.q')&&Date.now()-revealAt>400)setTimeout(function(){actInView(u)},0);if(u.open){sr();try{if(document.activeElement===u.children[0]){layB();var fb=pk._pkb&&pk._pkb.querySelector('.back');if(fb&&fb.offsetParent)fb.focus()}}catch(_){}}},true);   /* R9: fokus na „‹ Wstecz” w pasie rezerwy (stopce arkusza) */
+/* R9c (audyt P2-1): po otwarciu listy opcja z ✓ w widoku (nad dokiem / stopką arkusza) */
+function actInView(u){try{var a=u.querySelector('.opt.act');if(!a||!a.offsetParent)return;var r=a.getBoundingClientRect(),sh=!!u.closest('#sheet'),bot=sh?$('shBody').getBoundingClientRect().bottom:($('dock').offsetParent?$('dock').getBoundingClientRect().top:$('tabs').getBoundingClientRect().top)-8,dy=r.bottom-bot+12;if(dy>0){if(sh)$('shBody').scrollTop+=dy;else scrollBy(0,dy)}}catch(_){}}
 /* pokaż element (zakładka, segment arkusza, ekran, jednostka) – używane przez alerty i testy nawigacji */
 var revealAt=0;function reveal(e){if(!e||!e.closest)return;revealAt=Date.now();tapGuard=0;   /* nawigacja programowa (alerty, testy) – bez blokady stuknięć */var sec=e.closest('section.tab');if(sec&&sec.classList.contains('hide')){var k=sec.id.slice(3);if(k==='S')openSrv();else if(/^[RGA]$/.test(k))tab(k)}
  var sg=e.closest('#segT,#segG,#segS');if(sg&&sg.classList.contains('hide')&&shName)shSegSet(sg.id.slice(3));
@@ -1367,7 +1398,7 @@ function sendCfg(T,pf,lab,el,o){o=o||{};if(!net())return warn('Brak połączenia
  track({s0:s0,names:ok.map(function(d){return d.name}),per:per,lab:full,el:el,tail:tail,prob:!!prob,tok:o.tok||null,undo:undo,ulab:ulab,retry:function(n){send('CFG;dst='+n+';'+bodies[n],1)}})}
 /* R9 (decyzja 7): skutek zawsze pierwszy, wyjątki po nim */
 function tFirst(lab,tail){return lab+(tail||'')}
-var ULAB={irx:'IR',mcd:'odstęp przycisku',wm:'tryb',power:'moc IR (zasięg)',pwr:'moc IR (zasięg)',int:'wysyłkę',chg:'ładunki',rad:'radiację',team:'drużynę',fun:'Fun',bri:'jasność',slp:'wygaszanie',beep:'dźwięki',jg:'dżingiel',egg:'easter eggi',lock:'blokadę',sync:'rytm',tkill:'ochronę',tkall:'ochronę',thurt:'ochronę',pwk:'ochronę',tkint:'ochronę',theal:'leczenie',pwh:'leczenie',tammo:'amunicję',pwa:'amunicję'};
+var ULAB={irx:'IR',mcd:'odstęp przycisku',wm:'tryb',power:'moc IR (zasięg)',pwr:'moc IR (zasięg)',int:'wysyłkę',chg:'ładunki',rad:'radiację',team:'drużynę',fun:'Fun',bri:'jasność',slp:'wygaszanie',beep:'dźwięki',jg:'dżingiel',egg:'easter eggi',lock:'blokadę',sync:'wspólny takt',tkill:'ochronę',tkall:'ochronę',thurt:'ochronę',pwk:'ochronę',tkint:'ochronę',theal:'leczenie',pwh:'leczenie',tammo:'amunicję',pwa:'amunicję'};
 /* akcje ACT */
 var ALAB={respawn:'Respawn',ammo:'Amunicja',heal:'Leczenie',healammo:'Leczenie + amunicja',rad:'Radiacja',recharge:'Uzupełnij ładunki',kill:'Strzał ochrony',sleep:'Uśpij',wake:'Obudź',findon:'Znajdź',findoff:'Wyłącz syrenę'};
 var lastAct=M();
@@ -1577,15 +1608,22 @@ function SetUI(box,ctx,kind){var S={c:[]};function add(u){S.c.push(u)}
   var qm=qBox(box,'Tryb gry'),mg=el('div','modes');qm.dataset.k='wm';qm.appendChild(mg);var mb=[];
   /* R9c: wiersz „Tryb gry · Respawn AUTO” – sama nazwa trybu (bez opisu WSD), przy różnych „różne” */
   qm._val=function(){var L=wmT().filter(online);if(!L.length)return '';var c=common('wm',L);return c==null?'różne':(WS[c]||'—')};
-  WS.forEach(function(n,i){var b=el('button','mode opt'+(i===4?' r':''));var bl=el('span','wml');bl.appendChild(el('span',null,n));bl.appendChild(el('small','wmd',WSD[i]));b.appendChild(bl);b.setAttribute('aria-pressed','false');b._n0=n;var sm=el('small','hide');b.appendChild(sm);b._sm=sm;b.dataset.v=i;
+  WS.forEach(function(n,i){if(i===0||i===4)mg.appendChild(el('div','wmg',i?'Inne role':'Respawn'));   /* R9c (audyt P2-4) */
+   var b=el('button','mode opt'+(i===4?' r':''));var bl=el('span','wml');bl.appendChild(el('span',null,n));bl.appendChild(el('small','wmd',WSD[i]));var wh=el('small','who hide');bl.appendChild(wh);b._who=wh;b.appendChild(bl);b.setAttribute('aria-pressed','false');b._n0=n;var sm=el('small','hide');b.appendChild(sm);b._sm=sm;b.dataset.v=i;
    hold(b,ctx.hm,function(){setWm(i,b)},'Runda trwa – przytrzymaj, żeby zmienić tryb');mg.appendChild(b);mb.push(b)});
   if(!ctx.grp){var qn=qm.querySelector('.ql.now');if(qn)qn.classList.add('hide')}   /* R9b: przy jednej apteczce ✓ przy opcji wystarcza */
   var inc=null,eff=el('div','eff hide');   /* R9b (Mati 05.12): baza to też apteczka – zmiana trybu dla wszystkich obejmuje bazy, bez „Także bazy” */
   qm.appendChild(eff);
   function wmT(){var L=T();if(ctx.grp&&inc&&!inc._i.checked)L=L.filter(nb);return L}
-  function setWm(v,b){var L=wmT();if(!L.length)return warn('Brak apteczek');sc(function(d){return [['wm',v]]},'Tryb: '+WS[v],b,{T:L})}
+  function setWm(v,b){var L=wmT();if(!L.length)return warn('Brak apteczek');
+   /* R9c (audyt P2-3): Baza drużyny DLA WSZYSTKICH – drugie stuknięcie w 3 s potwierdza (tylko ta opcja w zakresie grupy) */
+   if(ctx.grp&&v===5&&L.length>1&&!L.every(isBase)){if(!(b._a5>Date.now())){b._a5=Date.now()+3000;cl(b,'arm5',true);var tm=L.map(function(d){return d.tm}).filter(function(x){return x!=null}),one=tm.length===L.length&&tm.every(function(x){return x===tm[0]});
+     var m5='Stuknij jeszcze raz: wszystkie '+L.length+' zostaną bazami'+(one?' '+TNG[tm[0]]:'');txt(b._sm,m5);cl(b._sm,'hide',false);tip(m5,3000);srSay(m5);clearTimeout(b._t5);b._t5=setTimeout(function(){b._a5=0;cl(b,'arm5',false);sr()},3000);return}
+    b._a5=0;cl(b,'arm5',false);clearTimeout(b._t5)}
+   sc(function(d){return [['wm',v]]},'Tryb: '+WS[v],b,{T:L})}
   add(function(dis){var all=T(),L=wmT(),cur=common('wm',L),mx=mixed('wm',L),pr=M();L.forEach(function(d){pr[d.wm]=1});
-   mb.forEach(function(b,i){cl(b,'act',cur===i);cl(b,'some',mx&&!!pr[i]);optP(b);   /* R7: zakres raz – w bloku „Obecnie” (plakietka), nie w każdej opcji */var old=i===5?L.filter(function(d){return !baseOk(d)}):[];cl(b,'dis',dis||(i===5&&old.length&&old.length===L.length));cl(b._sm,'hide',!old.length);txt(b._sm,old.length?'bez '+names(old)+' (fw < 1.0.9)':'')});
+   mb.forEach(function(b,i){cl(b,'act',cur===i);cl(b,'some',mx&&!!pr[i]);optP(b);   /* R7: zakres raz – w bloku „Obecnie” (plakietka), nie w każdej opcji */var old=i===5?L.filter(function(d){return !baseOk(d)}):[];cl(b,'dis',dis||(i===5&&old.length&&old.length===L.length));if(!(b._a5>Date.now())){cl(b._sm,'hide',!old.length);txt(b._sm,old.length?'bez '+names(old)+' (fw < 1.0.9)':'')}
+    var wn=mx&&pr[i]?L.filter(function(d){return d.wm===i}).map(function(d){return d.name}):[];cl(b._who,'hide',!wn.length);txt(b._who,wn.length?wn.join(', '):'')});   /* R9c (audyt P2-4): „VA-03, VA-04” pod opcją */
    txt(qm._v,splitTxt('wm',L,function(v){return WSS[v]||v}));
    if(inc){var B=all.filter(isBase);cl(inc,'hide',!B.length);txt(inc._s,B.length?(inc._i.checked?names(B)+' przestaną być bazami':'bazy '+names(B)+' zostają bez zmian'):'');cl(eff,'hide',!(B.length&&inc._i.checked));txt(eff,B.length?'Uwaga: '+andJoin(B.map(function(d){return d.name}))+' przestaną być bazami.':'')}});
   /* drużyna (tylko jedna baza – dla wszystkich jest tabela wierszy) */
@@ -1632,7 +1670,7 @@ function SetUI(box,ctx,kind){var S={c:[]};function add(u){S.c.push(u)}
   function mcdT(){return T().filter(function(d){return d.wm===1})}
   var mcc=chipRow(qm2,OPT.mcd,'',function(v,b){var L=mcdT();if(!L.length)return warn('Brak apteczek w trybie RĘCZNY');sc(function(d){return d.mcd!=null?[['mcd',v]]:null},v?'Odstęp przycisku '+v+' s':'Odstęp przycisku bez limitu',b,{T:L,skipTxt:'wymaga 1.1.17: '})},ctx);
   var mcn=el('div','note hide');qm2.appendChild(mcn);
-  add(function(dis){var A=mcdT(),L=A.filter(function(d){return d.mcd!=null}),od=A.filter(function(d){return d.mcd==null});cl(qm2,'hide',!L.length);updChipRow(mcc,'mcd',L,dis);
+  add(function(dis){var A=mcdT(),L=A.filter(function(d){return d.mcd!=null}),od=A.filter(function(d){return d.mcd==null});cl(qm2,'hide',!L.length);var bq=qm2.querySelector('.ql.now .badge');if(bq)bq._t='RĘCZNE ('+L.length+'): '+names(L);   /* R9c (audyt P2-6) */updChipRow(mcc,'mcd',L,dis);
    txt(qm2._v,splitTxt('mcd',L,function(v){return v?v+' s':'bez limitu'}));cl(mcn,'hide',!od.length);txt(mcn,od.length?names(od)+' – wymaga 1.1.17':'')});
   /* radiacja */
   var qd=qBox(box2,'Obrażenia radiacji','HP'),dc=chipRow(qd,OPT.rad,'',function(v,b){sc(function(d){return d.wm===4?[['rad',v]]:null},'Radiacja '+v+' HP',b)},ctx);
@@ -1684,11 +1722,28 @@ function SetUI(box,ctx,kind){var S={c:[]};function add(u){S.c.push(u)}
     updChipRow(x.c,x.f,LL,dis||no);[].forEach.call(x.c.children,function(b){b.dataset.why='Brak połączenia'});
     txt(x.q._v,no?'starszy firmware – zaktualizuj':((mixed(x.f,LL)?'różne – wł.: '+names(LL.filter(function(d){return d[x.f]===1})):'')+(od.length&&LL.length?' · bez '+names(od)+' (starszy firmware)':'')))})})}
  /* R6: zakres widoczny także na ekranie wyboru (dla wszystkich) */if(ctx.grp)[].forEach.call(box.querySelectorAll('.ql'),function(l){var bb=el('span','badge all aAll');bb.style.marginLeft='auto';l.appendChild(bb)});
- S.upd=function(){var L=T(),dis=!net()||!L.some(online);S.c.forEach(function(f){try{f(dis)}catch(e){console.error(e)}});if(ctx.grp)[].forEach.call(box.querySelectorAll('.ql.now .badge'),function(b){if(b._sc)txt(b,'Dotyczy '+b._sc)})};return S}
+ S.upd=function(){var L=T(),dis=!net()||!L.some(online);S.c.forEach(function(f){try{f(dis)}catch(e){console.error(e)}});if(ctx.grp)[].forEach.call(box.querySelectorAll('.ql.now .badge'),function(b){if(b._t)txt(b,b._t);else if(b._sc)txt(b,'Dotyczy '+b._sc)})};return S}
 
 var ctxAll={grp:true,list:function(){return onl()},hm:function(){return 0}};   /* R9b (Mati 05.12): rundy zwykle nieużywane (apteczka po włączeniu jest „w rundzie”) – ustawienia zmienia się stuknięciem także w rundzie */
 var ctxOne={grp:false,list:function(){var d=shDev();return d?[d]:[]},hm:function(){return 0}};   /* R9b: jak wyżej */   /* R4b: w rundzie także jedna apteczka – przytrzymanie */
 var setAllUI=SetUI($('setAll'),ctxAll,'game'),rareAllUI=SetUI($('rareAll'),ctxAll,'rare'),setOneUI=SetUI($('setOne'),ctxOne,'game'),rareOneUI=SetUI($('rareOne'),ctxOne,'rare');
+/* R9c (Mati 17:38): IR wyłączone (test) – CFG irx=0|1, HB irx (fw 1.1.19). Pasek w nagłówku, plakietki „IR OFF”, przełączniki w Serwisie. */
+var IRI='<svg class="irI" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h2M10 8.5a5 5 0 0 1 0 7M14 5.5a9 9 0 0 1 0 13M18 3a12.5 12.5 0 0 1 0 18"/><path d="M3 3l18 18"/></svg>';
+function irxL(){return all().filter(function(d){return d.irx===1})}
+function irBadge(host,d,ref){var b=host._irb;if(!b){b=el('span','irb hide');b.innerHTML=IRI+'IR OFF';b.setAttribute('aria-hidden','true');host._irb=b;if(ref)host.insertBefore(b,ref);else host.appendChild(b)}cl(b,'hide',!(d&&d.irx===1))}
+function irGo(){var d=shDev();if(!$('sheet').classList.contains('hide')){if(d&&d.irx===1){shRet=0;pkCloseAll($('segS'));shSegSet('S');var sw=$('svIrx');try{sw.scrollIntoView({block:'center'});sw.focus({preventScroll:true})}catch(_){}armG();return}closeSheet()}
+ openSrv();reveal($('irxAll'));armG();try{$('irxAll').focus({preventScroll:true})}catch(_){}}
+tap($('irBar'),irGo);tap($('shIrx'),irGo);
+function irSend(T,v,b,grp){sendCfg(T,function(d){return d.irx==null?null:[['irx',v]]},v?'IR wyłączone (test)':'IR włączone',b,{grp:grp,skipTxt:'wymaga 1.1.19: '})}
+tap($('irxAll'),function(b){var L=onl(),LL=L.filter(function(d){return d.irx!=null});if(!LL.length)return;var anyOff=LL.some(function(d){return d.irx===1});irSend(L,anyOff?0:1,b,true)});   /* mieszane → włącz IR wszystkim (bezpieczniej) */
+tap($('svIrx'),function(b){var d=shDev();if(!d||d.irx==null)return;irSend([d],d.irx===1?0:1,b,false)});
+function irSw(b,s,L,one){var LL=L.filter(function(d){return d.irx!=null}),no=!LL.length,on=!!LL.length&&LL.every(function(d){return d.irx===1}),mx=!on&&LL.some(function(d){return d.irx===1}),od=L.filter(function(d){return d.irx==null});
+ b.setAttribute('aria-checked',mx?'mixed':(on?'true':'false'));cl(b,'on',on||mx);cl(b,'irs',on||mx);cl(b,'dis',no||!net()||!L.some(online));b.dataset.why=no?'IR wyłączone (test): wymaga firmware 1.1.19':'Brak połączenia';
+ txt(s,no?'wymaga firmware 1.1.19':(on?(one?'IR nie nadaje – stuknij, żeby włączyć':'Wszystkie bez IR – stuknij, żeby włączyć'):(mx?'Bez IR: '+names(LL.filter(function(d){return d.irx===1}))+' – stuknij, żeby włączyć IR wszystkim':'IR nadaje normalnie'))+(od.length&&!no?' · '+shortN(od)+': wymaga 1.1.19':''))}
+function irUpd(){var L=irxL(),on=!!L.length;cl(document.body,'irx',on);cl($('irBar'),'hide',!on);var nm=L.map(function(d){return d.name}).join(', ');txt($('irBarL'),nm);$('irBar').setAttribute('aria-label','IR wyłączone: '+nm+' – przejdź do przełącznika');
+ txt($('irxH'),on?'IR wył.: '+L.length:'');irSw($('irxAll'),$('irxAllS'),onl(),false);
+ var d=shDev(),sh=!$('sheet').classList.contains('hide');cl($('shIrx'),'hide',!(sh&&on));if(sh&&on){var me=d&&d.irx===1;txt($('shIrxT'),me?'IR OFF':'IR OFF: '+L.length);$('shIrx').setAttribute('aria-label',me?'IR wyłączone na '+d.name+' – przejdź do przełącznika':'IR wyłączone: '+nm)}
+ if(sh&&d)irSw($('svIrx'),$('svIrxS'),[d],true)}
 /* Fun */
 function funGrid(box,ctx){var bs=[];FUN.forEach(function(n,i){var b=el('button','mode opt',n);b.setAttribute('aria-pressed','false');b.dataset.v=i;tap(b,function(){sendCfg(ctx.list(),function(){return [['fun',i]]},'Fun: '+n,b,{grp:ctx.grp,tapUndo:true})});box.appendChild(b);bs.push(b)});
  return function(){var L=ctx.list(),cur=common('fun',L),mx=mixed('fun',L);bs.forEach(function(b,i){cl(b,'act',cur===i);cl(b,'some',mx&&L.some(function(d){return d.fun===i}));optP(b)})}}
@@ -1709,7 +1764,8 @@ var hintFn=null,hintSwap=false;hold($('hintGo'),function(){return hintSwap?600:0
 tap($('hintX'),function(){if(hintSwap){swapHint=false;hintOff=true}else hintDis[$('nextHint')._k]=Date.now()+60000;sr()});var hintDis=M();
 /* Apteczki: obudź/uśpij wszystkie */
 tap($('bWakeAll'),function(b){var T=onl().filter(function(d){return d.zz});if(!T.length)return toast('Żadna apteczka nie śpi');sendAct(T,'wake',b,{grp:T.length===onl().length,lab:'Obudź'})});
-hold($('bSleepAll'),1200,function(b){if(running())return warn('Najpierw zakończ rundę.');var T=onl().filter(function(d){return !d.zz&&zzPend(d.name)!==1});if(!T.length)return toast('Wszystkie już śpią');sendAct(T,'sleep',b,{grp:T.length===onl().length,lab:'Uśpij'})},'Przytrzymaj, żeby uśpić wszystkie');
+hold($('bSleepAll'),1200,function(b){if(running()){endRound();setTimeout(function(){sleepAllGo(b)},1600);return}sleepAllGo(b)},'Przytrzymaj, żeby uśpić wszystkie');   /* R9c (audyt P2-5): w grze – „Zakończ grę i uśpij” (przytrzymanie) */
+function sleepAllGo(b){var T=onl().filter(function(d){return !d.zz&&zzPend(d.name)!==1});if(!T.length)return toast('Wszystkie już śpią');sendAct(T,'sleep',b,{grp:T.length===onl().length,lab:'Uśpij'})}
 
 /* ---------- zakładki i Serwis ---------- */
 function tab(t){if(SRV)closeSrv(true);pkCloseAll($('tab'+t));if(TAB!==t)armG();TAB=t;tabSeq++;manAllClose();['R','G','A'].forEach(function(k){cl($('tab'+k),'hide',k!==t);$('tb'+k).setAttribute('aria-selected',k===t?'true':'false')});
@@ -1725,10 +1781,11 @@ var FWL=null;
 function fwCheck(){fetch('../fw/latest.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.f&&/^[0-9a-f]{64}$/.test(j.sha))FWL=j;sr()}).catch(function(){if(!FWL)FWL=false;sr()})}
 fwCheck();setInterval(fwCheck,60000);
 function fwSets(){var r=onl(),need=r.filter(function(d){return d.fw&&vcmp(d.fw,FWL.v)<0});return {can:need.filter(function(d){return fwOk(d,'1.1.9')}),old:need.filter(function(d){return !fwOk(d,'1.1.9')})}}
-hold($('bFw'),1200,function(b){if(running())return warn('Najpierw zakończ rundę.');if(!FWL)return;var c=fwSets().can;if(!c.length)return;c.forEach(function(d){send('OTA;dst='+d.name+';f='+FWL.f+';sha='+FWL.sha);otas[d.name]={st:'wysłano',t:Date.now()}});toast('Aktualizacja → '+names(c)+' (ok. 1 min, restart)');sr()},'Przytrzymaj, żeby zaktualizować');
+hold($('bFw'),1200,function(b){if(!FWL)return;var c=fwSets().can;if(!c.length)return;if(running()){endRound();setTimeout(function(){fwGo(c)},1600);return}fwGo(c)},'Przytrzymaj, żeby zaktualizować');   /* R9c (audyt P2-5): w grze – „Zakończ grę i aktualizuj” */
+function fwGo(c){c.forEach(function(d){send('OTA;dst='+d.name+';f='+FWL.f+';sha='+FWL.sha);otas[d.name]={st:'wysłano',t:Date.now()}});toast('Aktualizacja → '+names(c)+' (ok. 1 min, restart)');sr()}
 function fwUpd(){var b=$('bFw');cl($('bFwRe'),'hide',FWL!==false);if(!FWL){txt($('fwInfo'),FWL===false?'Nie udało się sprawdzić najnowszej wersji (brak internetu?).':'Sprawdzam najnowszą wersję…');cl(b,'hide',true);return}
  var S_=fwSets(),run=running();txt($('fwInfo'),'Najnowsza: '+FWL.v+(FWL.d?' ('+FWL.d+')':'')+(S_.can.length?' · do aktualizacji: '+names(S_.can):(S_.old.length?'':' · wszystkie aktualne'))+(S_.old.length?' · tylko przez panel apteczki (fw < 1.1.9): '+names(S_.old):''));
- cl(b,'hide',!S_.can.length);cl(b,'dis',run);txt($('bFwT'),run?'Najpierw zakończ rundę':'Aktualizuj '+(S_.can.length>1?'('+S_.can.length+')':S_.can.length?S_.can[0].name:'')+' · przytrzymaj');
+ cl(b,'hide',!S_.can.length);cl(b,'dis',false);txt($('bFwT'),(run?'Zakończ grę i aktualizuj ':'Aktualizuj ')+(S_.can.length>1?'('+S_.can.length+')':S_.can.length?S_.can[0].name:'')+' · przytrzymaj');
  var st=Object.keys(otas).filter(function(n){return Date.now()-otas[n].t<600000}).map(function(n){var o=otas[n];var dd=devs[n];if(dd&&FWL&&vcmp(dd.fw,FWL.v)>=0&&o.st!=='err')return n+': '+dd.fw+' ✓';return n+': '+(o.st==='dl'?'pobieranie '+(o.p||0)+' %':o.st==='ok'?'OK – restart':o.st==='err'?'BŁĄD – '+(o.e||''):o.st)});txt($('fwSt'),st.join('\n'))}
 tap($('bFwRe'),function(){FWL=null;fwCheck();sr()});
 
@@ -1783,7 +1840,7 @@ tap($('shJoin'),function(b){var d=shDev();if(d)joinRound(d,b)});
 /* R8 (decyzja 3): czuwanie przełączane w arkuszu – przełącznik z wyraźnym stanem; „w toku” = stan docelowy, kolejne stuknięcie nie wysyła drugiego polecenia */
 hold($('shZz'),function(){var d=shDev();return d&&!d.zz&&zzPend(d.name)==null&&inRound(d)?600:0},function(b){var d=shDev();if(!d)return;if(zzPend(d.name)!=null)return tip('Czekam na potwierdzenie '+d.name+'…',2000);if(zzLk[d.name]>Date.now())return;zzLk[d.name]=Date.now()+800;   /* R9 (decyzja 8): blokada osobno dla każdej apteczki */   /* podwójne stuknięcie (potwierdzenie przyszło szybciej niż drugie stuknięcie) nie odwraca zmiany */sendAct([d],d.zz?'wake':'sleep',b);sheetUpd()},'Runda trwa – przytrzymaj, żeby uśpić grającą apteczkę');
 tap($('shRm'),function(){if(shName)fleetRemove(shName)});var zzLk=M();
-tap($('shIdle'),function(){var pk=$('seg'+shSeg);if(pkDeep(pk))pkBack(pk);else closeSheet()});
+tap($('shIdle'),function(){closeSheet()});   /* R9c: stopka zawsze zamyka */
 /* Serwis apteczki (ADM, fw 1.1.14+) */
 /* PIN serwisowy: każde ADM poza info/log ma k=<PIN apteczki>; pytamy raz (okienko), pamiętamy w localStorage */
 function pinKey(d){return 'spin_'+(d.mac||d.name)}
@@ -1826,17 +1883,16 @@ tap($('svPinB'),function(){var d=shDev(),v=$('svPin').value.trim(),box=$('svPinA
  var y=el('button','btn','Ustaw'),n=el('button','btn','Anuluj');a.appendChild(y);a.appendChild(n);box.appendChild(a);tap(y,function(){box.innerHTML='';newPin=v;adm(d,'a=pin;v='+v,'Nowy PIN');$('svPin').value=''});tap(n,function(){box.innerHTML=''})});
 tap($('svCapB'),function(){var d=shDev(),v=parseInt($('svCap').value,10);if(!(v>=500&&v<=50000))return warn('Pojemność: 500–50000 mAh');adm(d,'a=cap;v='+v,'Pojemność '+v+' mAh')});
 tap($('svVmB'),function(){var d=shDev(),v=parseFloat(String($('svVm').value).replace(',','.'));if(!(v>2.8&&v<4.5))return warn('Napięcie: 2,8–4,5 V (zmierz miernikiem)');sendCfg([d],function(){return [['vmeas',v.toFixed(3)]]},'Kalibracja baterii '+v.toFixed(2)+' V',null,{undo:false});$('svVm').value=''});
-tap($('svJitB'),function(){var d=shDev(),v=parseInt($('svJit').value,10);if(!(v>=0&&v<=2000))return warn('Rozrzut: 0–2000 ms');sendCfg([d],function(){return [['jit',v]]},'Rozrzut ±'+v+' ms',null,{undo:false});if(infos[d.name])infos[d.name].jit=v;$('svJit').value=''});
 tap($('svWbB'),function(){var d=shDev(),v=['svWr','svWg','svWb'].map(function(i){return parseInt($(i).value,10)});if(v.some(function(x){return !(x>=60&&x<=255)}))return warn('Balans bieli: 60–255');sendCfg([d],function(){return [['wbr',v[0]],['wbg',v[1]],['wbb',v[2]]]},'Balans bieli '+v.join(', '),null,{undo:false});if(infos[d.name])infos[d.name].wb=v});
 tap($('svLogB'),function(){var d=shDev();if(adm(d,'a=log','Log')){dlogs[d.name]={p:[],end:false};cl($('svLog'),'hide',false);txt($('svLog'),'Pobieram…')}});
 hold($('svRb'),1200,function(){var d=shDev();if(d)adm(d,'a=reboot','Restart')},'Przytrzymaj, żeby zrestartować');
-var syncC=chipRow($('svSync'),OPT.onoff,'',function(v,b){var d=shDev();sendCfg([d],function(){return [['sync',v]]},v?'Rytm grupy: '+d.name:'Rytm grupy wył.',b)},ctxOne);
+var syncC=chipRow($('svSync'),[[1,'Daje takt'],[0,'Wył. – każda w swoim rytmie']],'',function(v,b){var d=shDev();sendCfg([d],function(){return [['sync',v]]},v?'Wspólny takt: daje '+d.name:'Wspólny takt wył. – '+d.name+' w swoim rytmie',b)},ctxOne);   /* R9c */
 function svStep(k){var A=all();if(!A.length)return;var d=shDev(),i=d?A.findIndex(function(x){return x.name===d.name}):-1;var n=A[(i+k+A.length)%A.length];openSheet(n.name,'S')}
 tap($('svPrev'),function(){svStep(-1)});tap($('svNext'),function(){svStep(1)});
 /* strojenie przycisków zasięgu na żywo: zp + od razu ta moc */
 var zpTun=[];ZPN.forEach(function(n,i){var q=qBox($('svZp'),n),s=slider(q,ctxOne,function(v,c){var d=shDev(),I=d&&infos[d.name];if(!I||!I.zp)return warn('Brak danych o przyciskach – odśwież');var z=I.zp.slice();z[i]=v;
   sendCfg([d],function(){return [['zp',z.join(',')]].concat(isBase(d)?[['pwr',v],['pwh',v],['pwa',v]]:[['power',v]])},n+' = '+v+' % (ustawione teraz)',c,{undo:false});I.zp=z});zpTun.push(s)});
-function resetSv(){['svName','svSs','svPs','svPin','svCap','svVm','svJit','svWr','svWg','svWb'].forEach(function(i){$(i)._for=null});$('svPinAsk').innerHTML='';txt($('svNameN'),'');cl($('svLog'),'hide',true)}
+function resetSv(){['svName','svSs','svPs','svPin','svCap','svVm','svWr','svWg','svWb'].forEach(function(i){$(i)._for=null});$('svPinAsk').innerHTML='';txt($('svNameN'),'');cl($('svLog'),'hide',true)}
 function fill(id,v,key){var e=$(id);if(document.activeElement===e)return;if(e._for!==key){e._for=key;e.value=v==null?'':v}}
 /* kopiowanie ustawień jednej apteczki na wszystkie */
 var CPK=[['cpA','Tryb',[['wm','wm']]],['cpP','Moc IR (zasięg)',[['power','power']]],['cpB','Wysyłka co',[['int','int']]],['cpC','Ładunki, radiacja, odstęp przycisku',[['chg','chm'],['rad','rad'],['mcd','mcd']]],   /* R9b: mcd (fw 1.1.17) */
@@ -1889,8 +1945,8 @@ function sheetUpd(){var d=shDev(),s=$('sheet');if(!d||s.classList.contains('hide
    if(used>=5)wb.appendChild(el('div','note','5/5 sieci – usuń jedną, żeby dodać nową.'))}}
   txt($('svPinN'),I?(I.pin===1?'domyślny – zmień!':'własny'):'');$('svPinN').style.color=I&&I.pin===1?'var(--warnT)':'';
   zpTun.forEach(function(s,i){var z=I&&I.zp;if(!s._drag&&document.activeElement!==s._r){if(z){s._r.value=z[i];txt(s._b,z[i]+' %')}else txt(s._b,'—')}cl(s,'dis',!z||dis);s._r.disabled=!z||dis});
-  rareOneUI.upd();updChipRow(syncC,'sync',[d],dis);var sy=all().filter(function(x){return x.sync===1&&x.name!==d.name});cl($('svSyncW'),'hide',!sy.length);txt($('svSyncW'),sy.length?'Rytm nadaje już '+names(sy)+' – dwie apteczki z rytmem dublują respawn.':'');
-  txt($('svJitV'),I&&I.jit!=null?'teraz ±'+I.jit+' ms':'');fill('svCap',I?I.cap:'',d.name+(I?I.t:''));
+  rareOneUI.upd();updChipRow(syncC,'sync',[d],dis);var sy=all().filter(function(x){return x.sync===1&&x.name!==d.name});cl($('svSyncW'),'hide',!sy.length);txt($('svSyncW'),sy.length?'Takt daje już '+names(sy)+' – dwie apteczki dające takt dublują respawn.':'');txt($('svSyncH'),d.sync===1?'ta apteczka daje takt':(sy.length?'takt daje '+names(sy):'każda apteczka w swoim rytmie'));   /* R9c */
+  fill('svCap',I?I.cap:'',d.name+(I?I.t:''));
   if(I&&I.wb){fill('svWr',I.wb[0],d.name+'r'+I.t);fill('svWg',I.wb[1],d.name+'g'+I.t);fill('svWb',I.wb[2],d.name+'b'+I.t)}
   var sk=I?[['Napięcie',(I.vb/1000).toFixed(2).replace('.',',')+' V'],['Respawnów',V(I.tr)],['Rund',V(I.tro)],['Uruchomień',V(I.tb)],['Czas pracy',I.trs!=null?Math.round(I.trs/3600)+' h':'—'],['IR',V(I.irm,' mAh')],['Ogniwo',V(I.cap,' mAh')],['Ładowanie',I.chg?'tak':'nie']]:[['Dane','—']];
   var sb=$('svStat'),skk=sk.map(function(x){return x.join(':')}).join('|');if(sb._k!==skk){sb._k=skk;sb.innerHTML='';sk.forEach(function(x){sb.appendChild(el('span',null,x[0]));sb.appendChild(el('span',null,x[1]))})}
@@ -1901,6 +1957,14 @@ function sheetUpd(){var d=shDev(),s=$('sheet');if(!d||s.classList.contains('hide
 /* ---------- render: tylko aktualizacja tekstów i klas; elementy tworzone raz (klucz = nazwa) ---------- */
 var tiles=M(),gRows=M(),fRows=M(),mBtns=M();
 function order(box,els,after){var prev=after||null;els.forEach(function(e){var want=prev?prev.nextSibling:box.firstChild;if(want!==e)box.insertBefore(e,want);prev=e})}
+/* R9c (Mati 17:47): Runda – podsumowanie floty (bez celów) i alerty; alert apteczki = wiersz „›” → zakładka Apteczki + arkusz tej apteczki.
+   Maks. 4 wiersze + „+N – Apteczki ›” (≤ 7 celów z „Akcje ›”, „Zamień strony” i pasem kciuka). */
+function goDev(n){tab('A');if(devs[n])openSheet(n,'T')}
+function wDev(w){var m=/^(fd|rb|zl|off|nr|pd|rs|b|ir)(.+)$/.exec(w.k);return m&&devs[m[2]]?m[2]:null}
+function rAlUpd(A,on,W,run){var zz=on.filter(function(d){return d.zz}).length,man=on.filter(function(d){return d.wm===1}).length,bs=on.filter(isBase).length,pl=on.filter(function(d){return d.run}).length;
+ txt($('fSum'),!A.length?'':(on.length+' z '+A.length+' online'+(run?' · gra '+pl:'')+(zz?' · śpi '+zz:'')+(man?' · RĘCZNE '+man:'')+(bs?' · bazy '+bs:'')));
+ var L=W.filter(function(w){return w.k!=='none'}).map(function(w){var n=wDev(w);return n?{k:'r'+w.k,c:w.c,t:w.t,row:function(){goDev(n)}}:w}),MX=4,R=L.slice(0,MX);
+ if(L.length>MX)R.push({k:'rmore',c:L[MX].c,t:'+'+(L.length-MX)+' – zobacz w Apteczkach',row:function(){tab('A')}});syncAl($('rAl'),R)}
 function syncAl(box,W){var m=box._m||(box._m=M()),seen=M(),els=[];
  W.forEach(function(w){var e=m[w.k];if(e&&!!e._row!==!!w.row){e.remove();delete m[w.k];e=null}
   if(!e){e=el(w.row?'button':'div','al');e._row=!!w.row;e.appendChild(el('span','sy'));e.appendChild(el('span','t'));if(w.row){tap(e,function(){if(e._f)e._f(e)})}else if(w.b){var b=el('button','btn',w.b[0]);tap(b,function(){if(e._f)e._f(b)});e.appendChild(b);e._b=b}m[w.k]=e}
@@ -1924,7 +1988,7 @@ function render(){rq=0;var A=all(),on=A.filter(online),off=A.filter(function(d){
  if(bs==='off'){txt($('bannerT'),broker==='wait'?'Łączę z serwerem…':'Brak połączenia – polecenia nie dojdą');txt($('bannerS'),stale?'Stan sprzed '+secTxt((Date.now()-discAt)/1000)+'. Zegar rundy szacowany.':'')}
  else if(bs==='arena'){txt($('bannerT'),'Arena bez internetu. Apteczki grają dalej.');txt($('bannerS'),'Sterowanie awaryjne: Wi-Fi areny → panel apteczki (Serwis → Sterowanie bez internetu).')}
  else if(bs==='nowa'){txt($('bannerT'),'Nowa wersja panelu – stuknij tutaj, żeby odświeżyć');txt($('bannerS'),'')}
- document.querySelectorAll('.aAll').forEach(function(e){txt(e,badgeTxt())});
+ document.querySelectorAll('.aAll').forEach(function(e){txt(e,badgeTxt())});irUpd();
  (function(){var o=onl().length,a=all().length;txt($('allHdT'),'Dla wszystkich apteczek'+(a>o?' online ('+o+' z '+a+')':' ('+o+')'))})();   /* R9c: nagłówek ustawień na górze zakładki Gra – zakres z liczbą */
  /* dok */
  var now=Date.now();if(startPend&&(realRun||now-startPend>7000))startPend=0;if(endPend&&(!realRun||now-endPend>7000))endPend=0;
@@ -1948,7 +2012,8 @@ function render(){rq=0;var A=all(),on=A.filter(online),off=A.filter(function(d){
  var W=[];on.filter(sirenOn).forEach(function(d){if(!sirenAt[d.name])sirenAt[d.name]=Date.now();W.push({k:'fd'+d.name,c:'crit',p:Date.now()-sirenAt[d.name]>30000?0:2,t:'Syrena '+d.name,b:['Wyłącz syrenę',function(b){sendAct([devs[d.name]],'findoff',b)}]})});Object.keys(sirenAt).forEach(function(n){if(!devs[n]||!online(devs[n])||!sirenOn(devs[n]))delete sirenAt[n]});
  off.forEach(function(d){if(restarting(d))W.push({k:'rb'+d.name,c:'info',t:d.name+' restartuje się – wróci za chwilę'});else if(sleepLost(d))W.push({k:'zl'+d.name,c:'warn',t:'Uśpiona '+d.name+' · brak sygnału '+secTxt((Date.now()-d.t)/1000)});   /* R9b: bursztyn, bez przycisku – nie do pasa kciuka ani paska krytycznego */else W.push({k:'off'+d.name,c:'crit',p:1,t:'Zniknęła '+d.name+' · brak sygnału '+secTxt((Date.now()-d.t)/1000),b:['Pokaż '+d.name,function(){openSheet(d.name,'T')}]})});
  /* R7: bez alertu baterii na Rundzie – ten sam stan widać w wierszu apteczki (ikona baterii, kolor); poza Rundą zostaje w pasku krytycznym */
- if(TAB!=='R'||SRV)on.filter(function(d){return d.batt!=null&&d.batt<30}).forEach(function(d){W.push({k:'b'+d.name,c:d.batt<15?'crit':'warn',t:'Bateria '+d.name+' '+d.batt+' %'})});
+ A.filter(function(d){return d.irx===1}).forEach(function(d){W.push({k:'ir'+d.name,c:'info',t:'IR wyłączone '+d.name})});   /* R9c */
+ on.filter(function(d){return d.batt!=null&&d.batt<30}).forEach(function(d){W.push({k:'b'+d.name,c:d.batt<15?'crit':'warn',t:'Bateria '+d.name+' '+d.batt+' %'})});
  var bt=M();on.filter(function(d){return isBase(d)&&d.tm!=null}).forEach(function(d){(bt[d.tm]=bt[d.tm]||[]).push(d)});
  Object.keys(bt).forEach(function(t){var L=bt[t];if(L.length>1)W.push({k:'dup'+t,c:'crit',t:(L.length===2?'Dwie bazy ':'Bazy ')+TNG[t]+': '+names(L),b:['Napraw',function(b){fixDup(+t,b)}]})});
  if(run)on.filter(function(d){return !inRound(d)}).forEach(function(d){W.push({k:'nr'+d.name,c:'warn',t:d.name+(d.zz?' śpi – ':' ')+'poza rundą'+(joinCan(d)?'':(fwOk(d,'1.1.14')?' · stary firmware w grupie – dołączy przy następnym STARCIE':' · dołączy przy następnym STARCIE')),b:fwOk(d,'1.1.14')?['Dołącz '+d.name,function(b){joinRound(devs[d.name],b)}]:null})});
@@ -1966,19 +2031,19 @@ function render(){rq=0;var A=all(),on=A.filter(online),off=A.filter(function(d){
  /* R9 (decyzja 3): alerty na Rundzie nie wchodzą do listy (nic nie przesuwa się pod palcem) – pierwszy z akcją idzie do pasa kciuka (dolny stos), reszta na ekran „Apteczki: n ›”,
     a najgorszy problem jest podtytułem tego wiersza; poza Rundą krytyczne – w pasku pod nagłówkiem */
  var subOpen=!!pkDeep(curPk()),pkR=TAB==='R'&&!SRV&&$('tabR').classList.contains('picking');
- var hb0=W.filter(function(w){return w.b&&(w.c==='crit'||/^nr/.test(w.k))&&!(hintDis[w.k]>Date.now())})[0],WL=W.filter(function(w){return w!==hb0||SRV||pkR}),WV=WL.filter(function(w){return w.b}).concat(WL.filter(function(w){return !w.b}));   /* na ekranie listy pas kciuka jest schowany – jego alert też na liście */
+ var hb0=null,WL=W.filter(function(w){return w!==hb0||SRV||pkR}),WV=WL.filter(function(w){return w.b}).concat(WL.filter(function(w){return !w.b}));   /* na ekranie listy pas kciuka jest schowany – jego alert też na liście */
  syncAl($('alerts'),WV);
  /* R4c: pas kciuka – pierwszy alert z akcją (krytyczny, potem Dołącz), inaczej podpowiedź zamiany stron po KOŃCU */
- var hb=W.filter(function(w){return w.b&&(w.c==='crit'||/^nr/.test(w.k))&&!(hintDis[w.k]>Date.now())})[0],hs=!hb&&swapHint&&!run&&on.some(isBase)&&TAB==='R'&&!SRV&&on.some(function(d){return !d.zz}),hv=(!!hb||hs)&&!SRV&&!subOpen,   /* R9: na podekranach pas kciuka schowany (≤ 7 celów; wraca po „Wstecz”) */hn=$('nextHint');   /* R7: „Zamienić strony?” tylko w Rundzie, między KOŃCEM a STARTEM, nie gdy wszystkie śpią */
+ var hb=null,hs=!hb&&swapHint&&!run&&on.some(isBase)&&TAB==='R'&&!SRV&&on.some(function(d){return !d.zz}),hv=(!!hb||hs)&&!SRV&&!subOpen,   /* R9: na podekranach pas kciuka schowany (≤ 7 celów; wraca po „Wstecz”) */hn=$('nextHint');   /* R7: „Zamienić strony?” tylko w Rundzie, między KOŃCEM a STARTEM, nie gdy wszystkie śpią */
  hintSwap=hs;hintFn=hb?hb.b[1]:null;hn._k=hb?hb.k:'swap';cl(hn,'hide',!hv);cl(hn,'crit',!!hb&&hb.c==='crit');cl(hn,'warn',!!hb&&hb.c!=='crit');document.body.classList.toggle('hasHint',hv);if(hv)document.body.style.setProperty('--hintH',hn.offsetHeight+'px');
  if(hv){txtN($('hintT'),hb?hb.t:'Zamienić strony?');txt($('hintGoT'),hb?hb.b[0]:'Zamień · przytrzymaj')}cl($('bSwap'),'hide',hs&&hv);   /* bez dubla: gdy pas kciuka proponuje zamianę, przycisku w treści nie ma */
  /* R9: na podekranie pasek krytyczny to jedna linia bez przycisków, nałożona na pasek tytułu (nic nie przesuwa się w treści, 0 celów); na ekranie głównym maks. 1 alert z akcją */
  var cw=W.filter(function(w){return w.c==='crit'&&!/^b/.test(w.k)});document.body.classList.toggle('subo',subOpen);
- syncAl($('critBar'),subOpen?(pkR&&$('sRest').open||!cw.length?[]:[{k:'cs',c:'crit',t:cw.map(function(w){return w.t.replace(/ · brak sygnału.*$/,'')}).join(' · ')}]):((TAB==='R'&&!SRV)?[]:cw.filter(function(w){return !(hv&&hb&&w.k===hb.k)}).slice(0,1)));   /* R8: alert z pasa kciuka nie powtarza się w pasku krytycznym (Gra, Apteczki) */   /* R4b: krytyczne alerty na każdej zakładce */
+ syncAl($('critBar'),subOpen?[]:   /* R9c: na podekranie pasek tytułu ma „‹ Wstecz” – pasek krytyczny go nie przykrywa */((TAB==='R'&&!SRV)?[]:cw.filter(function(w){return !(hv&&hb&&w.k===hb.k)}).slice(0,1)));   /* R8: alert z pasa kciuka nie powtarza się w pasku krytycznym (Gra, Apteczki) */   /* R4b: krytyczne alerty na każdej zakładce */
  /* respawn ręczny */
  /* R7: respawn ręczny w stałym miejscu – pas nad dokiem (strefa kciuka) na zakładce Runda; pas kciuka i toast leżą NAD nim, więc nie zmienia pozycji pod palcem */
  /* R8 (decyzja 1): stała siatka 2 kolumny (≥ 165×64, odstęp 12), kolejność po nazwie, bez przewijania w poziomie; powyżej 4 ręcznych – 4 pierwsze + „Pozostałe ręczne (n) ›” (ekran z pełną listą) */
- var MAN=A.filter(function(d){return d.wm===1}),strip=!!MAN.length&&run&&TAB==='R'&&!SRV&&!pkR,M4=MAN.length>4?MAN.slice(0,4):MAN;cl($('cMan'),'hide',true);cl($('manDock'),'n1',MAN.length===1);cl($('manDock'),'n3',false);
+ var MAN=A.filter(function(d){return d.wm===1}),strip=false,   /* R9c: respawn jednej apteczki tylko w zakładce Apteczki */M4=MAN.length>4?MAN.slice(0,4):MAN;cl($('cMan'),'hide',true);cl($('manDock'),'n1',MAN.length===1);cl($('manDock'),'n3',false);
  var mg=$('manGrid'),mh=$('manDock');if(mg.parentNode!==mh)mh.appendChild(mg);cl($('manDock'),'hide',!strip);document.body.classList.toggle('hasMan',strip);
  if(!strip||MAN.length<=4)manAllClose();
  MAN.forEach(function(d){manUpd(manMk(d,mBtns),d,nt);manUpd(manMk(d,mBtnsA),d,nt)});
@@ -1995,23 +2060,23 @@ function render(){rq=0;var A=all(),on=A.filter(online),off=A.filter(function(d){
  tabROrder(run);
  cl($('tEmpty'),'hide',A.length>0);
  A.forEach(function(d){var e=tiles[d.name];if(!e){e=el('button','tl');e.innerHTML='<span class="a"><span class="pl"></span><span class="n"></span><span class="tpw"></span></span><span class="s2"><span class="s"></span><span class="b"></span></span>';e._pl=e.querySelector('.pl');var n=d.name;tap(e,function(){openSheet(n,'T')});tiles[d.name]=e}
-  plSet(e._pl,d);
+  plSet(e._pl,d);irBadge(e.querySelector('.a'),d);   /* R9c */
   var s=devState(d),o=online(d);txt(e.querySelector('.n'),d.name);var tw=e.querySelector('.tpw'),tk=isBase(d)?String(d.tm):'';if(tw._k!==tk){tw._k=tk;tw.innerHTML='';if(isBase(d)&&d.tm!=null)tw.appendChild(tpill(d.tm,1))}
   var b=e.querySelector('.b');txt(b,V(d.batt,' %'));b.setAttribute('aria-label','bateria '+V(d.batt,' %'));b.style.color=o&&d.batt!=null?bcol(d.batt):'var(--mut)';
   var sub=e.querySelector('.s'),st=s.c==='off'?s.s:(s.c==='crit'?s.w.toLowerCase():(s.c==='sl'?s.w.toLowerCase():(isBase(d)?'BAZA':(WSS3[d.wm]||modeTxt(d)))));txt(sub,st);sub.style.color=s.c==='off'||s.c==='crit'?'var(--critT)':'';   /* R6: jedna informacja; bateria osobno po prawej (kolor tylko przy ostrzeżeniu), szczegóły w arkuszu */cl(e,'off',!o);e.setAttribute('aria-label',d.name+', '+modeTxt(d)+', '+s.s)});
  /* R9 (decyzja 3): budżet 7 celów Rundy z rezerwą i histerezą. Rezerwa: siatka respawnu (w rundzie), pas kciuka (zawsze 1), wiersz „Apteczki: n ›” (zawsze 1), „Akcje ›”, „Zamień strony” (STOP).
     Pojawienie się alertu niczego nie zmienia w treści (alert idzie do pasa kciuka albo na ekran listy). Liczba wierszy apteczek w trakcie rundy nie zmienia się sama, póki lista jest w widoku –
     przelicza się po wejściu na zakładkę, po powrocie z podekranu, po STARCIE/KOŃCU albo gdy lista jest poza widokiem. Gdy siatka ma 5 celów, „Akcje ›” przechodzą na ekran listy. */
- var gridN=run&&MAN.length?Math.min(MAN.length,4)+(MAN.length>4?1:0):0,akIn=gridN+3>7,swapN=!run&&B.length&&!allZz?1:0,room=Math.max(0,7-gridN-1-1-(akIn?0:1)-swapN),Kc=Math.min(A.length,room);
+ var gridN=0,akIn=false,   /* R9c: bez siatki i kafli na Rundzie */swapN=!run&&B.length&&!allZz?1:0,room=Math.max(0,7-gridN-1-1-(akIn?0:1)-swapN),Kc=Math.min(A.length,room);
  var sR=$('sRest'),ct=$('cTiles').getBoundingClientRect(),tv=TAB==='R'&&!SRV&&!pkR&&$('sheet').classList.contains('hide')&&ct.bottom>0&&ct.top<innerHeight,kKey=(run?'r'+startAt:'s')+'|'+tabSeq;
- var K=kSt.key===kKey&&run&&tv&&kSt.K!=null?Math.min(kSt.K,A.length):Kc;kSt={key:kKey,K:K};
+ var K=0;kSt={key:kKey,K:K};   /* R9c */
  var rowSh=K<A.length||WV.length>0||akIn;
  if(sR.open){order($('tGrid'),[]);order($('tGrid2'),A.map(function(d){return tiles[d.name]}))}else{order($('tGrid'),A.slice(0,K).map(function(d){return tiles[d.name]}));order($('tGrid2'),A.slice(K).map(function(d){return tiles[d.name]}))}
- var sA=$('sAct'),rc=$('sRestC');if(!sA.open&&!sR.open){if(akIn&&sA.parentNode!==rc)rc.insertBefore(sA,rc.firstChild);else if(!akIn&&sA.parentNode!==$('tabR'))$('tabR').insertBefore(sA,$('tabR')._pkb2||null)}
+ var sA=$('sAct'),rc=$('sRestC');if(!sA.open&&!sR.open){if(akIn&&sA.parentNode!==rc)rc.insertBefore(sA,rc.firstChild);else if(!akIn&&sA.parentNode!==$('tabR'))$('tabR').insertBefore(sA,$('cTiles'))}
  /* jedna forma: „Apteczki: n ›” + najgorszy problem w podtytule (ostrzeżenie z ekranu listy, inaczej najgorszy stan apteczki) */
  var wd=A.slice().sort(function(a,b){return probRank(a)-probRank(b)})[0],ws=wd&&probRank(wd)<9?devState(wd):null,sub=WV.length?WV[0].t+(WV.length>1?' · +'+(WV.length-1):''):(ws?wd.name+' · '+ws.s:(on.length===A.length?'wszystkie online':on.length+' z '+A.length+' online')),sc_=WV.length?WV[0].c:(ws?ws.c:'');
  cl(sR,'hide',!rowSh||!A.length);txt($('sRestT'),'Apteczki: '+A.length);txtN($('sRestH'),sub);$('sRestH').className=sc_==='crit'||sc_==='off'?'c':(sc_==='warn'?'w':'');sR.children[0].setAttribute('aria-label','Apteczki: '+A.length+' – '+sub+(akIn?' · akcje dla wszystkich':''));
- cl($('cTiles').querySelector('.hd'),'hide',rowSh||!K);if(!rowSh&&sR.open){sR.open=false;pkSync($('tabR'))}
+ cl($('cTiles').querySelector('.hd'),'hide',false);rAlUpd(A,on,W,run);   /* R9c */if(!rowSh&&sR.open){sR.open=false;pkSync($('tabR'))}
  var dis0=!nt||!on.length,why=!nt?'Brak połączenia':(!on.length?'Brak apteczek online':'Działa w trakcie rundy');
  [$('bRespAll'),$('bKillAll'),$('bRestart')].concat([].slice.call(document.querySelectorAll('#dMore [data-a]'))).forEach(function(b){var a=b.dataset.a,no=a&&!on.some(function(d){return actFor(a,d)});
   cl(b,'dis',dis0||(!run&&a!=='recharge')||no);b.dataset.why=no?'Żadna apteczka nie ma trybu, którego to dotyczy':why});
@@ -2030,7 +2095,7 @@ function render(){rq=0;var A=all(),on=A.filter(online),off=A.filter(function(d){
  /* R7: ekran otwarty w widocznym kontenerze – nowe rodzeństwo (np. nowa apteczka) też schowane; ekran, którego jednostkę render ukrył, zamykamy */
  var shO=!$('sheet').classList.contains('hide');[SRV?$('tabS'):$('tab'+TAB)].concat(shO?[$('seg'+shSeg)]:[]).forEach(function(pk){var u=pkDeep(pk);if(!u)return;if(u.closest('.hide')){u.open=false}pkSync(pk)});
  layB();hSync()}
-function tabROrder(run){var t=$('cTiles'),bs=$('cBases'),ga=$('cGAct');if(run){if(t.nextElementSibling!==bs)t.after(bs)}else{if(bs.nextElementSibling!==t)bs.after(t)}if(bs.nextElementSibling!==ga&&t.nextElementSibling!==ga){}}
+function tabROrder(run){var t=$('cTiles'),bs=$('cBases'),sa=$('sAct');if(sa.open)return;if(bs.nextElementSibling!==sa)bs.after(sa);if(sa.nextElementSibling!==t)sa.after(t)}   /* R9c: bazy, Akcje ›, potem podsumowanie i alerty (nowy alert niczego nie przesuwa) */
 var mBtnsA=M();
 function manMk(d,S){var b=S[d.name];if(b)return b;b=el('button','btn mb');var sp=el('span');b._pl=el('span','pl');sp.appendChild(b._pl);sp.appendChild(el('span'));b.appendChild(sp);b.appendChild(el('small'));b._n=d.name;tap(b,function(){manTap(b)});S[d.name]=b;return b}
 function manUpd(b,d,nt){var o=online(d),empty=d.chm>0&&d.chl===0,lo=innerHeight<700;plSet(b._pl,d);txt(b.children[0].children[1],'⟳ '+d.name);txt(b.children[1],b._msg&&Date.now()<b._mt?b._msg:(!o?'bez sygnału':(!inRound(d)?'tylko w rundzie':(empty?'brak ładunków – uzupełnij':(lo?'respawn':'RESPAWN')+(d.chm>0?(lo?' ':' · ')+V(d.chl)+'/'+d.chm:'')))));   /* R9 (instruktor P3-11): słowo „respawn” także przy 360×640 */
@@ -2055,7 +2120,7 @@ function gTable(A){cl($('gEmpty'),'hide',A.length>0);A.forEach(function(d){var r
    l1.appendChild(nbt);l1.appendChild(s);r.appendChild(l1);var pl=el('div','pills');r._pills=pl;TN.forEach(function(tn,i){var b=teamOpt(i);b.setAttribute('aria-label',n+': '+TL[i]+' · '+tn);
     hold(b,function(){return running()?600:0},function(){var dd=devs[n];if(dd)sendCfg([dd],function(){return [['team',i]]},'Drużyna '+tn,b)},'Runda trwa – przytrzymaj, żeby zmienić drużynę');pl.appendChild(b)});r.appendChild(pl);r._nb=nbt;r._s=s;gRows[d.name]=r}
   var o=online(d),I=infos[d.name],cur=isBase(d)?d.pwr:d.power,zn='';if(I&&I.zp){var j=I.zp.indexOf(cur);if(j>=0)zn=ZPN[j]+' '}
-  plSet(r._pl,d);plSet(r._sm.children[0],d);txt(r._nb.children[0].children[1],'Arkusz '+d.name);txt(r._nb.children[1],!o?sigTxt(d):'moc IR '+zn+V(cur,' %'));   /* R9c: „zasięg” → „moc IR” */   /* R7: „%” zawsze ze słowem */
+  plSet(r._pl,d);plSet(r._sm.children[0],d);irBadge(r._sm,d);txt(r._nb.children[0].children[1],'Arkusz '+d.name);txt(r._nb.children[1],!o?sigTxt(d):'moc IR '+zn+V(cur,' %'));   /* R9c: „zasięg” → „moc IR” */   /* R7: „%” zawsze ze słowem */
   txt(r._sm.querySelector('b'),d.name);var smk=!o?'o'+sigTxt(d):(isBase(d)?'b'+d.tm:'m'+d.wm)+'|'+zn+V(cur,' %'),sme=r._sm.querySelector('small');if(sme._k!==smk){sme._k=smk;sme.textContent='';if(!o)sme.textContent=sigTxt(d);else{if(isBase(d)){sme.appendChild(document.createTextNode('Baza '));if(d.tm!=null)sme.appendChild(tpill(d.tm,1))}else sme.appendChild(document.createTextNode(WSS[d.wm]||'—'));sme.appendChild(document.createTextNode(' · moc IR '+zn+V(cur,' %')))}}   /* R8: „Baza Y” z kolorową literą */
   if(document.activeElement!==r._s&&r._s.value!==String(d.wm))r._s.value=d.wm==null?'':String(d.wm);r._s.disabled=!o||!net();
   [].forEach.call(r._s.options,function(op,i){op.disabled=i===5&&!baseOk(d)});
@@ -2068,12 +2133,15 @@ var fleetKey='';function fleetUpd(){var F=fleetAll(),on=F.filter(function(d){ret
  if(!fleetOrd){fleetOrd=F.slice().sort(function(a,b){return probRank(a)-probRank(b)||(a.name<b.name?-1:1)}).map(function(d){return d.name})}
  F.forEach(function(d){if(fleetOrd.indexOf(d.name)<0)fleetOrd.push(d.name)});
  slUpd(F);
- cl($('fEmpty'),'hide',F.length>0);var run=running();var allS=!!on.length&&on.every(function(d){return d.zz||zzPend(d.name)===1});cl($('bSleepAll'),'dis',run||!net()||allS);$('bSleepAll').dataset.why=run?'Runda trwa – najpierw ją zakończ':(allS?'Wszystkie już śpią':'Brak połączenia');cl($('sleepNote'),'hide',!run);$('bWakeAll').dataset.why=!net()?'Brak połączenia':'Żadna apteczka nie śpi';cl($('bWakeAll'),'dis',!net()||!on.some(function(d){return d.zz}));
+ cl($('fEmpty'),'hide',F.length>0);var run=running();var allS=!!on.length&&on.every(function(d){return d.zz||zzPend(d.name)===1});cl($('bSleepAll'),'dis',!net()||allS);$('bSleepAll').dataset.why=allS?'Wszystkie już śpią':'Brak połączenia';cl($('sleepNote'),'hide',true);txt($('bSleepAll').children[0],run?'Zakończ grę i uśpij':'Uśpij wszystkie');   /* R9c (audyt P2-5) */$('bWakeAll').dataset.why=!net()?'Brak połączenia':'Żadna apteczka nie śpi';cl($('bWakeAll'),'dis',!net()||!on.some(function(d){return d.zz}));
  /* R8 (decyzja 3): wiersz floty = jeden cel „›” (otwiera arkusz); czuwanie przełącza się w arkuszu. Na liście tylko stan „Czuwa / Śpi” jako tekst. */
  F.forEach(function(d){var r=fRows[d.name];if(!r){r=el('div','fr');var b0=el('button','fr0');b0.innerHTML='<span class="ic"></span><span class="pl"></span><span class="m"><b></b><small></small></span><span class="bt"></span>';r.appendChild(b0);r._b0=b0;r._pl=b0.querySelector('.pl');var n=d.name;
-   tap(b0,function(){if(devs[n])openSheet(n,'T');else ghostAsk(n)});fRows[d.name]=r}
+   tap(b0,function(){if(devs[n])openSheet(n,'T');else ghostAsk(n)});
+   var rb=el('button','btn mb frR hide');r.appendChild(rb);r._rb=rb;tap(rb,function(){var dd=devs[n];if(dd)sendAct([dd],'respawn',rb)});   /* R9c: respawn RĘCZNEJ bez arkusza (blokada 900 ms w sendAct) */
+   fRows[d.name]=r}
+  if(r._rb){var man_=!d.ghost&&d.wm===1,rb_=r._rb;cl(rb_,'hide',!man_);if(man_){var ok_=online(d)&&net()&&inRound(d);txt(rb_,'⟳ Respawn '+d.name+(d.chm>0?' · '+V(d.chl)+'/'+d.chm:''));cl(rb_,'dis',!ok_);rb_.dataset.why=!online(d)||!net()?d.name+' bez sygnału':(d.zz?d.name+' śpi':'Działa w trakcie rundy');rb_.setAttribute('aria-label','Respawn '+d.name)}}
   var o_=!d.ghost&&online(d),zp=d.ghost?null:zzPend(d.name),zz=zp!=null?!!zp:!!d.zz,zs=d.ghost?'':(!o_?'':(zp!=null?(zz?'Usypiam…':'Budzę…'):(zz?'Śpi':'Czuwa')));
-  var s=d.ghost?{c:'off',s:'nie widziana'}:devState(d);plSet(r._pl,d);r.querySelector('.ic').className='ic '+(s.c==='ok'?'':s.c);txt(r.querySelector('b'),d.name);
+  var s=d.ghost?{c:'off',s:'nie widziana'}:devState(d);plSet(r._pl,d);irBadge(r._b0,d,r._b0.querySelector('.bt'));   /* R9c */r.querySelector('.ic').className='ic '+(s.c==='ok'?'':s.c);txt(r.querySelector('b'),d.name);
   var smT=d.ghost?'nie widziana · ostatnio '+(d.t?hhmm(d.t):'—'):(!online(d)?'brak sygnału · ostatnio '+hhmm(d.t):(zs+' · '+(isBase(d)?'Baza '+(TL[d.tm]||''):(WSS3[d.wm]||modeTxt(d)))+(s.c==='crit'||s.c==='warn'?' · '+(s.w==='BATERIA'?'do ładowania':s.s):'')+(d.u===1?' · ⚡ ładuje się':''))),sme=r.querySelector('small');
   if(sme._k!==smT){sme._k=smT;var bi=online(d)&&!d.ghost&&isBase(d)&&d.tm!=null?smT.indexOf('Baza '+TL[d.tm]):-1;sme.textContent='';if(bi<0)sme.textContent=smT;else{sme.appendChild(document.createTextNode(smT.slice(0,bi)+'Baza '));var tp=tpill(d.tm,1);sme.appendChild(tp);sme.appendChild(document.createTextNode(smT.slice(bi+6)))}}   /* R8: „Baza R” z kolorową literą */
   var bt=r.querySelector('.bt');txt(bt,d.ghost?'':V(d.batt,' %'));bt.style.color=!d.ghost&&online(d)&&d.batt!=null?bcol(d.batt):'var(--mut)';cl(r,'off',d.ghost||!online(d));
