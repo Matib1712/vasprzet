@@ -456,6 +456,22 @@ details.gr>summary .m{flex:1;min-width:0}details.gr>summary .m b{display:block}d
 /* R9c: ustawienia dla wszystkich na górze zakładki Gra – nagłówek przyklejony pod nagłówkiem aplikacji (nie pod paskiem „‹ Wstecz”) */
 #cAllSet>.hd{top:calc(var(--top) + var(--st) + 4px)}
 #sMoreSet>.in{padding:0}
+/* R9c (Mati 18:03): jeden przycisk powrotu (#navB, position:fixed) – lewy górny róg, Y = nagłówek + 20 px, 112 × 56; pasek podekranu zakładki rezerwuje to miejsce (tytuł obok) */
+:root{--navY:calc(var(--top) + var(--st) + 20px)}
+#navB{position:fixed;top:var(--navY);z-index:40;width:112px;min-width:112px;height:56px;min-height:56px;display:flex;align-items:center;justify-content:flex-start;padding:0 14px;font-size:17px;font-weight:700;background:var(--obj);box-shadow:inset 0 0 0 1px var(--objl);white-space:nowrap}
+#navB.hide{display:none!important}
+body .pkb{position:sticky;top:calc(var(--navY) - 8px)!important;padding:8px 0 12px!important;min-height:76px;align-items:center;z-index:8}
+body .pkb .back{visibility:hidden!important;pointer-events:none}   /* miejsce na #navB */
+body .pkb .pkt{outline:none}
+#sheet .pkb{display:none!important}   /* w arkuszu tytuł podekranu jest w nagłówku (wiersz r3) */
+.shh .r0,.shh .r3{display:none}
+#sheet.sub .shh .r1,#sheet.sub .shh .r2,#sheet.sub .seg{display:none!important}
+#sheet.sub .shh .r0{display:flex;align-items:center;gap:8px;height:24px;font-size:15px;color:var(--mut)}
+#sheet.sub .shh .r3{display:flex;align-items:center;gap:12px;height:56px}
+#sheet.sub .shh .r3 .sp{flex:none;width:112px;height:56px}
+#sheet.sub .shh .r3 b{flex:1;min-width:0;font-size:17px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;outline:none}
+#sheet.sub .shh .r3 .x{margin-left:auto}
+:focus:not(:focus-visible){outline:none!important}
 /* R9c (audyt P2-5): KONIEC spokojniejszy – neutralny przycisk z czerwonym obrysem i przytrzymaniem (wypełnienie postępu czerwone) */
 .bend{background:var(--obj)!important;color:#fecaca!important;box-shadow:inset 0 0 0 2px #b91c1c!important;--hf:#991b1b!important}
 /* R9c (audyt P2-1/P2-2): ekran wyboru zwarty – nagłówek zakresu w jednej linii o stałej wysokości (nic nie skacze po stuknięciu), rytm opcji 64 + 12 px */
@@ -718,7 +734,7 @@ details.pu:not(.gr)>summary .qt{flex:none;max-width:100%}
  <!-- R9c (Mati 17:38): przy irx=1 na którejkolwiek apteczce nagłówek staje się fuksjowym paskiem „IR WYŁĄCZONE: … ›” (ta sama wysokość – nic się nie przesuwa) -->
  <button class="irbar hide" id="irBar" aria-label="IR wyłączone – przejdź do przełącznika"><svg class="irI" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h2M10 8.5a5 5 0 0 1 0 7M14 5.5a9 9 0 0 1 0 13M18 3a12.5 12.5 0 0 1 0 18"/><path d="M3 3l18 18" class="irS"/></svg><span class="irt"><b>IR WYŁĄCZONE ›</b><small id="irBarL"></small></span></button>
  <div class="brand" id="brand"><span class="pl n" id="busPl" title="Serwer: brak wiadomości" aria-hidden="true"></span> VA <b>RESPAWN</b></div>
- <button class="ib hide" id="bBack" onclick="closeSrv()" aria-label="Wstecz z serwisu">‹ Wstecz</button>
+<span id="bBack" class="hide" hidden></span>
  <button class="ib" id="bSrv" onclick="openSrv()" aria-label="Serwis"><svg class="i" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></button>
 </header>
 <div class="cbar" id="critBar" aria-live="polite"></div>
@@ -882,6 +898,8 @@ details.pu:not(.gr)>summary .qt{flex:none;max-width:100%}
  <button id="tbG" role="tab" aria-selected="false" aria-controls="tabG" data-t="G"><svg class="i" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>Gra</button>
  <button id="tbA" role="tab" aria-selected="false" aria-controls="tabA" data-t="A"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="3"/><path d="M12 9v7M8.5 12.5h7"/></svg>Apteczki<span class="cnt hide" id="aCnt"></span></button>
 </nav>
+<!-- R9c (Mati 18:03): JEDEN przycisk powrotu – zawsze lewy górny róg, ta sama współrzędna i rozmiar na każdym podekranie zakładek, w Serwisie i w arkuszu -->
+<button class="btn hide" id="navB" aria-label="Wstecz">‹ Wstecz</button>
 <div class="tslot hide" id="tslot" data-m="idle"><button class="btn" id="tslotB">‹ Wstecz</button><span id="tslotT" aria-hidden="true"></span></div>
 <div class="toast" id="toast" role="status" aria-live="polite" inert><button class="btn hide" id="toastU"><span class="ul">Cofnij</span> <span class="us"></span></button><span id="toastT"></span><button type="button" id="toastM" aria-expanded="false" aria-controls="toastT">więcej ▾</button><button class="btn hide" id="toastB" aria-label="Wstecz">‹</button></div>
 <div class="sr" id="srLive" aria-live="assertive" role="status"></div>
@@ -897,6 +915,9 @@ details.pu:not(.gr)>summary .qt{flex:none;max-width:100%}
   <div class="r2"><b id="shRun"></b></div>
   <div class="r2"><span id="shSig">Sygnał: —</span></div>
   <div class="r2 hide" id="shCrit" style="color:var(--critT);font-weight:700"></div>
+  <!-- R9c: podekran arkusza – nazwa apteczki w małej linii, pod nią wiersz „[‹ Wstecz] tytuł ✕” na tej samej wysokości co powrót w zakładkach -->
+  <div class="r0" id="shSub0"><b id="shSubN"></b><span class="irb hide" id="shSubIr">IR OFF</span></div>
+  <div class="r3" id="shSub"><span class="sp" aria-hidden="true"></span><b id="shSubT" tabindex="-1"></b><button class="x" id="shX2" aria-label="Zamknij">✕</button></div>
  </div>
  <div class="seg" role="tablist" aria-label="Arkusz apteczki">
   <button role="tab" data-s="T" aria-selected="true">Teraz</button><button role="tab" data-s="G" aria-selected="false">Gra</button><button role="tab" data-s="S" aria-selected="false">Serwis</button>
@@ -1219,7 +1240,7 @@ function layB(){var t=$('toast'),md=$('manDock'),hn=$('nextHint'),sl=$('tslot'),
  var b0=Math.max(0,H-base),mh=vis_(md)?md.offsetHeight:0;md.style.bottom=b0+'px';
  var hh=vis_(hn)?hn.offsetHeight:0;hn.style.bottom=(b0+mh)+'px';
  var inSh=t.parentNode!==document.body,kb=document.body.classList.contains('kb'),tb0=b0+mh+hh;
- sl.style.setProperty('--tsb',tb0+'px');var m=kb?'idle':slotMode();if(m==='last'&&bandHit(H-tb0-TSLOT,H-tb0))m='idle';   /* „Ostatnio” nie przycina celu treści */if(sl.dataset.m!==m)sl.dataset.m=m;cl(sl,'hide',m==='idle');cl($('bBack'),'hide',!SRV||!!pkDeep($('tabS')));   /* R9c: wyjście z Serwisu w nagłówku (na podekranie – pasek „‹ Wstecz” podekranu) */if(m==='back'){var bl=backLab();txt($('tslotB'),bl);if($('tslotB').getAttribute('aria-label')!==bl)$('tslotB').setAttribute('aria-label',bl)}
+ sl.style.setProperty('--tsb',tb0+'px');var m=kb?'idle':slotMode();if(m==='last'&&bandHit(H-tb0-TSLOT,H-tb0))m='idle';   /* „Ostatnio” nie przycina celu treści */if(sl.dataset.m!==m)sl.dataset.m=m;cl(sl,'hide',m==='idle');navUpd();   /* R9c: wyjście z Serwisu w nagłówku (na podekranie – pasek „‹ Wstecz” podekranu) */if(m==='back'){var bl=backLab();txt($('tslotB'),bl);if($('tslotB').getAttribute('aria-label')!==bl)$('tslotB').setAttribute('aria-label',bl)}
  var hd=$('top').getBoundingClientRect().bottom;
  /* R9: okienka czasu i pełna lista ręcznych zawsze tuż nad dokiem – przykrywają siatkę respawnu i pas kciuka (≤ 7 celów, „+ / −” zawsze w widoku) */
  var bt=vis_(tb)?Math.max(0,H-tb.getBoundingClientRect().top):0;
@@ -1282,22 +1303,30 @@ function hold(b,getMs,fn,hint,armFn){b.classList.add('hb');var prog=0,down=false
 function pkDeep(pk){var o=[].filter.call(pk.querySelectorAll('details.pu[open]'),function(u){return !u.querySelector('details.pu[open]')});return o[0]||null}
 function pkBack(pk){var u=pkDeep(pk);if(u){var sm=u.children[0];u.open=false;tabSeq++;pkSync(pk);
   /* R9c: lista otwarta z wiersza w Teraz – „‹ Wstecz” (i systemowy „wstecz”) wraca do Teraz */
-  if(pk.id==='segG'&&shRet&&!pkDeep(pk)){shRet=0;sm=null;var ae0=document.activeElement,fb0=ae0&&(ae0.classList.contains('back')||ae0.id==='shIdle');shSegSet('T');try{var qb=$(u.dataset.k==='zas'?'shQp':'shQm');if(qb&&fb0)qb.focus({preventScroll:true})}catch(_){}}
-  armG();hSync();sr();try{var ae=document.activeElement;if(ae&&(ae.classList.contains('back')||ae.id==='tslotB'||ae.id==='shIdle')&&sm){layB();sm.focus()}}catch(_){}}}
-function pkBar(pk){if(pk._pkb)return pk._pkb;var b=el('div','pkb'),bk=el('button','btn back','‹ Wstecz'),t=el('b','pkt');bk.setAttribute('aria-label','Wstecz');b.appendChild(bk);b.appendChild(t);pk.insertBefore(b,pk.firstChild);pk._pkb=b;
+  if(pk.id==='segG'&&shRet&&!pkDeep(pk)){shRet=0;sm=null;var ae0=document.activeElement,fb0=ae0&&(ae0.classList.contains('back')||ae0.id==='shIdle');shSegSet('T');try{var qb=$(u.dataset.k==='zas'?'shQp':'shQm');if(qb)qb.focus({preventScroll:true})}catch(_){}}
+  armG();hSync();sr();navUpd();try{if(sm&&sm.offsetParent)sm.focus({preventScroll:true})}catch(_){}}}   /* R9c: po powrocie fokus na wierszu, z którego weszliśmy */
+function pkBar(pk){if(pk._pkb)return pk._pkb;var b=el('div','pkb'),bk=el('button','btn back','‹ Wstecz'),t=el('b','pkt');bk.setAttribute('aria-hidden','true');bk.tabIndex=-1;t.tabIndex=-1;   /* R9c: przycisk w pasku to tylko miejsce na #navB */b.appendChild(bk);b.appendChild(t);pk.insertBefore(b,pk.firstChild);pk._pkb=b;
  /* R7: drugi, pełnoszeroki „‹ Wstecz” na końcu ekranu – w strefie kciuka */
  var b2=el('button','btn wide back back2','‹ Wstecz');b2.setAttribute('aria-label','Wstecz');pk.appendChild(b2);pk._pkb2=b2;
  tap(bk,function(){pkBack(pk)});tap(b2,function(){pkBack(pk)});return b}
 function pkSync(pk){if(!pk)return;var b=pkBar(pk);[].forEach.call(pk.querySelectorAll('.pkh'),function(e){e.classList.remove('pkh')});[].forEach.call(pk.querySelectorAll('details.pu.pick'),function(e){e.classList.remove('pick')});
- var u=pkDeep(pk);cl(pk,'picking',!!u);cl(b,'hide',!u);if(pk._pkb2){cl(pk._pkb2,'hide',!u);if(pk._pkb2.parentNode===pk&&pk.lastElementChild!==pk._pkb2)pk.appendChild(pk._pkb2)}if(!u)return;u.classList.add('pick');u.children[0].classList.add('pkh');
+ var u=pkDeep(pk),srvTop=pk.id==='tabS'&&!u;cl(pk,'picking',!!u);cl(b,'hide',!u&&!srvTop);if(srvTop){txt(b.querySelector('.pkt'),'Serwis');navUpd()}   /* R9c: Serwis też ma pasek z jedynym „‹ Wstecz” */if(pk._pkb2){cl(pk._pkb2,'hide',!u);if(pk._pkb2.parentNode===pk&&pk.lastElementChild!==pk._pkb2)pk.appendChild(pk._pkb2)}if(!u)return;u.classList.add('pick');u.children[0].classList.add('pkh');
  /* R7: zakres raz – nagłówek karty („Dla wszystkich · Wszystkie (6)”) chowamy; na ekranie wyboru zakres jest w bloku „Obecnie” (plakietka), na liście – w tytule */
  for(var n=u;n&&n!==pk;n=n.parentElement)[].forEach.call(n.parentElement.children,function(x){if(x!==n&&x!==b&&x!==pk._pkb2)x.classList.add('pkh')});
- var t=puTitle(u);txt(b.querySelector('.pkt'),t)}
+ var t=puTitle(u);txt(b.querySelector('.pkt'),t);navUpd()}
+/* R9c (Mati 18:03): jeden przycisk powrotu – widoczny na podekranie zakładki, w Serwisie i na podekranie arkusza; ta sama pozycja wszędzie */
+function navCtx(){var sh=!$('sheet').classList.contains('hide');if(sh){var pk=$('seg'+shSeg);return {sh:1,pk:pk,u:pkDeep(pk)}}var pk2=SRV?$('tabS'):$('tab'+TAB);return {sh:0,pk:pk2,u:pkDeep(pk2)}}
+function navUpd(){var n=$('navB');if(!n)return;var c=navCtx(),pop=vis_($('tPop'))||vis_($('tRun'))||vis_($('manAll')),on=!pop&&(c.sh?!!c.u:(!!c.u||SRV));cl(n,'hide',!on);
+ n.style.left=(Math.max(0,(document.documentElement.clientWidth-720)/2)+16)+'px';
+ var shS=$('sheet');cl(shS,'sub',!!(c.sh&&c.u));if(c.sh&&c.u){var d=shDev();txt($('shSubN'),d?d.name:(shName||''));cl($('shSubIr'),'hide',!(d&&d.irx===1));txt($('shSubT'),puTitle(c.u));
+  var r3=$('shSub');r3.style.marginTop='0px';var want=n.getBoundingClientRect().top||parseFloat(getComputedStyle(n).top)||76,dy=Math.round(want-r3.getBoundingClientRect().top);if(dy>0)r3.style.marginTop=dy+'px'}}
+tap($('navB'),function(){var c=navCtx();if(c.u){pkBack(c.pk);return}if(!c.sh&&SRV)closeSrv()});
+tap($('shX2'),function(){closeSheet()});
 function pkCloseAll(root){[].forEach.call((root||document).querySelectorAll('details.pu[open]'),function(u){u.open=false});[].forEach.call((root||document).querySelectorAll('.pk'),pkSync)}
 document.addEventListener('toggle',function(e){var u=e.target;if(!u||!u.matches||!u.matches('details.pu'))return;var pk=u.closest('.pk');if(!pk)return;
  if(Date.now()-revealAt>400)armG();
  if(u.open){[].forEach.call(pk.querySelectorAll('details.pu[open]'),function(x){if(x!==u&&!x.contains(u)&&!u.contains(x))x.open=false});if(Date.now()-revealAt>400)try{var r=pk.getBoundingClientRect();if(!u.closest('#sheet')&&r.top<0)scrollTo(0,0);var sb=$('shBody');if(u.closest('#sheet'))sb.scrollTop=0}catch(_){}}
- pkSync(pk);hSync();if(u.open&&u.matches('details.q')&&Date.now()-revealAt>400)setTimeout(function(){actInView(u)},0);setTimeout(function(){actInView(u)},120);if(u.open){sr();try{if(document.activeElement===u.children[0]){layB();var fb=pk._pkb&&pk._pkb.querySelector('.back');if(fb&&fb.offsetParent)fb.focus()}}catch(_){}}},true);   /* R9: fokus na „‹ Wstecz” w pasie rezerwy (stopce arkusza) */
+ pkSync(pk);hSync();if(u.open&&u.matches('details.q')&&Date.now()-revealAt>400)setTimeout(function(){actInView(u)},0);setTimeout(function(){actInView(u)},120);if(u.open){sr();try{if(document.activeElement===u.children[0]){layB();navUpd();var fb=u.closest('#sheet')?$('shSubT'):pk._pkb&&pk._pkb.querySelector('.pkt');if(fb&&fb.offsetParent)fb.focus({preventScroll:true})   /* R9c: fokus na tytule ekranu */}}catch(_){}}},true);   /* R9: fokus na „‹ Wstecz” w pasie rezerwy (stopce arkusza) */
 /* R9c (audyt P2-1): po otwarciu listy opcja z ✓ w widoku (nad dokiem / stopką arkusza) */
 function actInView(u){try{var a=u.querySelector('.opt.act');if(!a||!a.offsetParent)return;var r=a.getBoundingClientRect(),sh=!!u.closest('#sheet'),bot=sh?$('shBody').getBoundingClientRect().bottom:($('dock').offsetParent?$('dock').getBoundingClientRect().top:$('tabs').getBoundingClientRect().top)-8,dy=r.bottom-bot+12;if(dy>0){if(sh)$('shBody').scrollTop+=dy;else scrollBy(0,dy)}}catch(_){}}
 /* pokaż element (zakładka, segment arkusza, ekran, jednostka) – używane przez alerty i testy nawigacji */
