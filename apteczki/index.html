@@ -739,19 +739,21 @@ details.pu:not(.gr)>summary .h,details.pu:not(.gr)>summary .badge,details.pu:not
 details.pu:not(.gr)>summary .qt{flex:none;max-width:100%}
 /* Easter eggi: podpis maks. 2 linie */
 .swr .swt small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-body #fleet .fr0 .m b,body #fleet .fr0 .m small{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;overflow-wrap:normal!important}   /* R9d (audyt R9c P2): stała wysokość wiersza – „brak sygnału · ostatnio…” w jednej linii (360 px) */
+body #fleet .fr0 .m small{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;overflow-wrap:normal!important}   /* R9d (audyt R9c P2): stała wysokość wiersza – „brak sygnału · ostatnio…” w jednej linii (360 px) */
 .tabs{grid-template-columns:repeat(2,1fr)!important}   /* R9d: dwie zakładki – Gra i Apteczki */
-#bTeams{display:flex;flex-direction:column;gap:16px;margin:4px 0 16px}
+#bTeams{display:flex;flex-direction:column;gap:16px;margin:16px 0 4px}
 .btml{font-size:17px;font-weight:800;margin:0 0 8px}
-.tm4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.tm4b{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:64px;padding:4px 2px;border-radius:12px;background:var(--b);border:0;color:var(--tx);font-size:13px;font-weight:700;min-width:0}
+.tm4{display:grid;grid-template-columns:repeat(2,1fr)!important;gap:12px!important}   /* standard R6: maks. 2 cele w rzędzie, odstęp 12 px */
+.tm4b{position:relative;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;min-height:64px;padding:4px 36px 4px 12px;border-radius:12px;background:var(--b);border:0;color:var(--tx);font-size:17px;font-weight:700;min-width:0}
 .tm4b .tmc{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;color:#0b1220;font-weight:900;font-size:15px}
 .tm4b .tmn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tm4b.act{background:var(--sel);box-shadow:inset 0 0 0 2px #7dd3fc}.tm4b.act::after{content:'✓';position:absolute;top:2px;right:6px;font-size:15px;font-weight:900;color:#7dd3fc}
+.tm4b.act{background:var(--sel);box-shadow:inset 0 0 0 2px #7dd3fc}.tm4b.act::after{content:'✓';position:absolute;top:50%;transform:translateY(-50%);right:12px;font-size:20px;font-weight:900;color:#7dd3fc}
 .tm4b.dis{opacity:.45}
 .btmu>summary{min-height:64px}
 .qtm{margin:16px 0 0}
 #bPair{display:none!important}   /* R9d: drużyny baz widać w wierszach kolorów */
+.bend.armd{background:var(--endf)!important;color:#fff!important;box-shadow:inset 0 0 0 3px #fff!important}   /* R9d (audyt R9c P3): uzbrojony KONIEC (PC – pierwsze kliknięcie) wyraźnie inny */
+@media (min-width:760px){.dock{left:calc(50% - 360px)!important;right:calc(50% - 360px)!important}}   /* R9d: PC – dok nie szerszy niż treść */
 /* R9d: Gra (scalona z Rundą) – stały slot alertu (64 px, jedna linia), stan gry, podsumowanie floty jako wiersz › */
 #rAlBox{height:64px;margin:4px 0 8px;overflow:hidden}
 #rAlBox .alerts{gap:0!important}#rAlBox .al{height:64px;min-height:64px!important;max-height:64px}
@@ -798,19 +800,13 @@ body #fleet .fr0 .m b,body #fleet .fr0 .m small{white-space:nowrap!important;ove
       Tryb gry i Moc IR (zasięg) pierwsze, rzadkie za „Więcej ustawień ›”; scenariusze, kopiowanie i pojedyncze apteczki pod nimi -->
  
  <!-- R9d (Mati 21:03 „scal Runda i Gra”): jedna zakładka Gra. Od góry: alert (stały slot – nic nie skacze), stan gry, bazy (kolory + Zamień strony), akcje dla wszystkich,
-      tryb i moc IR inline, podsumowanie floty (› Apteczki), rzadsze wiersze. Akcje i bazy nad trybem: używane w trakcie gry pod presją czasu, a lista 6 trybów ma ~560 px -->
+      tryb i moc IR inline, podsumowanie floty (› Apteczki), rzadsze wiersze. Akcje, potem bazy (Zamień strony nad kolorami), nad trybem: używane w trakcie gry pod presją czasu, a lista 6 trybów ma ~560 px -->
  <div class="alslot" id="rAlBox"><div class="alerts" id="rAl"></div><div class="alnone" id="rAlNone">Bez alertów</div></div>
  <div class="stline" id="stLine"><span id="stT">Łączę…</span><small id="stS"></small></div>
  <div class="card hide" id="cMan">
   <div class="hd">Respawn ręczny</div>
   <div class="mgrid" id="manGrid"></div>
   <div class="note hide" id="manNote"></div>
- </div>
-<div class="card hide" id="cBases">
-  <div class="hd">Bazy<span class="badge all" id="basesB">WSZYSTKIE BAZY</span></div>
-  <div class="bpair" id="bPair"></div>
-  <div id="bTeams"></div>
-  <button class="btn wide big hb" id="bSwap"><span>Zamień strony</span></button>
  </div>
  <div class="card" id="cGAct">
   <div class="hd">Akcje dla wszystkich</div>
@@ -823,6 +819,12 @@ body #fleet .fr0 .m b,body #fleet .fr0 .m small{white-space:nowrap!important;ove
    </div>
   </details>
   <div class="note hide" id="gActNote"></div>
+ </div>
+ <div class="card hide" id="cBases">
+  <div class="hd">Bazy<span class="badge all" id="basesB">WSZYSTKIE BAZY</span></div>
+  <div class="bpair" id="bPair"></div>
+  <button class="btn wide big hb" id="bSwap"><span>Zamień strony</span></button>
+  <div id="bTeams"></div>
  </div>
 <div class="card" id="cAllSet">
   <div class="hd" id="allHd"><span id="allHdT">Dla wszystkich apteczek</span></div>
@@ -1148,7 +1150,7 @@ function onMsg0(t,p){var m=p.toString(),ty=m.split(';')[0];var bp=$('busPl');fla
   if(d.mac){var nm=nameMacs[n]||(nameMacs[n]=M());nm[d.mac]=Date.now();Object.keys(devs).forEach(function(k){if(k!==n&&devs[k].mac===d.mac){renameDev(k,n)}})}
   var pv=devs[n];if(pv&&pv.mac===d.mac&&((pv.up!=null&&d.up!=null&&d.up<pv.up)||(pv.ck!=null&&d.ck!=null&&d.ck<pv.ck)))d.rb=Date.now();else if(pv)d.rb=pv.rb;   /* restart apteczki: ck liczy od 0 */
   /* R9c (QA R9b P3-4): runda zmieniła się poza panelem (START z drugiego telefonu przegapiony w przerwie) – HB pokazuje run 0 → 1 bez naszego STARTU/Dołącz → Cofnij zdjęte */
-  if(pv&&pv.run===0&&d.run===1&&!startPend&&Date.now()-startAt>8000&&!(joinAt[n]>Date.now()-15000))runKill('Runda zmieniła się na innym telefonie – Cofnij wyłączone');
+  if(pv&&pv.run===0&&d.run===1&&!startPend&&Date.now()-startAt>8000&&!(joinAt[n]>Date.now()-15000)&&!(startSet[n]&&pv.t<startAt))runKill(   /* R9d (QA R9c P3-4): apteczka z naszego STARTU, której HB zgubiły się wokół STARTU (poprzedni HB sprzed startAt), nie oznacza innego telefonu */'Runda zmieniła się na innym telefonie – Cofnij wyłączone');
   devs[n]=d;if(!infoAll&&!infoT&&connAt)infoT=setTimeout(function(){infoT=0;if(net()&&!infoAll){send('ADM;dst=*;a=info',1);infoAll=Date.now()}},400);   /* jedno dst=* chwilę po pierwszym HB */
   if(isNew){if(admOk(d)&&net()&&infoAll&&Date.now()-infoAll>1500&&!infos[n])send('ADM;dst='+n+';a=info',1);if(fleetRx)fleetSync()}
   checkPend();pulse(n);sr();return}
@@ -1183,7 +1185,7 @@ function rid(){var id;do{var v=0;try{v=crypto.getRandomValues(new Uint32Array(1)
 function send(m,quiet){if(!net()){if(!quiet)warn('Brak połączenia – nie wysłano');return false}
  var id=rid();ownId[id]=1;var p=m.split(';'),ty=p[0],full=ty+';src=panel'+(p.length>1?';'+p.slice(1).join(';'):'')+';id='+id;
  if(ty==='CFG'||ty==='ACT'||ty==='RUN'||ty==='TIME')idLog.push({id:id,dst:F(m,'dst')||'*'});
- cli.publish(topic(),full);L('→ '+full.replace(/;id=[^;]*/,''));return id}
+ cli.publish(topic(),full);L('→ '+full.replace(/;id=[^;]*/,''));var wd=F(m,'dst');if(wd&&wd!=='*'&&devs[wd]&&devs[wd].zz&&((ty==='ACT'&&F(m,'a')==='wake')||(ty==='RUN'&&F(m,'on')==='1')))wakeAt[wd]=Date.now();   /* R9d (QA R9c P2-3): każde budzenie (Dołącz, Obudź i znajdź) – po 10 s ciszy „Zniknęła” */return id}
 setInterval(function(){if(!net())return;var d=shDev&&shDev();if(d&&shSeg==='S'&&admOk(d))send('ADM;dst='+d.name+';a=info',1);else if(TAB==='A'&&!SRV){send('ADM;dst=*;a=info',1);infoAll=Date.now()}},300000);   /* R4b: odświeżanie INFO tylko gdy ktoś patrzy */
 
 /* ---------- kto jest ---------- */
@@ -1241,7 +1243,7 @@ function schedU(){clearTimeout(uTo);if(!undoFn)return;uTo=setTimeout(function(){
   if(Date.now()>=undoUntil){var e=$('toast'),shown=!$('toastU').classList.contains('hide'),full=e.classList.contains('full');undoClr();if(shown&&!full)toastHide();else layB()}else schedU()},Math.max(50,Math.min(undoUntil-Date.now(),1000)))}
 /* R9 (decyzja 1): przerwa w sieci > 3 s zdejmuje Cofnij (w przerwie mógł przyjść RUN albo cudza zmiana, której panel nie widział) */
 /* R9c (QA R9b P2-1): zawieszone połączenie (gniazdo otwarte, pakiety giną) – cisza na szynie > 3,5 s przy czuwających apteczkach = brak sieci dla Cofnij i ponowień */
-function busQuiet(){if(!net()||!busAt)return false;var aw=all().some(function(d){return !d.zz});return aw&&Date.now()-busAt>3500}
+function busQuiet(){if(!net()||!busAt)return false;var O=onl();if(!O.length)return false;var lim=O.some(function(d){return !d.zz||!fwOk(d,'1.1.18')})?3500:12000;return Date.now()-busAt>lim}   /* R9d (QA R9c P3-2/P3-3): tylko apteczki online (zgubiona nie liczy się); próg 12 s tylko, gdy wszystkie śpią z fw ≥ 1.1.18 (HB co 10 s), inaczej 3,5 s */
 function netOk(){return net()&&!busQuiet()}
 var offAt=0;setInterval(function(){var n=Date.now();if(netOk()){offAt=0;return}if(!offAt)offAt=busQuiet()?n-3001:n;if(n-offAt>3000){if(undoFn){undoClr();toast('Cofnięcie niedostępne po utracie połączenia','warn',null,6000)}
   /* ponowienia czasu też nie przeżywają przerwy – w przerwie mógł przyjść RUN (nowa runda) */pend=pend.filter(function(q){return !(q.kf&&q.kf['#time'])})}},250);
@@ -1262,6 +1264,8 @@ function doUndo(){var u=$('toastU'),pr=u._press,aa=u._armAt;u._press=0;u._armAt=
  if(!net()){undoMsg={t:'Brak połączenia – Cofnij nie wysłane. Po przerwie dłuższej niż 3 s Cofnij zniknie.',k:'warn'};showT(undoMsg.t,'warn',true);layB();return}
  /* R9 (decyzja 1): przed cofnięciem stan z ostatniego HB – pole zmienione przez kogoś innego (także w przerwie sieci) = nie cofamy */
  var why=f._chk?f._chk():'';if(why){undoClr();toastHide();warn(why);return}
+ if(busAt&&Date.now()-busAt>3500&&onl().length){undoClr();toastHide();warn('Brak świeżego sygnału apteczek (> 3,5 s) – nie cofnięto, bo mogła przyjść cudza zmiana. Ustaw ponownie.');return}   /* R9d (QA R9c P3-2): także przy uśpionej flocie (HB co 10 s) Cofnij wymaga świeżego sygnału */
+ if(f._f&&f._f['#time']&&busAt&&Date.now()-busAt>1500&&onl().some(function(d){return !d.zz})){undoClr();toastHide();warn('Brak świeżego sygnału apteczek – czasu nie cofnięto (mogła ruszyć nowa runda). Ustaw czas ponownie.');return}   /* R9d (QA R9c P3-1): zawieszone łącze < 3,5 s – Cofnij czasu tylko przy świeżym sygnale (≤ 1,5 s) */
  undoClr();toastHide();f()}
 hold($('toastU'),function(){return undoHold()?600:0},function(){doUndo()},function(b){uLab('przytrzymaj');clearTimeout(b._ht);b._ht=setTimeout(function(){if(undoFn)uLab()},1600)},
  function(b){b._armAt=Date.now();uLab('aktywuj ponownie');srSay('Aktywuj ponownie w ciągu 3 sekund, żeby cofnąć '+undoLab);schedU();clearTimeout(b._ht);b._ht=setTimeout(function(){if(undoFn&&!(b._arm>Date.now()))uLab()},3050)});
@@ -1373,17 +1377,17 @@ function pkSync(pk){if(!pk)return;var b=pkBar(pk);[].forEach.call(pk.querySelect
  var t=puTitle(u);txt(b.querySelector('.pkt'),t);navUpd()}
 /* R9c (Mati 18:03): jeden przycisk powrotu – widoczny na podekranie zakładki, w Serwisie i na podekranie arkusza; ta sama pozycja wszędzie */
 function navCtx(){var sh=!$('sheet').classList.contains('hide');if(sh){var pk=$('seg'+shSeg);return {sh:1,pk:pk,u:pkDeep(pk)}}var pk2=SRV?$('tabS'):$('tab'+TAB);return {sh:0,pk:pk2,u:pkDeep(pk2)}}
-function navUpd(){var n=$('navB');if(!n)return;var c=navCtx(),pop=vis_($('tPop'))||vis_($('tRun'))||vis_($('manAll')),on=typeof bwzOn==='function'&&bwzOn()||!pop&&(c.sh?!!c.u:(!!c.u||SRV));cl(n,'hide',!on);   /* R9d: w kreatorze bazy „‹ Wstecz” cofa o krok */
+function navUpd(){var n=$('navB');if(!n)return;var c=navCtx(),pop=vis_($('tPop'))||vis_($('tRun'))||vis_($('manAll')),on=typeof bwzOn==='function'&&bwzOn()||(c.sh?!!c.u:(!!c.u||SRV));   /* R9d (QA R9c B1): „‹ Wstecz” widoczny przy każdym podekranie, także pod okienkiem czasu (stuknięcie najpierw zamyka okienko) */cl(n,'hide',!on);   /* R9d: w kreatorze bazy „‹ Wstecz” cofa o krok */
  n.style.left=(Math.max(0,(document.documentElement.clientWidth-720)/2)+16)+'px';
- var shS=$('sheet');cl(shS,'sub',!!(c.sh&&c.u));if(c.sh&&c.u){var d=shDev();txt($('shSubN'),d?d.name:(shName||''));cl($('shSubIr'),'hide',!(d&&d.irx===1));txt($('shSubT'),puTitle(c.u));
+ var shS=$('sheet');cl(shS,'sub',!!(c.sh&&c.u));if(c.sh&&c.u){var d=shDev();txt($('shSubN'),d?d.name:(shName||''));var irA=onl().filter(function(x){return x.irx===1});cl($('shSubIr'),'hide',!irA.length);txt($('shSubIr'),d&&d.irx===1?'IR OFF':'IR OFF: '+shortN(irA));   /* R9d (QA R9c P3-6): IR wyłączone u innej apteczki też widać na podekranie */txt($('shSubT'),puTitle(c.u));
   var r3=$('shSub');r3.style.marginTop='0px';var want=n.getBoundingClientRect().top||parseFloat(getComputedStyle(n).top)||76,dy=Math.round(want-r3.getBoundingClientRect().top);if(dy>0)r3.style.marginTop=dy+'px'}}
-tap($('navB'),function(){if(bwzOn()){bwzBack();return}var c=navCtx();if(c.u){pkBack(c.pk);return}if(!c.sh&&SRV)closeSrv()});
+tap($('navB'),function(){if(bwzOn()){bwzBack();return}if(vis_($('tPop'))||vis_($('tRun'))){closeTop();setTimeout(hSync,0);return}var c=navCtx();if(c.u){pkBack(c.pk);return}if(!c.sh&&SRV)closeSrv()});
 tap($('shX2'),function(){closeSheet()});
 function pkCloseAll(root){[].forEach.call((root||document).querySelectorAll('details.pu[open]'),function(u){u.open=false});[].forEach.call((root||document).querySelectorAll('.pk'),pkSync)}
 document.addEventListener('toggle',function(e){var u=e.target;if(!u||!u.matches||!u.matches('details.pu'))return;var pk=u.closest('.pk');if(!pk)return;
  if(Date.now()-revealAt>400)armG();
  if(u.open){[].forEach.call(pk.querySelectorAll('details.pu[open]'),function(x){if(x!==u&&!x.contains(u)&&!u.contains(x))x.open=false});if(Date.now()-revealAt>400)try{var r=pk.getBoundingClientRect();if(!u.closest('#sheet')&&r.top<0)scrollTo(0,0);var sb=$('shBody');if(u.closest('#sheet'))sb.scrollTop=0}catch(_){}}
- pkSync(pk);hSync();if(u.open&&u.matches('details.q')&&Date.now()-revealAt>400)setTimeout(function(){actInView(u)},0);setTimeout(function(){actInView(u)},120);if(u.open){sr();try{if(document.activeElement===u.children[0]){layB();navUpd();var fb=u.closest('#sheet')?$('shSubT'):pk._pkb&&pk._pkb.querySelector('.pkt');if(fb&&fb.offsetParent)fb.focus({preventScroll:true})   /* R9c: fokus na tytule ekranu */}}catch(_){}}},true);   /* R9: fokus na „‹ Wstecz” w pasie rezerwy (stopce arkusza) */
+ pkSync(pk);hSync();if(u.open&&u.matches('details.q')&&Date.now()-revealAt>400)setTimeout(function(){actInView(u)},0);setTimeout(function(){if(u.open)actInView(u)},120);   /* R9d: tylko przy otwieraniu (zamknięcie podekranu nie przewija) */if(u.open){sr();try{if(document.activeElement===u.children[0]){layB();navUpd();var fb=u.closest('#sheet')?$('shSubT'):pk._pkb&&pk._pkb.querySelector('.pkt');if(fb&&fb.offsetParent)fb.focus({preventScroll:true})   /* R9c: fokus na tytule ekranu */}}catch(_){}}},true);   /* R9: fokus na „‹ Wstecz” w pasie rezerwy (stopce arkusza) */
 /* R9c (audyt P2-1): po otwarciu listy opcja z ✓ w widoku (nad dokiem / stopką arkusza) */
 function actInView(u){try{var a=u.querySelector('.opt.act');if(!a||!a.offsetParent)return;var r=a.getBoundingClientRect(),sh=!!u.closest('#sheet'),bot=sh?$('shBody').getBoundingClientRect().bottom:(vis_($('dock'))&&$('dock').getBoundingClientRect().height?$('dock').getBoundingClientRect().top:$('tabs').getBoundingClientRect().top)-8,dy=r.bottom-bot+12;if(dy>0){if(sh)$('shBody').scrollTop+=dy;else scrollBy(0,dy)}}catch(_){}}
 /* pokaż element (zakładka, segment arkusza, ekran, jednostka) – używane przez alerty i testy nawigacji */
@@ -1466,9 +1470,14 @@ function sendCfg(T,pf,lab,el,o){o=o||{};if(!net())return warn('Brak połączenia
   bodies[d.name]=p.map(function(x){return x[0]+'='+x[1]}).join(';');var c={},pv={};p.forEach(function(x){keys[x[0]]=1;var f=HBF[x[0]];if(f){c[f]=+x[1];pv[x[0]]=d[f]}});per[d.name]=c;prev[d.name]=pv;ok.push(d)});
  if(!ok.length){warn(lab+' – '+(old.length?'wymaga nowszego firmware ('+old.join(', ')+'). Zaktualizuj w Serwisie.':(T.length&&!on.length?'apteczka bez sygnału':'nie dotyczy tych apteczek'))+'. Nie wysłano.');return}
  /* R9c (QA R9b P2-2): ta sama wartość dla tych samych apteczek przy aktywnym Cofnij tej zmiany – nie wysyłamy drugi raz (Cofnij zostaje przy stanie sprzed pierwszej zmiany) */
- if(o.undo!==false&&undoFn&&undoFn._bodies&&Date.now()<undoUntil&&ok.length===Object.keys(undoFn._bodies).length&&ok.every(function(d){return undoFn._bodies[d.name]===bodies[d.name]})){srSay('Już wysłane – czekam na potwierdzenie');return}   /* toast z Cofnij zostaje */
+ if(o.undo!==false&&undoFn&&undoFn._bodies&&Date.now()<undoUntil&&ok.length===Object.keys(undoFn._bodies).length&&ok.every(function(d){return undoFn._bodies[d.name]===bodies[d.name]})){
+  /* R9d (QA R9c P2-1): „Spróbuj jeszcze raz” – blokujemy tylko apteczki, które mają już tę wartość w HB albo czekają < 4 s; reszcie wysyłamy ponownie (Cofnij bez zmian) */
+  var nw=Date.now(),rs=ok.filter(function(d){var c=per[d.name],has=Object.keys(c).every(function(f){return d[f]===c[f]}),wt=pend.some(function(q){return q.per&&q.per[d.name]&&q.names.indexOf(d.name)>=0&&nw-q.t0<4000});return !has&&!wt});
+  if(!rs.length){var u0=undoFn;toast('Już wysłane – czekam na potwierdzenie · '+lab,null,u0,0,undoLab);srSay('Już wysłane – czekam na potwierdzenie');return}   /* widoczne, Cofnij zostaje */
+  rs.forEach(function(d){send('CFG;dst='+d.name+';'+bodies[d.name])});var pr={};rs.forEach(function(d){pr[d.name]=per[d.name]});toast('Wysłano ponownie → '+shortN(rs)+' · '+lab,null,undoFn,0,undoLab);
+  track({s0:s0,names:rs.map(function(d){return d.name}),per:pr,lab:lab+' → '+shortN(rs),el:el,undo:undoFn,ulab:undoLab,retry:function(n){send('CFG;dst='+n+';'+bodies[n],1)}});return}
  /* stan „sprzed” z aktywnego Cofnij tych samych pól (kolejna zmiana przed potwierdzeniem nie nadpisuje oryginału) */
- if(o.undo!==false&&undoFn&&undoFn._prev&&Date.now()<undoUntil)ok.forEach(function(d){var up=undoFn._prev[d.name];if(!up)return;Object.keys(prev[d.name]).forEach(function(k){if(up[k]!=null)prev[d.name][k]=up[k]})});
+ if(o.undo!==false&&undoFn&&undoFn._prev&&Date.now()<undoUntil&&undoFn._n&&undoFn._n.length===ok.length&&ok.every(function(d){return undoFn._n.indexOf(d.name)>=0})&&pend.some(function(q){return q.undo===undoFn}))ok.forEach(function(d){   /* R9d (QA R9c P3-5): tylko ten sam zakres apteczek i zmiana jeszcze niepotwierdzona – inaczej stan z HB */var up=undoFn._prev[d.name];if(!up)return;Object.keys(prev[d.name]).forEach(function(k){if(up[k]!=null)prev[d.name][k]=up[k]})});
  var bl=ok.map(function(d){return bodies[d.name]}),same=bl.every(function(b){return b===bl[0]}),allOn=onl();
  if(o.grp&&same&&ok.length===allOn.length&&ok.length>1){if(!send('CFG;dst=*;'+bl[0]))return}
  else for(var i=0;i<ok.length;i++)if(!send('CFG;dst='+ok[i].name+';'+bodies[ok[i].name]))return;
@@ -1745,7 +1754,10 @@ function SetUI(box,ctx,kind){var S={c:[]};function add(u){S.c.push(u)}
    var pc=L.map(pwrOf),c=pc.every(function(x){return x===pc[0]})?pc[0]:null;return /%/.test(u[0])||c==null?u[0]:u[0]+' · '+V(c,' %')};
   add(function(dis){var L=T().filter(online);var z=L.map(zpOf),have=z.filter(Boolean);
    var am=-1;zb.forEach(function(b,i){if(am<0&&L.length>0&&L.every(function(d,j){var zz=z[j];if(!zz)return false;return (isBase(d)?d.pwr:d.power)===zz[i]}))am=i});   /* R6: zaznaczony tylko jeden (pierwszy pasujący) */
-   zb.forEach(function(b,i){var vals=have.map(function(x){return x[i]}),u=vals.filter(function(x,j){return vals.indexOf(x)===j});txt(b._s,!have.length?'brak danych':(u.length===1?u[0]+'\u00a0%':Math.min.apply(null,u)+'–'+Math.max.apply(null,u)+'\u00a0%'));
+   /* R9d (audyt R9c P2-5): poziomy rosnąco wg mocy; przy „różne” przy poziomie – które apteczki go mają */
+   if(have.length){var av=zb.map(function(b,i){var t=0;have.forEach(function(x){t+=x[i]});return t/have.length}),ord=zb.map(function(b,i){return i}).sort(function(x,y){return av[x]-av[y]||x-y}),ok_=ord.join();if(zc._o!==ok_){zc._o=ok_;ord.forEach(function(i){zc.appendChild(zb[i])})}}
+   var mxz=L.length>1&&am<0,wz=zb.map(function(){return []});if(mxz)L.forEach(function(d,j){var zz=z[j];if(!zz)return;var c=pwrOf(d),k=zz.indexOf(c);if(k>=0)wz[k].push(d.name)});
+   zb.forEach(function(b,i){var vals=have.map(function(x){return x[i]}),u=vals.filter(function(x,j){return vals.indexOf(x)===j});txt(b._s,(!have.length?'brak danych':(u.length===1?u[0]+'\u00a0%':Math.min.apply(null,u)+'–'+Math.max.apply(null,u)+'\u00a0%'))+(wz[i].length?' – teraz '+shortN(wz[i]):''));
     cl(b,'act',i===am);cl(b,'dis',dis||!have.length);optP(b)});
    var miss=L.filter(function(d,j){return !z[j]});cl(zn,'hide',!miss.length);if(ctx.grp){var bz=qr.querySelector('.ql.now .badge');if(bz)bz._sc=miss.length?(L.length-miss.length)+' z '+L.length:''}txt(zn,miss.length?'Brak danych o przyciskach mocy IR (zasięgu): '+names(miss)+(miss.some(function(d){return !admOk(d)})?' (wymaga firmware 1.1.14)':' (czekam na odpowiedź)'):'');
    var NB=L.filter(nb),B=L.filter(isBase),f=NB.length?'power':'pwr',LL=NB.length?NB:B;if(sld)updSlider(sld,f,LL,dis||L.some(function(d){return !pctOk(d)})&&L.every(function(d){return !pctOk(d)}));
@@ -1879,7 +1891,7 @@ function wakeUndo(T){var nm=T.map(function(d){return d.name}),u=function(){var L
 function sleepOne(d,b){sendAct([d],'sleep',b,{undo:wakeUndo([d])})}
 
 /* ---------- zakładki i Serwis ---------- */
-function tab(t){if(t==='R')t='G';   /* R9d: Runda scalona z Gra */if(SRV)closeSrv(true);if(TAB!==t&&!undoFn&&$('toast').classList.contains('show')&&typeof toastHide==='function')toastHide();   /* R9c: zwykły „✓” bez Cofnij nie zasłania nowej zakładki (np. „⟳ Respawn” w Apteczkach po STARCIE) – skutek zostaje w „Ostatnio” */
+function tab(t){if(t==='R')t='G';   /* R9d: Runda scalona z Gra */if(SRV)closeSrv(true);if(TAB!==t&&!undoFn&&$('toast').classList.contains('show')&&!$('toast').classList.contains('warn')&&typeof toastHide==='function')toastHide();   /* R9d (QA R9c P3-7): ostrzeżenia zostają do przeczytania */   /* R9c: zwykły „✓” bez Cofnij nie zasłania nowej zakładki (np. „⟳ Respawn” w Apteczkach po STARCIE) – skutek zostaje w „Ostatnio” */
  pkCloseAll($('tab'+t));if(TAB!==t)armG();TAB=t;tabSeq++;manAllClose();['G','A'].forEach(function(k){cl($('tab'+k),'hide',k!==t);$('tb'+k).setAttribute('aria-selected',k===t?'true':'false')});
  if(t==='A')fleetOrd=null;try{scrollTo(0,0)}catch(e){}$('tPop').classList.add('hide');hSync();sr()}
 [].forEach.call(document.querySelectorAll('#tabs button'),function(b){b.addEventListener('click',function(){tab(b.dataset.t)})});
@@ -2080,7 +2092,7 @@ function rAlUpd(A,on,W,run){var zz=on.filter(function(d){return d.zz}).length,ma
  txt($('fSum'),!A.length?'':(on.length+' z '+A.length+' online'+(run?' · gra '+pl:'')+(zz?' · śpi '+zz:'')+(man?' · RĘCZNE '+man:'')+(bs?' · bazy '+bs:'')));
  var now=Date.now(),L=W.filter(function(w){return w.k!=='none'}).map(function(w){var n=wDev(w);if(!rAlSeen[w.k])rAlSeen[w.k]=now;return n?{k:'r'+w.k,c:w.c,t:w.t,row:function(){goDev(n)},_s:rAlSeen[w.k]}:Object.assign({_s:rAlSeen[w.k]},w)});
  Object.keys(rAlSeen).forEach(function(k){if(!W.some(function(w){return w.k===k}))delete rAlSeen[k]});
- var RK={crit:0,warn:1,info:2};L.sort(function(a,b){return (RK[a.c]!=null?RK[a.c]:2)-(RK[b.c]!=null?RK[b.c]:2)||a._s-b._s});   /* najpierw czerwone, w grupie w kolejności pojawienia się; alerty leżą pod „Akcje ›”, więc nowy nie przesuwa akcji */var R=L.slice(0,1);   /* R9d: jeden stały slot na górze Gry – najważniejszy alert, reszta jako „+N” (pełna lista w Apteczkach) */
+ var RK={crit:0,warn:1,info:2},KP=function(x){var k=String(x.k).replace(/^r/,'');return /^off/.test(k)?0:(/^fd/.test(k)?1:(/^nr/.test(k)?2:3))};L.sort(function(a,b){return (RK[a.c]!=null?RK[a.c]:2)-(RK[b.c]!=null?RK[b.c]:2)||KP(a)-KP(b)||a._s-b._s});   /* R9d: w jednym slocie – najpierw zniknięta, syrena, nie wykonała, potem reszta */   /* najpierw czerwone, w grupie w kolejności pojawienia się; alerty leżą pod „Akcje ›”, więc nowy nie przesuwa akcji */var R=L.slice(0,1);   /* R9d: jeden stały slot na górze Gry – najważniejszy alert, reszta jako „+N” (pełna lista w Apteczkach) */
  if(R.length&&L.length>1)R=[Object.assign({},R[0],{t:R[0].t+' · +'+(L.length-1)})];syncAl($('rAl'),R);cl($('rAlNone'),'hide',!!R.length)}
 function syncAl(box,W){var m=box._m||(box._m=M()),seen=M(),els=[];
  W.forEach(function(w){var e=m[w.k];if(e&&!!e._row!==!!w.row){e.remove();delete m[w.k];e=null}
@@ -2253,9 +2265,9 @@ var fleetKey='';function fleetUpd(){var F=fleetAll(),on=F.filter(function(d){ret
    fRows[d.name]=r}
   if(!r._rb&&!d.ghost&&d.wm===1){(function(r,n){var rb=el('button','btn mb frR hide');r.appendChild(rb);r._rb=rb;tap(rb,function(){var dd=devs[n];if(dd)sendAct([dd],'respawn',rb)})})(r,d.name)}   /* R9c: respawn RĘCZNEJ bez arkusza (blokada 900 ms w sendAct); przycisk tworzony przy pierwszym trybie RĘCZNY */
   if(r._rb){var man_=!d.ghost&&d.wm===1,rb_=r._rb;cl(rb_,'hide',!man_);cl(r,'man',man_);if(man_){var ok_=online(d)&&net()&&inRound(d);txt(rb_,'⟳ Respawn '+d.name+(d.chm>0?' · '+V(d.chl)+'/'+d.chm:''));cl(rb_,'dis',!ok_);rb_.dataset.why=!online(d)||!net()?d.name+' bez sygnału':(d.zz?d.name+' śpi':'Działa w trakcie rundy');rb_.setAttribute('aria-label','Respawn '+d.name)}}
-  var o_=!d.ghost&&online(d),zp=d.ghost?null:zzPend(d.name),zz=zp!=null?!!zp:!!d.zz,zs=d.ghost?'':(!o_?'':(zp!=null?(zz?'Usypiam…':'Budzę…'):(zz?'Śpi':'Czuwa')));
+  var o_=!d.ghost&&online(d),zp=d.ghost?null:zzPend(d.name),zz=zp!=null?!!zp:!!d.zz,zs=d.ghost?'':(!o_?'':(zp!=null?(zz?'Usypiam…':'Budzę…'):(zz?'Śpi':(inRound(d)?'Gra':'Czuwa'))));   /* R9d (audyt R9c P3): w grze „Gra”, jak na zakładce Gra i w arkuszu */
   var s=d.ghost?{c:'off',s:'nie widziana'}:devState(d);plSet(r._pl,d);irBadge(r._b0,d,r._b0.querySelector('.bt'));   /* R9c */r.querySelector('.ic').className='ic '+(s.c==='ok'?'':s.c);txt(r.querySelector('b'),d.name);
-  var smT=d.ghost?'nie widziana · ostatnio '+(d.t?hhmm(d.t):'—'):(!online(d)?'brak sygnału · ostatnio '+hhmm(d.t):(zs+' · '+(isBase(d)?'Baza '+(TL[d.tm]||''):(WSS3[d.wm]||modeTxt(d)))+(s.c==='crit'||s.c==='warn'?' · '+(s.w==='BATERIA'?'do ładowania':s.s):'')+(d.u===1?' · ⚡ ładuje się':''))),sme=r.querySelector('small');
+  var smT=d.ghost?'nie widziana · ostatnio '+(d.t?hhmm(d.t):'—'):(!online(d)?((sleepLost(d)?'uśpiona · ':'')+'brak sygnału · ostatnio '+hhmm(d.t)):   /* R9d (audyt R9c P3): uśpiona ≠ zaginiona także w tekście */(zs+' · '+(isBase(d)?'Baza '+(TL[d.tm]||''):(WSS3[d.wm]||modeTxt(d)))+(s.c==='crit'||s.c==='warn'?' · '+(s.w==='BATERIA'?'do ładowania':s.s):'')+(d.u===1?' · ⚡ ładuje się':''))),sme=r.querySelector('small');
   if(sme._k!==smT){sme._k=smT;var bi=online(d)&&!d.ghost&&isBase(d)&&d.tm!=null?smT.indexOf('Baza '+TL[d.tm]):-1;sme.textContent='';if(bi<0)sme.textContent=smT;else{sme.appendChild(document.createTextNode(smT.slice(0,bi)+'Baza '));var tp=tpill(d.tm,1);sme.appendChild(tp);sme.appendChild(document.createTextNode(smT.slice(bi+6)))}}   /* R8: „Baza R” z kolorową literą */
   var bt=r.querySelector('.bt');txt(bt,d.ghost?'':V(d.batt,' %'));bt.style.color=!d.ghost&&online(d)&&d.batt!=null?bcol(d.batt):'var(--mut)';cl(r,'off',d.ghost||!online(d));
   r._b0.setAttribute('aria-label',d.name+', '+(d.ghost?'nie widziana – usunąć z listy?':(zs?zs.toLowerCase()+', ':'')+devState(d).s)+(d.batt!=null&&!d.ghost?', bateria '+d.batt+' %':'')+(d.ghost?'':' – otwórz arkusz'))});
