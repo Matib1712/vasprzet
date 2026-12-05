@@ -1163,7 +1163,8 @@ function slotMode(){if(!$('sheet').classList.contains('hide')||vis_($('manAll'))
  if(tLast&&Date.now()-tLastAt<60000&&innerHeight>=700)return 'last';return 'idle'}
 function backLab(){var pk=curPk(),u=pkDeep(pk);return '‹ Wstecz · '+(u?puParentT(pk,u):PKN['tab'+TAB])}
 function backGo(){var pk=curPk();if(pkDeep(pk))pkBack(pk);else if(SRV)closeSrv()}
-function shFootUpd(){var b=$('shIdle');if($('sheet').classList.contains('hide'))return;var pk=$('seg'+shSeg),u=pkDeep(pk),d=shDev(),t=u?'‹ Wstecz · '+(shRet&&shSeg==='G'&&u.parentElement&&!u.parentElement.closest('details.pu[open]')?'Teraz':puParentT(pk,u)):'Zamknij '+(d?d.name:(shName||''));   /* R9c */txt(b,t);if(b.getAttribute('aria-label')!==t)b.setAttribute('aria-label',t)}
+function shBackLab(){var pk=$('seg'+shSeg),u=pkDeep(pk);return u?'‹ Wstecz · '+(shRet&&shSeg==='G'&&u.parentElement&&!u.parentElement.closest('details.pu[open]')?'Teraz':puParentT(pk,u)):''}
+function shFootUpd(){var b=$('shIdle');if($('sheet').classList.contains('hide'))return;var u=pkDeep($('seg'+shSeg)),d=shDev(),t=u?shBackLab():'Zamknij '+(d?d.name:(shName||''));   /* R9c */txt(b,t);if(b.getAttribute('aria-label')!==t)b.setAttribute('aria-label',t)}
 function layB(){var t=$('toast'),md=$('manDock'),hn=$('nextHint'),sl=$('tslot'),H=innerHeight,base=H;
  var dk=$('dock'),tb=$('tabs');if(vis_(dk))base=dk.getBoundingClientRect().top;else if(vis_(tb))base=tb.getBoundingClientRect().top;
  var b0=Math.max(0,H-base),mh=vis_(md)?md.offsetHeight:0;md.style.bottom=b0+'px';
@@ -1178,9 +1179,9 @@ function layB(){var t=$('toast'),md=$('manDock'),hn=$('nextHint'),sl=$('tslot'),
  var vv_=window.visualViewport,ae_=document.activeElement,kbH_=vv_&&innerHeight-vv_.height>120?Math.max(0,innerHeight-vv_.height-vv_.offsetTop):0;
  [$('tPop'),$('tRun')].forEach(function(p){if(p.classList.contains('typing')&&!(ae_&&p.contains(ae_)&&ae_.tagName==='INPUT'))p.classList.remove('typing');if(kbH_&&ae_&&p.contains(ae_)){p.style.bottom=(kbH_+4)+'px';p.style.setProperty('max-height',Math.max(140,vv_.height-Math.max(0,hd-vv_.offsetTop)-8)+'px','important')}});
  var pop=[$('tPop'),$('tRun'),$('manAll')].filter(vis_)[0];if(pop)popFit(pop);var pb_=$('popBg');cl(pb_,'hide',!pop);pb_.style.bottom=b0+'px';   /* R9: tło okienka przyciemnione – cele pod spodem nie są widoczne ani klikalne */
- var bk=m==='back'&&!inSh,tbv=pop?Math.max(tb0,H-pop.getBoundingClientRect().top+6):tb0;
+ var shBk=inSh&&!!pkDeep($('seg'+shSeg)),bk=m==='back'&&!inSh||shBk,tbv=pop?Math.max(tb0,H-pop.getBoundingClientRect().top+6):tb0;
  /* R9: toast zastępuje pas – na podekranie ma wtedy własny przycisk „‹” (powrót dostępny także w oknie Cofnij 10 s, treść nie jest zasłaniana ani przesuwana) */
- var tB=$('toastB');cl(tB,'hide',!bk);if(bk){var bl2=backLab();if(tB.getAttribute('aria-label')!==bl2)tB.setAttribute('aria-label',bl2)}if(!inSh){t.style.setProperty('--tb',tbv+'px');t.style.setProperty('--tmax',Math.max(120,H-tbv-hd-8)+'px')}else t.style.setProperty('--tmax',Math.round(H*0.5)+'px');   /* rozwinięty toast nie wchodzi pod nagłówek */
+ var tB=$('toastB');cl(tB,'hide',!bk);if(bk){var bl2=shBk?shBackLab():backLab();   /* R9c: w arkuszu toast zastępuje stopkę – „‹” wraca jak „‹ Wstecz” stopki (np. do Teraz po zmianie trybu) */if(tB.getAttribute('aria-label')!==bl2)tB.setAttribute('aria-label',bl2)}if(!inSh){t.style.setProperty('--tb',tbv+'px');t.style.setProperty('--tmax',Math.max(120,H-tbv-hd-8)+'px')}else t.style.setProperty('--tmax',Math.round(H*0.5)+'px');   /* rozwinięty toast nie wchodzi pod nagłówek */
  if(t.classList.contains('show'))tMore();shFootUpd();
  document.body.style.setProperty('--resv',(tb0+(kb?0:TSLOT))+'px')}
 /* R9: lista w okienku = całe wiersze (bez częściowo widocznych), maks. 5 wartości przed rundą / 4 w rundzie / 3 rzędy ręcznych – razem z „+ / −” ≤ 7 celów */
@@ -1192,7 +1193,7 @@ function popFit(p){var L=p.id==='tPop'?$('tChips'):(p.id==='tRun'?$('tRunQ'):$('
  var mh=parseFloat(p.style.maxHeight)||400,used=8,k=0;[].forEach.call(p.children,function(c){if(c===L||!vis_(c))return;used+=c.offsetHeight;k++});used+=12*k;
  var rows=Math.max(1,Math.min(cap,n||1,Math.floor((mh-used+12)/76))),h=rows*76-12;if(L._h!==h){L._h=h;L.style.height=h+'px';L.style.flex='none'}}
 addEventListener('resize',function(){layB()});
-tap($('tslotB'),function(){backGo()});tap($('toastB'),function(){backGo()});
+tap($('tslotB'),function(){backGo()});tap($('toastB'),function(){if(!$('sheet').classList.contains('hide')){var pk=$('seg'+shSeg);if(pkDeep(pk))pkBack(pk);return}backGo()});
 $('popBg').addEventListener('pointerdown',function(){manAllClose()});
 function warn(t){toast(t,'warn',null,5000)}
 
@@ -1822,7 +1823,7 @@ function fill(id,v,key){var e=$(id);if(document.activeElement===e)return;if(e._f
 /* kopiowanie ustawień jednej apteczki na wszystkie */
 var CPK=[['cpA','Tryb',[['wm','wm']]],['cpP','Moc IR (zasięg)',[['power','power']]],['cpB','Wysyłka co',[['int','int']]],['cpC','Ładunki, radiacja, odstęp przycisku',[['chg','chm'],['rad','rad'],['mcd','mcd']]],   /* R9b: mcd (fw 1.1.17) */
  ['cpD','Dźwięki, jasność, Easter eggi',[['beep','bp'],['jg','jg'],['bri','bri'],['egg','eg']]],   /* R9 (decyzja 9): Easter eggi (pole eg, fw 1.1.15) */['cpF','Blokada i wygaszanie',[['lock','lk'],['slp','slp']]],
- ['cpE','Opcje bazy (ochrona, leczenie, zasięgi)',[['tkill','tk'],['tkall','tka'],['tkmode','tkm'],['thurt','thu'],['theal','th'],['thp','thp'],['tammo','ta'],['pwr','pwr'],['pwk','pwk'],['pwh','pwh'],['pwa','pwa'],['tkint','tki']]]];
+ ['cpE','Opcje bazy (ochrona, leczenie, moc IR)',[['tkill','tk'],['tkall','tka'],['tkmode','tkm'],['thurt','thu'],['theal','th'],['thp','thp'],['tammo','ta'],['pwr','pwr'],['pwk','pwk'],['pwh','pwh'],['pwa','pwa'],['tkint','tki']]]];
 CPK.forEach(function(k,i){var l=el('label','cb'),c=el('input');c.type='checkbox';c.id=k[0];c.checked=false;   /* R4c: nic domyślnie zaznaczone */l.appendChild(c);var s=el('span');s.appendChild(el('span',null,k[1]));var sm=el('small');sm.id=k[0]+'s';s.appendChild(sm);l.appendChild(s);$('cpBox').appendChild(l);c.addEventListener('change',sr)});
 function cpSrcDev(){var v=$('cpSrc').value;return devs[v]||null}
 function cpUpdAll(){var sel=$('cpSrc'),A=onl(),k=A.map(function(d){return d.name}).join(',');if(sel._k!==k&&document.activeElement!==sel){var cur=sel.value;sel._k=k;sel.innerHTML='';A.forEach(function(d){var o=el('option',null,d.name);o.value=d.name;sel.appendChild(o)});if(cur&&devs[cur])sel.value=cur}
