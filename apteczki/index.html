@@ -499,8 +499,8 @@ body .pk.picking details.pu.pick .chips,body .pk.picking details.pu.pick .c4,bod
 .opt .wml .wmd{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mode.opt.arm5{box-shadow:inset 0 0 0 3px #fbbf24!important}
 /* R9c (Mati 17:47): Runda bez sterowania jedną apteczką – bez kafli, siatki respawnu ręcznego i „Apteczki: n ›” */
-#tabR #tGrid,#tabR #sRest,#tabR #tEmpty,#cMan,#manDock,#manAll{display:none!important}
-#tabR #sAct{margin-top:16px}#tabR #cTiles{margin-top:16px}
+#tGrid,#sRest,#tEmpty,#cMan,#manDock,#manAll{display:none!important}
+#tabG #cGAct,#tabG #cTiles,#tabG #cAllSet{margin-top:16px}
 /* R9c: Apteczki – respawn RĘCZNEJ apteczki bez otwierania arkusza (biały – jedyny biały cel), pod wierszem */
 .frR{display:flex;width:100%;min-height:64px;margin-top:16px;font-size:17px;font-weight:800}.frR.hide{display:none!important}
 body #fleet .fr{margin-top:28px}body #fleet .fr:first-child{margin-top:0}body #fleet .fr.man{padding-bottom:20px}   /* budżet ≤ 7 celów: średni odstęp celów ≥ 94 px także przy wielu RĘCZNYCH */
@@ -740,6 +740,25 @@ details.pu:not(.gr)>summary .qt{flex:none;max-width:100%}
 /* Easter eggi: podpis maks. 2 linie */
 .swr .swt small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 body #fleet .fr0 .m b,body #fleet .fr0 .m small{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;overflow-wrap:normal!important}   /* R9d (audyt R9c P2): stała wysokość wiersza – „brak sygnału · ostatnio…” w jednej linii (360 px) */
+.tabs{grid-template-columns:repeat(2,1fr)!important}   /* R9d: dwie zakładki – Gra i Apteczki */
+#bTeams{display:flex;flex-direction:column;gap:16px;margin:4px 0 16px}
+.btml{font-size:17px;font-weight:800;margin:0 0 8px}
+.tm4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tm4b{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:64px;padding:4px 2px;border-radius:12px;background:var(--b);border:0;color:var(--tx);font-size:13px;font-weight:700;min-width:0}
+.tm4b .tmc{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;color:#0b1220;font-weight:900;font-size:15px}
+.tm4b .tmn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tm4b.act{background:var(--sel);box-shadow:inset 0 0 0 2px #7dd3fc}.tm4b.act::after{content:'✓';position:absolute;top:2px;right:6px;font-size:15px;font-weight:900;color:#7dd3fc}
+.tm4b.dis{opacity:.45}
+.btmu>summary{min-height:64px}
+.qtm{margin:16px 0 0}
+#bPair{display:none!important}   /* R9d: drużyny baz widać w wierszach kolorów */
+/* R9d: Gra (scalona z Rundą) – stały slot alertu (64 px, jedna linia), stan gry, podsumowanie floty jako wiersz › */
+#rAlBox{height:64px;margin:4px 0 8px;overflow:hidden}
+#rAlBox .alerts{gap:0!important}#rAlBox .al{height:64px;min-height:64px!important;max-height:64px}
+#rAlBox .al>span.t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block!important;min-width:0;flex:1}
+#rAlBox .al .btn{min-height:48px!important}
+.alnone{height:64px;display:flex;align-items:center;padding:0 14px;border-radius:12px;border:1px dashed var(--ln);color:var(--mut);font-size:15px}.alnone.hide{display:none!important}
+#fSumB{margin:0}#cTiles{padding-top:12px}
 /* R9d (Mati 20:41): kreator „Baza drużyny” – pełny ekran pod nagłówkiem, „‹ Wstecz” = #navB (to samo miejsce), ✕ anuluje; opcje 64 px co 12 px, jedna kolumna */
 .bwz{position:fixed;left:0;right:0;top:calc(var(--top) + var(--st) + 4px);bottom:0;z-index:38;display:flex;flex-direction:column;background:var(--bg);max-width:720px;margin:0 auto}
 .bwz.hide{display:none!important}
@@ -772,22 +791,29 @@ body #fleet .fr0 .m b,body #fleet .fr0 .m small{white-space:nowrap!important;ove
 <div class="banner hide" id="banner" role="alert"><span id="bannerT"></span><small id="bannerS"></small></div>
 <main class="wrap">
 
-<section class="tab pk" id="tabR" role="tabpanel" aria-labelledby="tbR">
+<section class="tab hide pk" id="tabR" aria-hidden="true"><!-- R9d: Runda scalona z Gra (pusta, zostaje dla starych odwołań) --></section>
+
+<section class="tab pk" id="tabG" role="tabpanel" aria-labelledby="tbG">
+ <!-- R9c (Mati 05.12 17:30 „ustawienia zbyt pochowane”): ustawienia dla wszystkich stoją bezpośrednio na górze zakładki – wiersz „Nazwa · bieżąca wartość ›” otwiera od razu listę opcji;
+      Tryb gry i Moc IR (zasięg) pierwsze, rzadkie za „Więcej ustawień ›”; scenariusze, kopiowanie i pojedyncze apteczki pod nimi -->
+ 
+ <!-- R9d (Mati 21:03 „scal Runda i Gra”): jedna zakładka Gra. Od góry: alert (stały slot – nic nie skacze), stan gry, bazy (kolory + Zamień strony), akcje dla wszystkich,
+      tryb i moc IR inline, podsumowanie floty (› Apteczki), rzadsze wiersze. Akcje i bazy nad trybem: używane w trakcie gry pod presją czasu, a lista 6 trybów ma ~560 px -->
+ <div class="alslot" id="rAlBox"><div class="alerts" id="rAl"></div><div class="alnone" id="rAlNone">Bez alertów</div></div>
  <div class="stline" id="stLine"><span id="stT">Łączę…</span><small id="stS"></small></div>
  <div class="card hide" id="cMan">
   <div class="hd">Respawn ręczny</div>
   <div class="mgrid" id="manGrid"></div>
   <div class="note hide" id="manNote"></div>
  </div>
- <div class="card hide" id="cBases">
+<div class="card hide" id="cBases">
   <div class="hd">Bazy<span class="badge all" id="basesB">WSZYSTKIE BAZY</span></div>
   <div class="bpair" id="bPair"></div>
+  <div id="bTeams"></div>
   <button class="btn wide big hb" id="bSwap"><span>Zamień strony</span></button>
  </div>
- <!-- R6: rzadsze akcje grupowe na osobnym ekranie („Akcje dla wszystkich ›”) -->
- <details class="pu nav" id="sAct"><summary data-t="Akcje">Akcje<span class="h" id="sActH"></span></summary>
  <div class="card" id="cGAct">
-  <div class="hd hide">Akcje<span class="badge all aAll">WSZYSTKIE</span></div>
+  <div class="hd">Akcje dla wszystkich</div>
   <div class="g2"><button class="btn big" id="bRespAll">Respawn wszystkim</button><button class="btn big hb hide" id="bSwap2"><span>Zamień strony</span></button><button class="btn big" id="bKillAll">Strzał ochrony · wszystkie bazy</button></div>
   <details class="pu nav" id="dMore"><summary>Więcej akcji</summary>
    <div class="g2">
@@ -798,27 +824,17 @@ body #fleet .fr0 .m b,body #fleet .fr0 .m small{white-space:nowrap!important;ove
   </details>
   <div class="note hide" id="gActNote"></div>
  </div>
- </details>
- <!-- R9c (Mati 17:47): Runda = tylko sterowanie grupowe i podsumowanie; jedna apteczka – w zakładce Apteczki. Alerty pod akcjami (pojawienie się nie przesuwa celów wyżej);
-      stuknięcie w alert przełącza na Apteczki i otwiera arkusz tej apteczki -->
+<div class="card" id="cAllSet">
+  <div class="hd" id="allHd"><span id="allHdT">Dla wszystkich apteczek</span></div>
+  <div id="setAll"></div>
+ </div>
  <div class="card" id="cTiles">
-  <div class="hd">Apteczki</div>
-  <div class="note" id="fSum" style="margin:0 0 12px;font-weight:700;color:var(--tx)"></div>
-  <div class="alerts" id="rAl"></div>
-  <div class="tgrid" id="tGrid"></div>
+  <button type="button" class="qrow" id="fSumB" aria-label="Apteczki – przejdź do listy"><span class="qt"><b>Apteczki</b><small id="fSum"></small></span></button>
+    <div class="tgrid" id="tGrid"></div>
   <!-- R8 (decyzja 3): powyżej limitu 7 celów pozostałe apteczki pod jednym wierszem -->
   <!-- R9 (decyzja 3): jedna forma zwiniętej listy – wiersz „Apteczki: n ›” z najgorszym problemem w podtytule; ekran: ostrzeżenia z akcjami + wszystkie apteczki -->
   <details class="pu nav hide" id="sRest"><summary data-t="Apteczki"><span class="qt"><b id="sRestT">Apteczki</b><small id="sRestH"></small></span></summary><div class="card" id="sRestC"><div class="alerts" id="alerts"></div><div class="tgrid" id="tGrid2"></div></div></details>
   <div class="empty" id="tEmpty">Czekam na apteczki… Pojawią się, gdy mają internet i ten sam klucz grupy.</div>
- </div>
-</section>
-
-<section class="tab hide pk" id="tabG" role="tabpanel" aria-labelledby="tbG">
- <!-- R9c (Mati 05.12 17:30 „ustawienia zbyt pochowane”): ustawienia dla wszystkich stoją bezpośrednio na górze zakładki – wiersz „Nazwa · bieżąca wartość ›” otwiera od razu listę opcji;
-      Tryb gry i Moc IR (zasięg) pierwsze, rzadkie za „Więcej ustawień ›”; scenariusze, kopiowanie i pojedyncze apteczki pod nimi -->
- <div class="card" id="cAllSet">
-  <div class="hd" id="allHd"><span id="allHdT">Dla wszystkich apteczek</span></div>
-  <div id="setAll"></div>
  </div>
  <details class="pu nav" id="sPre"><summary data-t="Scenariusze">Scenariusze<span class="h" id="sPreH"></span></summary>
  <div class="card" id="cPre">
@@ -926,8 +942,7 @@ body #fleet .fr0 .m b,body #fleet .fr0 .m small{white-space:nowrap!important;ove
  <div id="dOff" class="doff hide">Brak połączenia</div>
 </div>
 <nav class="tabs" id="tabs" role="tablist" aria-label="Zakładki">
- <button id="tbR" role="tab" aria-selected="true" aria-controls="tabR" data-t="R"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>Runda</button>
- <button id="tbG" role="tab" aria-selected="false" aria-controls="tabG" data-t="G"><svg class="i" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>Gra</button>
+ <button id="tbG" role="tab" aria-selected="true" aria-controls="tabG" data-t="G"><svg class="i" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>Gra</button>
  <button id="tbA" role="tab" aria-selected="false" aria-controls="tabA" data-t="A"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="3"/><path d="M12 9v7M8.5 12.5h7"/></svg>Apteczki<span class="cnt hide" id="aCnt"></span></button>
 </nav>
 <!-- R9c (Mati 18:03): JEDEN przycisk powrotu – zawsze lewy górny róg, ta sama współrzędna i rozmiar na każdym podekranie zakładek, w Serwisie i w arkuszu -->
@@ -1014,7 +1029,7 @@ body #fleet .fr0 .m b,body #fleet .fr0 .m small{white-space:nowrap!important;ove
 /* R4 – panel zdalny: zakładki Runda · Gra · Apteczki (zawsze WSZYSTKIE), jedna apteczka = arkusz (dst=NAZWA), Serwis pod kluczem.
    Teksty z sieci tylko przez textContent. render() nie przebudowuje klikalnych elementów ani pól w edycji. */
 function M(){return Object.create(null)}
-var cli=null,devs=M(),infos=M(),wifis=M(),dlogs=M(),otas=M(),diagI=M(),logs=[],pend=[],findT=M(),findAt=M(),broker='wait',discAt=0,reconAt=0,prevDisc=0,rq=0,TAB='R',SRV=false;
+var cli=null,devs=M(),infos=M(),wifis=M(),dlogs=M(),otas=M(),diagI=M(),logs=[],pend=[],findT=M(),findAt=M(),broker='wait',discAt=0,reconAt=0,prevDisc=0,rq=0,TAB='G',SRV=false;
 var rlenSel=null,rlenAt=0,rEndLocal=0,swapHint=false,hintOff=false,PRE={list:[]},FLEET={list:[]},fleetRx=false,fleetOrd=null,admLast=M(),infoAll=0;
 /* R9b (Mati 05.12): krótki opis każdego trybu pod nazwą – co apteczka robi sama, a co po naciśnięciu przycisku */
 var WSD=['Sama odradza graczy co kilka sekund','Odradza tylko po naciśnięciu przycisku','Sama odradza, przycisk daje amunicję','Sama odradza, przycisk: HP + amunicja','Zabiera życie graczom w zasięgu','Odradza tylko swoją drużynę'];
@@ -1736,6 +1751,9 @@ function SetUI(box,ctx,kind){var S={c:[]};function add(u){S.c.push(u)}
    var NB=L.filter(nb),B=L.filter(isBase),f=NB.length?'power':'pwr',LL=NB.length?NB:B;if(sld)updSlider(sld,f,LL,dis||L.some(function(d){return !pctOk(d)})&&L.every(function(d){return !pctOk(d)}));
    var old=L.filter(function(d){return !pctOk(d)}),nm=L.map(function(d){return d.name+' '+zpName(d)}),un=L.map(zpName).filter(function(x,i,a){return a.indexOf(x)===i});
    txt(qr._v,old.length?'stary firmware: '+names(old)+' – zaktualizuj':(L.length>1&&un.length>1?nm.join(' · '):''))});
+  /* R9d (Mati 21:04): w arkuszu bazy (Teraz) – drużyna 4 kolorami wprost, między trybem a mocą */
+  if(kind==='quick'){var qtw=el('div','qtm hide'),qtl=el('div','btml','Drużyna bazy');qtw.appendChild(qtl);box.insertBefore(qtw,qr);
+   add(function(){var d=T()[0],on=!!d&&isBase(d);cl(qtw,'hide',!on);if(!on)return;if(qtw._n!==d.name){qtw._n=d.name;if(qtw._r)qtw._r.remove();qtw._r=tmRow(d.name);qtw.appendChild(qtw._r)}var t=tmNow(d);txt(qtl,'Drużyna bazy · '+(t!=null&&TN[t]?TN[t]:'—'));tmRowUpd(qtw._r,d)})}
   /* R9c (Mati 19:03): tryb i moc IR od razu na karcie – wszystkie opcje widoczne (bez wiersza › i podekranu) */
   if(inlOn)[qm,qr].forEach(function(q){q.classList.remove('pu');q.classList.add('inl');q.open=true;var h=el('div','inh');h.appendChild(el('b',null,q===qm?'Tryb gry':'Moc IR (zasięg)'));var sp=el('span','inn');h.appendChild(sp);q._inn=sp;q.insertBefore(h,q.children[1]);
    q.addEventListener('toggle',function(){if(!q.open)q.open=true})});
@@ -1845,7 +1863,7 @@ var funAllU=funGrid($('funAll'),ctxAll),funOneU=funGrid($('shFun'),ctxOne);
 function actFor(a,d){if((a==='ammo'||a==='heal'||a==='healammo')&&isBase(d)&&!fwOk(d,'1.1.14'))return false;   /* stara baza nadałaby ramkę ogólną (obie drużyny) */
  if(a==='respawn')return d.wm!==4;if(a==='rad')return d.wm===4;if(a==='kill')return isBase(d);if(a==='recharge')return nb(d)&&d.chm>0;return true}
 function grpAct(a,b,lab){var all_=onl(),T=all_.filter(function(d){return actFor(a,d)});sendAct(T,a,b,{grp:T.length===all_.length,lab:lab,none:'Żadna apteczka nie ma trybu, którego to dotyczy'})}
-tap($('bRespAll'),function(b){grpAct('respawn',b,'Respawn')});
+tap($('bRespAll'),function(b){grpAct('respawn',b,'Respawn')});tap($('fSumB'),function(){tab('A')});   /* R9d: podsumowanie floty → Apteczki */
 tap($('bKillAll'),function(b){grpAct('kill',b,'Strzał ochrony baz')});
 [].forEach.call(document.querySelectorAll('#dMore [data-a]'),function(b){tap(b,function(){grpAct(b.dataset.a,b)})});
 hold($('bRestart'),600,restartRound,'Przytrzymaj, żeby zacząć rundę od nowa');
@@ -1861,11 +1879,11 @@ function wakeUndo(T){var nm=T.map(function(d){return d.name}),u=function(){var L
 function sleepOne(d,b){sendAct([d],'sleep',b,{undo:wakeUndo([d])})}
 
 /* ---------- zakładki i Serwis ---------- */
-function tab(t){if(SRV)closeSrv(true);if(TAB!==t&&!undoFn&&$('toast').classList.contains('show')&&typeof toastHide==='function')toastHide();   /* R9c: zwykły „✓” bez Cofnij nie zasłania nowej zakładki (np. „⟳ Respawn” w Apteczkach po STARCIE) – skutek zostaje w „Ostatnio” */
- pkCloseAll($('tab'+t));if(TAB!==t)armG();TAB=t;tabSeq++;manAllClose();['R','G','A'].forEach(function(k){cl($('tab'+k),'hide',k!==t);$('tb'+k).setAttribute('aria-selected',k===t?'true':'false')});
+function tab(t){if(t==='R')t='G';   /* R9d: Runda scalona z Gra */if(SRV)closeSrv(true);if(TAB!==t&&!undoFn&&$('toast').classList.contains('show')&&typeof toastHide==='function')toastHide();   /* R9c: zwykły „✓” bez Cofnij nie zasłania nowej zakładki (np. „⟳ Respawn” w Apteczkach po STARCIE) – skutek zostaje w „Ostatnio” */
+ pkCloseAll($('tab'+t));if(TAB!==t)armG();TAB=t;tabSeq++;manAllClose();['G','A'].forEach(function(k){cl($('tab'+k),'hide',k!==t);$('tb'+k).setAttribute('aria-selected',k===t?'true':'false')});
  if(t==='A')fleetOrd=null;try{scrollTo(0,0)}catch(e){}$('tPop').classList.add('hide');hSync();sr()}
 [].forEach.call(document.querySelectorAll('#tabs button'),function(b){b.addEventListener('click',function(){tab(b.dataset.t)})});
-function openSrv(){if(SRV)return;SRV=true;pkCloseAll($('tabS'));pkSync($('tabS'));   /* R9c: pasek „‹ Wstecz · Serwis” od razu */document.body.classList.add('srv');['R','G','A'].forEach(function(k){cl($('tab'+k),'hide',true);$('tb'+k).setAttribute('aria-selected','false')});cl($('tabS'),'hide',false);cl($('bSrv'),'hide',true);cl($('bBack'),'hide',true);
+function openSrv(){if(SRV)return;SRV=true;pkCloseAll($('tabS'));pkSync($('tabS'));   /* R9c: pasek „‹ Wstecz · Serwis” od razu */document.body.classList.add('srv');['G','A'].forEach(function(k){cl($('tab'+k),'hide',true);$('tb'+k).setAttribute('aria-selected','false')});cl($('tabS'),'hide',false);cl($('bSrv'),'hide',true);cl($('bBack'),'hide',true);
  armG();try{scrollTo(0,0)}catch(e){}hSync();sr()}
 function closeSrv(noBack){if(!SRV)return;SRV=false;document.body.classList.remove('srv');cl($('tabS'),'hide',true);cl($('bSrv'),'hide',false);cl($('bBack'),'hide',true);
  armG();tab(TAB)}
@@ -2062,8 +2080,8 @@ function rAlUpd(A,on,W,run){var zz=on.filter(function(d){return d.zz}).length,ma
  txt($('fSum'),!A.length?'':(on.length+' z '+A.length+' online'+(run?' · gra '+pl:'')+(zz?' · śpi '+zz:'')+(man?' · RĘCZNE '+man:'')+(bs?' · bazy '+bs:'')));
  var now=Date.now(),L=W.filter(function(w){return w.k!=='none'}).map(function(w){var n=wDev(w);if(!rAlSeen[w.k])rAlSeen[w.k]=now;return n?{k:'r'+w.k,c:w.c,t:w.t,row:function(){goDev(n)},_s:rAlSeen[w.k]}:Object.assign({_s:rAlSeen[w.k]},w)});
  Object.keys(rAlSeen).forEach(function(k){if(!W.some(function(w){return w.k===k}))delete rAlSeen[k]});
- var RK={crit:0,warn:1,info:2};L.sort(function(a,b){return (RK[a.c]!=null?RK[a.c]:2)-(RK[b.c]!=null?RK[b.c]:2)||a._s-b._s});   /* najpierw czerwone, w grupie w kolejności pojawienia się; alerty leżą pod „Akcje ›”, więc nowy nie przesuwa akcji */var MX=4,R=L.slice(0,MX);
- if(L.length>MX)R.push({k:'rmore',c:L[MX].c,t:'+'+(L.length-MX)+' – zobacz w Apteczkach',row:function(){tab('A')}});syncAl($('rAl'),R)}
+ var RK={crit:0,warn:1,info:2};L.sort(function(a,b){return (RK[a.c]!=null?RK[a.c]:2)-(RK[b.c]!=null?RK[b.c]:2)||a._s-b._s});   /* najpierw czerwone, w grupie w kolejności pojawienia się; alerty leżą pod „Akcje ›”, więc nowy nie przesuwa akcji */var R=L.slice(0,1);   /* R9d: jeden stały slot na górze Gry – najważniejszy alert, reszta jako „+N” (pełna lista w Apteczkach) */
+ if(R.length&&L.length>1)R=[Object.assign({},R[0],{t:R[0].t+' · +'+(L.length-1)})];syncAl($('rAl'),R);cl($('rAlNone'),'hide',!!R.length)}
 function syncAl(box,W){var m=box._m||(box._m=M()),seen=M(),els=[];
  W.forEach(function(w){var e=m[w.k];if(e&&!!e._row!==!!w.row){e.remove();delete m[w.k];e=null}
   if(!e){e=el(w.row?'button':'div','al');e._row=!!w.row;e.appendChild(el('span','sy'));e.appendChild(el('span','t'));if(w.row){tap(e,function(){if(e._f)e._f(e)})}else if(w.b){var b=el('button','btn',w.b[0]);tap(b,function(){if(e._f)e._f(b)});e.appendChild(b);e._b=b}m[w.k]=e}
@@ -2129,16 +2147,16 @@ function render(){rq=0;var A=all(),on=A.filter(online),off=A.filter(function(d){
  /* R7: alert = jeden wiersz (akcja z adresatem po prawej); przy niskim ekranie (< 820 px) maks. 2 wiersze, inaczej 3, reszta „+N ostrzeżeń ›” (cały wiersz) */
  /* R9 (decyzja 3): alerty na Rundzie nie wchodzą do listy (nic nie przesuwa się pod palcem) – pierwszy z akcją idzie do pasa kciuka (dolny stos), reszta na ekran „Apteczki: n ›”,
     a najgorszy problem jest podtytułem tego wiersza; poza Rundą krytyczne – w pasku pod nagłówkiem */
- var subOpen=!!pkDeep(curPk()),pkR=TAB==='R'&&!SRV&&$('tabR').classList.contains('picking');
+ var subOpen=!!pkDeep(curPk()),pkR=TAB==='G'&&!SRV&&$('tabG').classList.contains('picking');
  var hb0=null,WL=W.filter(function(w){return w!==hb0||SRV||pkR}),WV=WL.filter(function(w){return w.b}).concat(WL.filter(function(w){return !w.b}));   /* na ekranie listy pas kciuka jest schowany – jego alert też na liście */
  syncAl($('alerts'),WV);
  /* R4c: pas kciuka – pierwszy alert z akcją (krytyczny, potem Dołącz), inaczej podpowiedź zamiany stron po KOŃCU */
- var hb=null,hs=!hb&&swapHint&&!run&&on.some(isBase)&&TAB==='R'&&!SRV&&on.some(function(d){return !d.zz}),hv=(!!hb||hs)&&!SRV&&!subOpen,   /* R9: na podekranach pas kciuka schowany (≤ 7 celów; wraca po „Wstecz”) */hn=$('nextHint');   /* R7: „Zamienić strony?” tylko w Rundzie, między KOŃCEM a STARTEM, nie gdy wszystkie śpią */
+ var hb=null,hs=!hb&&swapHint&&!run&&on.some(isBase)&&TAB==='G'&&!SRV&&on.some(function(d){return !d.zz}),hv=(!!hb||hs)&&!SRV&&!subOpen,   /* R9: na podekranach pas kciuka schowany (≤ 7 celów; wraca po „Wstecz”) */hn=$('nextHint');   /* R7: „Zamienić strony?” tylko w Rundzie, między KOŃCEM a STARTEM, nie gdy wszystkie śpią */
  hintSwap=hs;hintFn=hb?hb.b[1]:null;hn._k=hb?hb.k:'swap';cl(hn,'hide',!hv);cl(hn,'crit',!!hb&&hb.c==='crit');cl(hn,'warn',!!hb&&hb.c!=='crit');document.body.classList.toggle('hasHint',hv);if(hv)document.body.style.setProperty('--hintH',hn.offsetHeight+'px');
  if(hv){txtN($('hintT'),hb?hb.t:'Zamienić strony?');txt($('hintGoT'),hb?hb.b[0]:'Zamień')}cl($('bSwap'),'hide',hs&&hv);   /* bez dubla: gdy pas kciuka proponuje zamianę, przycisku w treści nie ma */
  /* R9: na podekranie pasek krytyczny to jedna linia bez przycisków, nałożona na pasek tytułu (nic nie przesuwa się w treści, 0 celów); na ekranie głównym maks. 1 alert z akcją */
  var cw=W.filter(function(w){return w.c==='crit'&&!/^b/.test(w.k)});document.body.classList.toggle('subo',subOpen);
- syncAl($('critBar'),subOpen||TAB==='A'&&!SRV?[]:   /* R9c: w Apteczkach stan widać w wierszach (problemy na górze) – bez dubla w pasku */   /* R9c: na podekranie pasek tytułu ma „‹ Wstecz” – pasek krytyczny go nie przykrywa */((TAB==='R'&&!SRV)?[]:cw.filter(function(w){return !(hv&&hb&&w.k===hb.k)}).slice(0,1)));   /* R8: alert z pasa kciuka nie powtarza się w pasku krytycznym (Gra, Apteczki) */   /* R4b: krytyczne alerty na każdej zakładce */
+ syncAl($('critBar'),subOpen||TAB==='A'&&!SRV?[]:   /* R9c: w Apteczkach stan widać w wierszach (problemy na górze) – bez dubla w pasku */   /* R9c: na podekranie pasek tytułu ma „‹ Wstecz” – pasek krytyczny go nie przykrywa */((TAB==='G'&&!SRV)?[]:cw.filter(function(w){return !(hv&&hb&&w.k===hb.k)}).slice(0,1)));   /* R8: alert z pasa kciuka nie powtarza się w pasku krytycznym (Gra, Apteczki) */   /* R4b: krytyczne alerty na każdej zakładce */
  /* respawn ręczny */
  /* R7: respawn ręczny w stałym miejscu – pas nad dokiem (strefa kciuka) na zakładce Runda; pas kciuka i toast leżą NAD nim, więc nie zmienia pozycji pod palcem */
  /* R8 (decyzja 1): stała siatka 2 kolumny (≥ 165×64, odstęp 12), kolejność po nazwie, bez przewijania w poziomie; powyżej 4 ręcznych – 4 pierwsze + „Pozostałe ręczne (n) ›” (ekran z pełną listą) */
@@ -2152,9 +2170,9 @@ function render(){rq=0;var A=all(),on=A.filter(online),off=A.filter(function(d){
  order($('manGridAll'),MAN.map(function(d){return mBtnsA[d.name]}));
  /* bazy */
  var B=on.filter(isBase),allZz=!!on.length&&on.every(function(d){return d.zz});cl($('cBases'),'hide',!B.length);if(B.length){var bp=$('bPair'),k=B.map(function(d){return d.name+d.tm}).join(',');if(bp._k!==k){bp._k=k;bp.innerHTML='';B.forEach(function(d,i){if(i)bp.appendChild(el('span','x',B.length===2?'⇄':'·'));var s=el('span','bn');s.appendChild(el('span',null,d.name));if(d.tm!=null)s.appendChild(tpill(d.tm));bp.appendChild(s)})}
-  txt($('basesB'),'Wszystkie bazy ('+B.length+')');cl($('bSwap'),'dis',!nt);cl($('bKillAll'),'hide',false)}else cl($('bKillAll'),'hide',true);
+  txt($('basesB'),'Wszystkie bazy ('+B.length+')');bTeamsUpd(B);cl($('bSwap'),'dis',!nt);cl($('bKillAll'),'hide',false)}else cl($('bKillAll'),'hide',true);
  /* R8: w rundzie zamiana stron w „Akcje dla wszystkich ›” (nie w treści Rundy); bez przycisku, gdy wszystkie śpią */
- cl($('bSwap'),'hide',(hs&&hv)||run||allZz);cl($('bSwap2'),'hide',!(run&&B.length));cl($('bSwap2'),'dis',!nt);
+ cl($('bSwap'),'hide',(hs&&hv)||allZz);cl($('bSwap2'),'hide',true);   /* R9d: jeden „Zamień strony” w sekcji Bazy – także w rundzie (akcje są teraz na tej samej zakładce) */cl($('bSwap2'),'dis',!nt);
  /* kafle */
  tabROrder(run);
  cl($('tEmpty'),'hide',A.length>0);
@@ -2167,19 +2185,17 @@ function render(){rq=0;var A=all(),on=A.filter(online),off=A.filter(function(d){
     Pojawienie się alertu niczego nie zmienia w treści (alert idzie do pasa kciuka albo na ekran listy). Liczba wierszy apteczek w trakcie rundy nie zmienia się sama, póki lista jest w widoku –
     przelicza się po wejściu na zakładkę, po powrocie z podekranu, po STARCIE/KOŃCU albo gdy lista jest poza widokiem. Gdy siatka ma 5 celów, „Akcje ›” przechodzą na ekran listy. */
  var gridN=0,akIn=false,   /* R9c: bez siatki i kafli na Rundzie */swapN=!run&&B.length&&!allZz?1:0,room=Math.max(0,7-gridN-1-1-(akIn?0:1)-swapN),Kc=Math.min(A.length,room);
- var sR=$('sRest'),ct=$('cTiles').getBoundingClientRect(),tv=TAB==='R'&&!SRV&&!pkR&&$('sheet').classList.contains('hide')&&ct.bottom>0&&ct.top<innerHeight,kKey=(run?'r'+startAt:'s')+'|'+tabSeq;
+ var sR=$('sRest'),ct=$('cTiles').getBoundingClientRect(),tv=false&&!SRV&&!pkR&&$('sheet').classList.contains('hide')&&ct.bottom>0&&ct.top<innerHeight,kKey=(run?'r'+startAt:'s')+'|'+tabSeq;
  var K=0;kSt={key:kKey,K:K};   /* R9c */
  var rowSh=K<A.length||WV.length>0||akIn;
  if(sR.open){order($('tGrid'),[]);order($('tGrid2'),A.map(function(d){return tiles[d.name]}))}else{order($('tGrid'),A.slice(0,K).map(function(d){return tiles[d.name]}));order($('tGrid2'),A.slice(K).map(function(d){return tiles[d.name]}))}
- var sA=$('sAct'),rc=$('sRestC');if(!sA.open&&!sR.open){if(akIn&&sA.parentNode!==rc)rc.insertBefore(sA,rc.firstChild);else if(!akIn&&sA.parentNode!==$('tabR'))$('tabR').insertBefore(sA,$('cTiles'))}
  /* jedna forma: „Apteczki: n ›” + najgorszy problem w podtytule (ostrzeżenie z ekranu listy, inaczej najgorszy stan apteczki) */
  var wd=A.slice().sort(function(a,b){return probRank(a)-probRank(b)})[0],ws=wd&&probRank(wd)<9?devState(wd):null,sub=WV.length?WV[0].t+(WV.length>1?' · +'+(WV.length-1):''):(ws?wd.name+' · '+ws.s:(on.length===A.length?'wszystkie online':on.length+' z '+A.length+' online')),sc_=WV.length?WV[0].c:(ws?ws.c:'');
  cl(sR,'hide',!rowSh||!A.length);txt($('sRestT'),'Apteczki: '+A.length);txtN($('sRestH'),sub);$('sRestH').className=sc_==='crit'||sc_==='off'?'c':(sc_==='warn'?'w':'');sR.children[0].setAttribute('aria-label','Apteczki: '+A.length+' – '+sub+(akIn?' · akcje dla wszystkich':''));
- cl($('cTiles').querySelector('.hd'),'hide',false);rAlUpd(A,on,W,run);   /* R9c */if(!rowSh&&sR.open){sR.open=false;pkSync($('tabR'))}
+ rAlUpd(A,on,W,run);   /* R9c */
  var dis0=!nt||!on.length,why=!nt?'Brak połączenia':(!on.length?'Brak apteczek online':'Działa w trakcie rundy');
  [$('bRespAll'),$('bKillAll'),$('bRestart')].concat([].slice.call(document.querySelectorAll('#dMore [data-a]'))).forEach(function(b){var a=b.dataset.a,no=a&&!on.some(function(d){return actFor(a,d)});
   cl(b,'dis',dis0||(!run&&a!=='recharge')||no);b.dataset.why=no?'Żadna apteczka nie ma trybu, którego to dotyczy':why});
- txt($('sActH'),run?badgeTxt():'w trakcie rundy');
  var gn=$('gActNote');txt(gn,dis0?why+' – akcje niedostępne':(!run?'🔒 Respawn, amunicja, leczenie, radiacja i strzał ochrony działają w trakcie rundy':''));cl(gn,'hide',!gn.textContent);
 
  /* Gra */
@@ -2194,7 +2210,7 @@ function render(){rq=0;var A=all(),on=A.filter(online),off=A.filter(function(d){
  /* R7: ekran otwarty w widocznym kontenerze – nowe rodzeństwo (np. nowa apteczka) też schowane; ekran, którego jednostkę render ukrył, zamykamy */
  var shO=!$('sheet').classList.contains('hide');[SRV?$('tabS'):$('tab'+TAB)].concat(shO?[$('seg'+shSeg)]:[]).forEach(function(pk){var u=pkDeep(pk);if(!u)return;if(u.closest('.hide')){u.open=false}pkSync(pk)});
  layB();hSync()}
-function tabROrder(run){var t=$('cTiles'),bs=$('cBases'),sa=$('sAct');if(sa.open)return;if(bs.nextElementSibling!==sa)bs.after(sa);if(sa.nextElementSibling!==t)sa.after(t)}   /* R9c: bazy, Akcje ›, potem podsumowanie i alerty (nowy alert niczego nie przesuwa) */
+function tabROrder(run){return;   /* R9d: stała kolejność zakładki Gra */var t=$('cTiles'),bs=$('cBases'),sa=$('sAct');if(sa.open)return;if(bs.nextElementSibling!==sa)bs.after(sa);if(sa.nextElementSibling!==t)sa.after(t)}   /* R9c: bazy, Akcje ›, potem podsumowanie i alerty (nowy alert niczego nie przesuwa) */
 var mBtnsA=M();
 function manMk(d,S){var b=S[d.name];if(b)return b;b=el('button','btn mb');var sp=el('span');b._pl=el('span','pl');sp.appendChild(b._pl);sp.appendChild(el('span'));b.appendChild(sp);b.appendChild(el('small'));b._n=d.name;tap(b,function(){manTap(b)});S[d.name]=b;return b}
 function manUpd(b,d,nt){var o=online(d),empty=d.chm>0&&d.chl===0,lo=innerHeight<700;plSet(b._pl,d);txt(b.children[0].children[1],'⟳ '+d.name);txt(b.children[1],b._msg&&Date.now()<b._mt?b._msg:(!o?'bez sygnału':(!inRound(d)?'tylko w rundzie':(empty?'brak ładunków – uzupełnij':(lo?'respawn':'RESPAWN')+(d.chm>0?(lo?' ':' · ')+V(d.chl)+'/'+d.chm:'')))));   /* R9 (instruktor P3-11): słowo „respawn” także przy 360×640 */
@@ -2263,6 +2279,18 @@ function srvUpd(A){var ip=$('ipList'),k=A.map(function(d){return d.name+d.ip}).j
  var on=A.filter(online),fws=M();on.forEach(function(d){(fws[d.fw]=fws[d.fw]||[]).push(d.name)});
  txt($('diag'),on.length?'Firmware: '+Object.keys(fws).map(function(k){return k+' ('+fws[k].join(', ')+')'}).join(' · ')+' · restarty: '+on.map(function(d){return d.name+' '+(d.rst!=null?(RST[d.rst]||'kod '+d.rst):'—')+(d.up!=null?', '+Math.round(d.up)+' min temu':'')}).join(' · '):'Brak apteczek online.')}
 setInterval(render,1000);
+/* R9d (Mati 21:04 „zmiany kolorów też”): zmiana drużyny każdej bazy wprost – 4 kolory w jednym rzędzie (kółko z literą + nazwa, ✓ przy bieżącej, 64 px);
+   przy 2–4 bazach rząd 4 przycisków jest czytelniejszy niż kolumna (4 × 76 px na bazę); > 3 bazy – wiersze „VA-02 · Czerwoni ›” z listą kolorów po stuknięciu */
+function tmRow(name){var r=el('div','tm4');TN.forEach(function(n,i){var b=el('button','tm4b');b.dataset.v=i;var c=el('span','tmc',TL[i]);c.style.background=TC[i];c.setAttribute('aria-hidden','true');b.appendChild(c);b.appendChild(el('span','tmn',n));
+  b.setAttribute('aria-label',name+': '+TL[i]+' · '+n);b.setAttribute('aria-pressed','false');tap(b,function(){var d=devs[name];if(!d)return;if(d.tm===i&&!pendTm(name))return tip(name+' już jest bazą '+TNG[i],1500);sendCfg([d],function(){return [['team',i]]},'Drużyna: '+TL[i]+' · '+n,b)});r.appendChild(b)});return r}
+function pendTm(n){return pend.some(function(q){return q.per&&q.per[n]&&q.per[n].tm!=null&&q.names.indexOf(n)>=0})}
+function tmRowUpd(r,d){var t=tmNow(d);[].forEach.call(r.children,function(b){var a=+b.dataset.v===t;cl(b,'act',a);b.setAttribute('aria-pressed',a?'true':'false');cl(b,'dis',!online(d)||!net())})}
+var bTm=M();
+function bTeamsUpd(B){var box=$('bTeams'),many=B.length>3,k=(many?'m':'f')+B.map(function(d){return d.name}).join(',');
+ if(box._k!==k){if(!(many&&box.querySelector('details[open]'))){box._k=k;box.innerHTML='';bTm=M();
+  B.forEach(function(d){var n=d.name;if(many){var u=el('details','pu nav btmu'),sm=el('summary');sm.dataset.t=n;sm.appendChild(document.createTextNode(n));var h=el('span','h');sm.appendChild(h);u.appendChild(sm);var col=el('div','c4');TN.forEach(function(tn,i){var b=teamOpt(i);b.dataset.v=i;b.setAttribute('aria-label',n+': '+TL[i]+' · '+tn);tap(b,function(){var dd=devs[n];if(dd)sendCfg([dd],function(){return [['team',i]]},'Drużyna: '+TL[i]+' · '+tn,b)});col.appendChild(b)});u.appendChild(col);u._h=h;u._col=col;box.appendChild(u);bTm[n]=u}
+   else{var w=el('div','btm'),l=el('div','btml');w.appendChild(l);var r=tmRow(n);w.appendChild(r);w._l=l;w._r=r;box.appendChild(w);bTm[n]=w}})}}
+ B.forEach(function(d){var w=bTm[d.name];if(!w)return;var t=tmNow(d),tt=t!=null&&TN[t]?TN[t]:'—';if(w._r){txt(w._l,d.name+' · '+tt);tmRowUpd(w._r,d)}else{txt(w._h,tt);[].forEach.call(w._col.children,function(b){var a=+b.dataset.v===t;cl(b,'act',a);optP(b)})}})}
 /* ---------- R9d (Mati 20:41): kreator „Baza drużyny” – pytania po kolei (drużyna, ochrona, respawn), podsumowanie i JEDEN CFG ze wszystkimi polami ---------- */
 var BWZ=null;
 function bwzOn(){return !!BWZ}
@@ -2323,6 +2351,8 @@ function bwzGo(b){var B=BWZ;if(!B)return;var s=B.st,L=B.n.map(function(n){return
  /* jeden CFG na apteczkę (dla wszystkich z tą samą treścią – dst=*): wm=5 + drużyna + ochrona + respawn; pola, których apteczka nie podaje w HB (starszy firmware) – pominięte */
  sendCfg(L,function(d){if(!baseOk(d))return null;var p=[['wm',5]];if(s.team>=0&&d.tm!=null)p.push(['team',s.team]);K.forEach(function(x){if(d[HBF[x[0]]]!=null)p.push(x)});return p},lab,B.src,{grp:B.grp,ulab:'tryb i ustawienia bazy',skipTxt:'wymaga firmware 1.0.9: '})}
 preBuild();render();
+/* R9d: zakładka z adresu – #t=A → Apteczki; stare #t=R (Runda) i #t=G → Gra */
+(function(){var m=location.hash.replace(/^#/,'').match(/(?:^|&)t=([RGA])/);if(m&&m[1]==='A')tab('A')})();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){navigator.serviceWorker.register('sw.js').catch(function(){});
  navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.t==='nowa'){swNew=true;render()}})}
 connect();
