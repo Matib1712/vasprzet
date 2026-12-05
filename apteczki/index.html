@@ -468,7 +468,9 @@ body .pk.picking details.pu.pick .chips,body .pk.picking details.pu.pick .c4,bod
 /* R9c (audyt P2-4): tryby w dwóch grupach, przy różnych – nazwy apteczek pod opcją zamiast szarego podkreślenia */
 .modes .wmg{font-size:15px;font-weight:800;color:var(--mut);letter-spacing:.04em;margin:4px 0 -4px}
 .mode.opt.some{box-shadow:none!important}
-.mode.opt small.who{display:block;align-self:flex-start;text-align:left;margin-left:0!important;font-size:14px;font-weight:700;color:#e2e8f0;margin-top:2px}
+.mode.opt small.who{display:block;align-self:stretch;text-align:left;margin-left:0!important;font-size:14px!important;font-weight:700;color:#e2e8f0;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mode.opt.hasWho .wmd{display:none!important}   /* nazwy apteczek zastępują opis w tej samej linii – po wyborze nic nie skacze (P2-2) */
+.opt .wml .wmd{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mode.opt.arm5{box-shadow:inset 0 0 0 3px #fbbf24!important}
 /* R9c (Mati 17:47): Runda bez sterowania jedną apteczką – bez kafli, siatki respawnu ręcznego i „Apteczki: n ›” */
 #tabR #tGrid,#tabR #sRest,#tabR #tEmpty,#cMan,#manDock,#manAll{display:none!important}
@@ -1295,7 +1297,7 @@ function pkCloseAll(root){[].forEach.call((root||document).querySelectorAll('det
 document.addEventListener('toggle',function(e){var u=e.target;if(!u||!u.matches||!u.matches('details.pu'))return;var pk=u.closest('.pk');if(!pk)return;
  if(Date.now()-revealAt>400)armG();
  if(u.open){[].forEach.call(pk.querySelectorAll('details.pu[open]'),function(x){if(x!==u&&!x.contains(u)&&!u.contains(x))x.open=false});if(Date.now()-revealAt>400)try{var r=pk.getBoundingClientRect();if(!u.closest('#sheet')&&r.top<0)scrollTo(0,0);var sb=$('shBody');if(u.closest('#sheet'))sb.scrollTop=0}catch(_){}}
- pkSync(pk);hSync();if(u.open&&u.matches('details.q')&&Date.now()-revealAt>400)setTimeout(function(){actInView(u)},0);if(u.open){sr();try{if(document.activeElement===u.children[0]){layB();var fb=pk._pkb&&pk._pkb.querySelector('.back');if(fb&&fb.offsetParent)fb.focus()}}catch(_){}}},true);   /* R9: fokus na „‹ Wstecz” w pasie rezerwy (stopce arkusza) */
+ pkSync(pk);hSync();if(u.open&&u.matches('details.q')&&Date.now()-revealAt>400)setTimeout(function(){actInView(u)},0);setTimeout(function(){actInView(u)},120);if(u.open){sr();try{if(document.activeElement===u.children[0]){layB();var fb=pk._pkb&&pk._pkb.querySelector('.back');if(fb&&fb.offsetParent)fb.focus()}}catch(_){}}},true);   /* R9: fokus na „‹ Wstecz” w pasie rezerwy (stopce arkusza) */
 /* R9c (audyt P2-1): po otwarciu listy opcja z ✓ w widoku (nad dokiem / stopką arkusza) */
 function actInView(u){try{var a=u.querySelector('.opt.act');if(!a||!a.offsetParent)return;var r=a.getBoundingClientRect(),sh=!!u.closest('#sheet'),bot=sh?$('shBody').getBoundingClientRect().bottom:($('dock').offsetParent?$('dock').getBoundingClientRect().top:$('tabs').getBoundingClientRect().top)-8,dy=r.bottom-bot+12;if(dy>0){if(sh)$('shBody').scrollTop+=dy;else scrollBy(0,dy)}}catch(_){}}
 /* pokaż element (zakładka, segment arkusza, ekran, jednostka) – używane przez alerty i testy nawigacji */
@@ -1623,7 +1625,7 @@ function SetUI(box,ctx,kind){var S={c:[]};function add(u){S.c.push(u)}
    sc(function(d){return [['wm',v]]},'Tryb: '+WS[v],b,{T:L})}
   add(function(dis){var all=T(),L=wmT(),cur=common('wm',L),mx=mixed('wm',L),pr=M();L.forEach(function(d){pr[d.wm]=1});
    mb.forEach(function(b,i){cl(b,'act',cur===i);cl(b,'some',mx&&!!pr[i]);optP(b);   /* R7: zakres raz – w bloku „Obecnie” (plakietka), nie w każdej opcji */var old=i===5?L.filter(function(d){return !baseOk(d)}):[];cl(b,'dis',dis||(i===5&&old.length&&old.length===L.length));if(!(b._a5>Date.now())){cl(b._sm,'hide',!old.length);txt(b._sm,old.length?'bez '+names(old)+' (fw < 1.0.9)':'')}
-    var wn=mx&&pr[i]?L.filter(function(d){return d.wm===i}).map(function(d){return d.name}):[];cl(b._who,'hide',!wn.length);txt(b._who,wn.length?wn.join(', '):'')});   /* R9c (audyt P2-4): „VA-03, VA-04” pod opcją */
+    var wn=mx&&pr[i]?L.filter(function(d){return d.wm===i}).map(function(d){return d.name}):[];cl(b._who,'hide',!wn.length);txt(b._who,wn.length?'teraz: '+wn.join(', '):'');cl(b,'hasWho',!!wn.length)});   /* R9c (audyt P2-4): „VA-03, VA-04” pod opcją */
    txt(qm._v,splitTxt('wm',L,function(v){return WSS[v]||v}));
    if(inc){var B=all.filter(isBase);cl(inc,'hide',!B.length);txt(inc._s,B.length?(inc._i.checked?names(B)+' przestaną być bazami':'bazy '+names(B)+' zostają bez zmian'):'');cl(eff,'hide',!(B.length&&inc._i.checked));txt(eff,B.length?'Uwaga: '+andJoin(B.map(function(d){return d.name}))+' przestaną być bazami.':'')}});
   /* drużyna (tylko jedna baza – dla wszystkich jest tabela wierszy) */
@@ -2039,7 +2041,7 @@ function render(){rq=0;var A=all(),on=A.filter(online),off=A.filter(function(d){
  if(hv){txtN($('hintT'),hb?hb.t:'Zamienić strony?');txt($('hintGoT'),hb?hb.b[0]:'Zamień · przytrzymaj')}cl($('bSwap'),'hide',hs&&hv);   /* bez dubla: gdy pas kciuka proponuje zamianę, przycisku w treści nie ma */
  /* R9: na podekranie pasek krytyczny to jedna linia bez przycisków, nałożona na pasek tytułu (nic nie przesuwa się w treści, 0 celów); na ekranie głównym maks. 1 alert z akcją */
  var cw=W.filter(function(w){return w.c==='crit'&&!/^b/.test(w.k)});document.body.classList.toggle('subo',subOpen);
- syncAl($('critBar'),subOpen?[]:   /* R9c: na podekranie pasek tytułu ma „‹ Wstecz” – pasek krytyczny go nie przykrywa */((TAB==='R'&&!SRV)?[]:cw.filter(function(w){return !(hv&&hb&&w.k===hb.k)}).slice(0,1)));   /* R8: alert z pasa kciuka nie powtarza się w pasku krytycznym (Gra, Apteczki) */   /* R4b: krytyczne alerty na każdej zakładce */
+ syncAl($('critBar'),subOpen||TAB==='A'&&!SRV?[]:   /* R9c: w Apteczkach stan widać w wierszach (problemy na górze) – bez dubla w pasku */   /* R9c: na podekranie pasek tytułu ma „‹ Wstecz” – pasek krytyczny go nie przykrywa */((TAB==='R'&&!SRV)?[]:cw.filter(function(w){return !(hv&&hb&&w.k===hb.k)}).slice(0,1)));   /* R8: alert z pasa kciuka nie powtarza się w pasku krytycznym (Gra, Apteczki) */   /* R4b: krytyczne alerty na każdej zakładce */
  /* respawn ręczny */
  /* R7: respawn ręczny w stałym miejscu – pas nad dokiem (strefa kciuka) na zakładce Runda; pas kciuka i toast leżą NAD nim, więc nie zmienia pozycji pod palcem */
  /* R8 (decyzja 1): stała siatka 2 kolumny (≥ 165×64, odstęp 12), kolejność po nazwie, bez przewijania w poziomie; powyżej 4 ręcznych – 4 pierwsze + „Pozostałe ręczne (n) ›” (ekran z pełną listą) */
