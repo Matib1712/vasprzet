@@ -447,6 +447,15 @@ details.gr>summary .m{flex:1;min-width:0}details.gr>summary .m b{display:block}d
 /* arkusz: jedna kolumna */
 .acts .btn{min-height:64px}
 #shActs{margin-bottom:12px}
+/* R9c: wiersze „Tryb gry · Respawn AUTO ›” i „Moc IR (zasięg) · Daleko · 75 % ›” w arkuszu (Teraz) – wygląd wiersza „›” (64 px, etykieta i wartość pod nią) */
+#shQ{margin-bottom:12px}
+.qrow{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;width:100%;min-height:64px;padding:8px 40px 8px 14px;border-radius:12px;background:var(--obj);border:1px solid var(--objl);box-shadow:none;color:var(--tx);text-align:left;font:inherit;cursor:pointer}
+.qrow::after{content:'›';position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:22px;color:var(--mut)}
+.qrow .qt{display:flex;flex-direction:column;gap:2px;max-width:100%;min-width:0}
+.qrow b{font-size:17px;font-weight:700}.qrow small{font-size:15px;font-weight:600;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+/* R9c: ustawienia dla wszystkich na górze zakładki Gra – nagłówek przyklejony pod nagłówkiem aplikacji (nie pod paskiem „‹ Wstecz”) */
+#cAllSet>.hd{top:calc(var(--top) + var(--st) + 4px)}
+#sMoreSet>.in{padding:0}
 .btn.mb{background:var(--tx);color:#0b1220}.btn.mb small{color:#334155}.btn.mb.flash{background:var(--go);color:#fff}.btn.mb.dis{background:var(--b);color:var(--tx)}
 /* R6 – dopięcie gęstości */
 details.pu>summary .h{flex:0 1 45%;min-width:0;overflow-wrap:anywhere}
@@ -714,8 +723,15 @@ details.pu:not(.gr)>summary .qt{flex:none;max-width:100%}
 </section>
 
 <section class="tab hide pk" id="tabG" role="tabpanel" aria-labelledby="tbG">
+ <!-- R9c (Mati 05.12 17:30 „ustawienia zbyt pochowane”): ustawienia dla wszystkich stoją bezpośrednio na górze zakładki – wiersz „Nazwa · bieżąca wartość ›” otwiera od razu listę opcji;
+      Tryb gry i Moc IR (zasięg) pierwsze, rzadkie za „Więcej ustawień ›”; scenariusze, kopiowanie i pojedyncze apteczki pod nimi -->
+ <div class="card" id="cAllSet">
+  <div class="hd" id="allHd"><span id="allHdT">Dla wszystkich apteczek</span></div>
+  <div id="setAll"></div>
+ </div>
+ <details class="pu nav" id="sPre"><summary data-t="Scenariusze">Scenariusze<span class="h" id="sPreH"></span></summary>
  <div class="card" id="cPre">
-  <div class="hd">Scenariusze<span class="badge all aAll">WSZYSTKIE</span></div>
+  <div class="hd hide">Scenariusze<span class="badge all aAll">WSZYSTKIE</span></div>
   <div class="pst" id="preSt"></div>
   <div class="pgrid" id="preGrid"></div>
   <details class="pu nav" id="preMg"><summary>Zapisz albo usuń scenariusz</summary>
@@ -724,20 +740,15 @@ details.pu:not(.gr)>summary .qt{flex:none;max-width:100%}
    <div class="note">Zapisuje ustawienia każdej apteczki osobno. Widać je na każdym telefonie z tym linkiem. Scenariusze z panelu w apteczce to osobny zestaw.</div>
   </details>
  </div>
- <details class="pu nav" id="sAll"><summary data-t="Dla wszystkich">Dla wszystkich<span class="h aAll"></span></summary>
- <div class="card" id="cAllSet">
-  <div class="hd hide">Dla wszystkich<span class="badge all aAll">WSZYSTKIE</span></div>
-  <div id="setAll"></div>
-  <!-- R4c: kopiowanie ustawień jednej apteczki na wszystkie – tylko tutaj (akcja grupowa), nie w arkuszu jednej apteczki -->
-  <details class="pu" id="cCopy"><summary data-t="Kopiuj z apteczki">Kopiuj z apteczki<span class="h" id="cpFrom"></span></summary><div class="in">
-   <label class="lb" for="cpSrc">Skopiuj z</label><select id="cpSrc" aria-label="Apteczka źródłowa"></select>
-   <div class="note">Zaznacz, co skopiować na pozostałe apteczki online. Drużyna bazy i Fun zostają bez zmian.</div>
-   <div id="cpBox"></div>
-   <div class="note" id="cpSum"></div>
-   <button class="btn wide hb" id="bCopy" style="margin-top:8px"><span id="bCopyT">Skopiuj na wszystkie</span></button><div id="cpAsk"></div>
-  </div></details>
- </div>
  </details>
+ <!-- R4c: kopiowanie ustawień jednej apteczki na wszystkie – tylko tutaj (akcja grupowa), nie w arkuszu jednej apteczki; R9c: osobny wiersz zakładki -->
+ <details class="pu nav" id="cCopy"><summary data-t="Kopiuj z apteczki">Kopiuj z apteczki<span class="h" id="cpFrom"></span></summary><div class="card"><div class="in">
+  <label class="lb" for="cpSrc">Skopiuj z</label><select id="cpSrc" aria-label="Apteczka źródłowa"></select>
+  <div class="note">Zaznacz, co skopiować na pozostałe apteczki online. Drużyna bazy i Fun zostają bez zmian.</div>
+  <div id="cpBox"></div>
+  <div class="note" id="cpSum"></div>
+  <button class="btn wide hb" id="bCopy" style="margin-top:8px"><span id="bCopyT">Skopiuj na wszystkie</span></button><div id="cpAsk"></div>
+ </div></div></details>
  <details class="pu nav" id="sOne"><summary>Każda apteczka osobno</summary>
  <div class="card" id="cTable">
   <div class="hd hide">Każda apteczka osobno</div>
@@ -850,6 +861,8 @@ details.pu:not(.gr)>summary .qt{flex:none;max-width:100%}
     <div class="acts" id="shActs">
      <button class="btn big" data-a="respawn">Respawn</button><button class="btn big" data-a="rad">Radiacja</button><button class="btn big" data-a="kill">Strzał ochrony</button>
     </div>
+    <!-- R9c (Mati 05.12 17:30): tryb i moc IR z bieżącą wartością – jedno stuknięcie otwiera listę opcji (segment Gra, „‹ Wstecz” wraca do Teraz); pod akcjami głównymi, więc Respawn zostaje na miejscu -->
+    <div class="g1" id="shQ"><button type="button" class="qrow" id="shQm" data-k="wm" aria-haspopup="true"><span class="qt"><b>Tryb gry</b><small id="shQmV">—</small></span></button><button type="button" class="qrow" id="shQp" data-k="zas" aria-haspopup="true"><span class="qt"><b>Moc IR (zasięg)</b><small id="shQpV">—</small></span></button></div>
     <div class="g1"><button class="btn big" id="shJoin">Dołącz do rundy</button><button class="btn big" id="shFind">Znajdź</button>
     <button class="swr" id="shZz" role="switch" aria-checked="true"><span class="swt"><b id="shZzL">Czuwanie</b><small id="shZzS"></small></span><span class="tr"><span class="kn"></span></span></button></div>
     <div class="note" id="shActNote"></div>
@@ -864,7 +877,7 @@ details.pu:not(.gr)>summary .qt{flex:none;max-width:100%}
   </div>
   <div id="segG" class="hide pk">
    <div class="card"><div id="setOne"></div></div>
-   <div class="note">Ustawienia tej apteczki na wszystkie skopiujesz w Gra › Dla wszystkich › Kopiuj z apteczki.</div>
+   <div class="note">Ustawienia tej apteczki na wszystkie skopiujesz w Gra › Kopiuj z apteczki.</div>
   </div>
   <div id="segS" class="hide pk">
    <div class="nav3"><button class="btn" id="svPrev">‹ poprzednia</button><button class="btn" id="svNext">następna ›</button></div>
@@ -876,7 +889,7 @@ details.pu:not(.gr)>summary .qt{flex:none;max-width:100%}
      <div class="prew"><input id="svPs" type="password" placeholder="hasło" autocomplete="new-password" aria-label="Hasło sieci"><button class="btn" id="svWadd">Dodaj</button></div>
      <div class="note">Nowa sieć zadziała po restarcie albo gdy apteczka zgubi obecną. Sieci areny LaserNET są wbudowane osobno.</div></div></details>
     <details class="card pu nav" style="margin-top:12px"><summary>PIN panelu w apteczce<span class="h" id="svPinN"></span></summary><div class="in"><div class="prew"><input id="svPin" type="password" inputmode="numeric" maxlength="8" placeholder="4–8 cyfr" autocomplete="new-password" aria-label="Nowy PIN"><button class="btn" id="svPinB">Ustaw</button></div><div id="svPinAsk"></div></div></details>
-    <details class="card pu nav" style="margin-top:12px"><summary>Przyciski zasięgu</summary><div class="in"><div id="svZp"></div></div></details>
+    <details class="card pu nav" style="margin-top:12px"><summary>Przyciski mocy IR (zasięgu)</summary><div class="in"><div id="svZp"></div></div></details>
     <details class="card pu nav" style="margin-top:12px"><summary>Dźwięk, jasność, blokada</summary><div class="in"><div id="rareOne"></div></div></details>
     <details class="card pu nav" style="margin-top:12px"><summary>Rytm i rozrzut</summary><div class="in">
      <div class="q"><div class="ql">Ta apteczka nadaje rytm grupie<span class="v" id="svSyncV"></span></div><div class="chips" id="svSync"></div><div class="note hide" id="svSyncW"></div></div>
@@ -907,6 +920,11 @@ var TN=['Czerwoni','Niebiescy','Żółci','Zieloni'],TNG=['Czerwonych','Niebiesk
 var FUN=['Wyłączone','Dyskoteka','Stroboskop','Policja','Kogut','Tęcza','Bicie serca','Ogień','Toksyczny','Burza','Skaner','Iskierki','Oddech'];
 var RST={0:'nieznana',1:'włączenie zasilania',2:'przycisk reset',3:'programowy',4:'błąd programu',5:'watchdog',6:'watchdog',7:'watchdog',8:'wybudzenie',9:'spadek napięcia',10:'SDIO'},RSTS={4:'błąd',5:'watchdog',6:'watchdog',7:'watchdog',9:'spadek napięcia'};
 var ZPN=['Blisko','Daleko','Blisko zew.','Daleko zew.'];
+/* R9c: moc IR (zasięg) apteczki – przyciski zp (ADM info) i bieżąca moc (baza: pwr) */
+function zpOfD(d){var I=infos[d.name];return I&&I.zp?I.zp:null}
+function pwrOf(d){return isBase(d)?d.pwr:d.power}
+function zpNameD(d){var z=zpOfD(d),c=pwrOf(d),j=z?z.indexOf(c):-1;return j>=0?ZPN[j]:V(c,' %')}
+function pwrTxt(d){var c=pwrOf(d);if(c==null)return '—';var n=zpNameD(d);return /%/.test(n)?n:n+' · '+V(c,' %')}
 var OPT={rlen:[[0,'∞'],[5,'5'],[10,'10'],[15,'15'],[20,'20'],[30,'30'],[45,'45'],[60,'60']],
  int:[[1000,'1 s'],[2000,'2 s'],[3000,'3 s'],[5000,'5 s'],[10000,'10 s'],[20000,'20 s']],chg:[[0,'∞'],[10,'10'],[20,'20'],[40,'40'],[80,'80'],[200,'200']],
  mcd:[[0,'bez limitu'],[2,'2 s'],[3,'3 s'],[5,'5 s'],[10,'10 s']],   /* R9b: odstęp przycisku (RĘCZNY), fw 1.1.17 */
@@ -1145,7 +1163,7 @@ function slotMode(){if(!$('sheet').classList.contains('hide')||vis_($('manAll'))
  if(tLast&&Date.now()-tLastAt<60000&&innerHeight>=700)return 'last';return 'idle'}
 function backLab(){var pk=curPk(),u=pkDeep(pk);return '‹ Wstecz · '+(u?puParentT(pk,u):PKN['tab'+TAB])}
 function backGo(){var pk=curPk();if(pkDeep(pk))pkBack(pk);else if(SRV)closeSrv()}
-function shFootUpd(){var b=$('shIdle');if($('sheet').classList.contains('hide'))return;var pk=$('seg'+shSeg),u=pkDeep(pk),d=shDev(),t=u?'‹ Wstecz · '+puParentT(pk,u):'Zamknij '+(d?d.name:(shName||''));txt(b,t);if(b.getAttribute('aria-label')!==t)b.setAttribute('aria-label',t)}
+function shFootUpd(){var b=$('shIdle');if($('sheet').classList.contains('hide'))return;var pk=$('seg'+shSeg),u=pkDeep(pk),d=shDev(),t=u?'‹ Wstecz · '+(shRet&&shSeg==='G'&&u.parentElement&&!u.parentElement.closest('details.pu[open]')?'Teraz':puParentT(pk,u)):'Zamknij '+(d?d.name:(shName||''));   /* R9c */txt(b,t);if(b.getAttribute('aria-label')!==t)b.setAttribute('aria-label',t)}
 function layB(){var t=$('toast'),md=$('manDock'),hn=$('nextHint'),sl=$('tslot'),H=innerHeight,base=H;
  var dk=$('dock'),tb=$('tabs');if(vis_(dk))base=dk.getBoundingClientRect().top;else if(vis_(tb))base=tb.getBoundingClientRect().top;
  var b0=Math.max(0,H-base),mh=vis_(md)?md.offsetHeight:0;md.style.bottom=b0+'px';
@@ -1212,7 +1230,10 @@ function hold(b,getMs,fn,hint,armFn){b.classList.add('hb');var prog=0,down=false
 /* ---------- R6: stopniowe odkrywanie. Kontener .pk (zakładka, segment arkusza) zawiera jednostki details.pu (wiersz „Nazwa ›”).
    Otwarta jednostka zajmuje cały kontener (reszta ukryta), u góry pasek „‹ Wstecz”. Bez rozwijania w środku listy. ---------- */
 function pkDeep(pk){var o=[].filter.call(pk.querySelectorAll('details.pu[open]'),function(u){return !u.querySelector('details.pu[open]')});return o[0]||null}
-function pkBack(pk){var u=pkDeep(pk);if(u){var sm=u.children[0];u.open=false;tabSeq++;pkSync(pk);armG();hSync();sr();try{var ae=document.activeElement;if(ae&&(ae.classList.contains('back')||ae.id==='tslotB'||ae.id==='shIdle')&&sm){layB();sm.focus()}}catch(_){}}}
+function pkBack(pk){var u=pkDeep(pk);if(u){var sm=u.children[0];u.open=false;tabSeq++;pkSync(pk);
+  /* R9c: lista otwarta z wiersza w Teraz – „‹ Wstecz” (i systemowy „wstecz”) wraca do Teraz */
+  if(pk.id==='segG'&&shRet&&!pkDeep(pk)){shRet=0;sm=null;var ae0=document.activeElement,fb0=ae0&&(ae0.classList.contains('back')||ae0.id==='shIdle');shSegSet('T');try{var qb=$(u.dataset.k==='zas'?'shQp':'shQm');if(qb&&fb0)qb.focus({preventScroll:true})}catch(_){}}
+  armG();hSync();sr();try{var ae=document.activeElement;if(ae&&(ae.classList.contains('back')||ae.id==='tslotB'||ae.id==='shIdle')&&sm){layB();sm.focus()}}catch(_){}}}
 function pkBar(pk){if(pk._pkb)return pk._pkb;var b=el('div','pkb'),bk=el('button','btn back','‹ Wstecz'),t=el('b','pkt');bk.setAttribute('aria-label','Wstecz');b.appendChild(bk);b.appendChild(t);pk.insertBefore(b,pk.firstChild);pk._pkb=b;
  /* R7: drugi, pełnoszeroki „‹ Wstecz” na końcu ekranu – w strefie kciuka */
  var b2=el('button','btn wide back back2','‹ Wstecz');b2.setAttribute('aria-label','Wstecz');pk.appendChild(b2);pk._pkb2=b2;
@@ -1234,11 +1255,11 @@ var revealAt=0;function reveal(e){if(!e||!e.closest)return;revealAt=Date.now();t
  if(e.matches&&e.matches('details.pu')&&e.parentElement)us=us;   /* sama jednostka: tylko jej rodzice */
  us.forEach(function(u){if(!u.open){var pk=u.closest('.pk');if(pk)[].forEach.call(pk.querySelectorAll('details.pu[open]'),function(x){if(x!==u&&!x.contains(u)&&!u.contains(x))x.open=false});u.open=true}});
  var pk=e.closest('.pk');if(pk){[].forEach.call(pk.querySelectorAll('details.pu[open]'),function(x){if(!x.contains(e))x.open=false});pkSync(pk)}}
-/* wartość w wierszu jednostki (np. „Zasięg  Daleko”) */
+/* wartość w wierszu jednostki (np. „Moc IR (zasięg)  Daleko · 75 %”) */
 function puVals(){[].forEach.call(document.querySelectorAll('details.q.pu'),function(u){var sv=u._sv;if(!sv)return;var v='';
   if(u._val)v=u._val();else{var a=[].map.call(u.querySelectorAll(':scope>.chips .ch.act,:scope>.c4 .ch.act,:scope>.modes .mode.act'),function(b){return (b.children[0]||b).textContent.replace(/ · \d+$/,'').replace(/^✓\s*/,'')});
    var sl=u.querySelector(':scope>.sl b');v=a.length?a.join(', '):(sl&&sl.textContent!=='–'?sl.textContent:'');if(!v&&u._v)v=u._v.textContent;if(!v&&u.querySelector('.ch.some,.mode.some'))v='różne'}
-  if(/^różne/.test(v))v='różne';if(u._cur)txt(u._cur,'Obecnie: '+(v||'—'));if(v.length>22)v=v.slice(0,21)+'…';txt(sv,v)});
+  if(/^różne/.test(v))v='różne';if(u._cur)txt(u._cur,'Obecnie: '+(v||'—'));if(v.length>22&&!/^(wm|zas)$/.test(u.dataset.k||''))v=v.slice(0,21)+'…';txt(sv,v)});   /* R9c: tryb i moc IR bez obcinania (wartość w osobnej linii, CSS: wielokropek) */
  [].forEach.call(document.querySelectorAll('details.sd.pu'),function(d){if(d._cur&&d._h)txt(d._cur,'Obecnie: '+(d._h.textContent||'—'))})}
 /* zwykłe stuknięcie, ale nie w pierwszych 300 ms po otwarciu arkusza */
 var sheetGuard=0;
@@ -1317,7 +1338,7 @@ function sendCfg(T,pf,lab,el,o){o=o||{};if(!net())return warn('Brak połączenia
  /* R7: Cofnij bierze apteczki na nowo z devs po nazwie (świeży czas HB), te bez sygnału wymienia w toaście */
  var uN=ok.map(function(d){return d.name}),uF=M();Object.keys(keys).forEach(function(k){if(HBF[k])uF[HBF[k]]=1});
  var ulab=o.ulab||ULAB[Object.keys(keys)[0]]||'zmianę';
- /* R8: czytelny toast cofnięcia – „Przywrócono zasięg sprzed zmiany → wszystkie (6)” */
+ /* R8: czytelny toast cofnięcia – „Przywrócono moc IR (zasięg) sprzed zmiany → wszystkie (6)” */
  var undo=canU&&o.undo!==false?function(){var L=uN.map(function(n){return devs[n]}).filter(Boolean);sendCfg(L,function(d){var pv=prev[d.name]||{};return Object.keys(pv).map(function(k){return [k,pv[k]]})},'Przywrócono '+ulab+' sprzed zmiany',null,{undo:false,grpTxt:o.grp})}:null;   /* cofnięcie zawsze po nazwach (bez dst=*), „wszystkie” tylko w tekście */
  /* R9 (decyzja 1): przed cofnięciem – stan z ostatniego HB: pole z inną wartością niż nasza i niż sprzed zmiany = zmienił ktoś inny → nie cofamy */
  var prevF=M(),tC=Date.now();ok.forEach(function(d){var pf2={};Object.keys(per[d.name]).forEach(function(f){pf2[f]=d[f]});prevF[d.name]=pf2});   /* stara wartość dopuszczalna tylko w HB sprzed potwierdzenia (≤ 3 s od zmiany) */
@@ -1327,7 +1348,7 @@ function sendCfg(T,pf,lab,el,o){o=o||{};if(!net())return warn('Brak połączenia
  track({s0:s0,names:ok.map(function(d){return d.name}),per:per,lab:full,el:el,tail:tail,prob:!!prob,tok:o.tok||null,undo:undo,ulab:ulab,retry:function(n){send('CFG;dst='+n+';'+bodies[n],1)}})}
 /* R9 (decyzja 7): skutek zawsze pierwszy, wyjątki po nim */
 function tFirst(lab,tail){return lab+(tail||'')}
-var ULAB={mcd:'odstęp przycisku',wm:'tryb',power:'zasięg',pwr:'zasięg',int:'wysyłkę',chg:'ładunki',rad:'radiację',team:'drużynę',fun:'Fun',bri:'jasność',slp:'wygaszanie',beep:'dźwięki',jg:'dżingiel',egg:'easter eggi',lock:'blokadę',sync:'rytm',tkill:'ochronę',tkall:'ochronę',thurt:'ochronę',pwk:'ochronę',tkint:'ochronę',theal:'leczenie',pwh:'leczenie',tammo:'amunicję',pwa:'amunicję'};
+var ULAB={mcd:'odstęp przycisku',wm:'tryb',power:'moc IR (zasięg)',pwr:'moc IR (zasięg)',int:'wysyłkę',chg:'ładunki',rad:'radiację',team:'drużynę',fun:'Fun',bri:'jasność',slp:'wygaszanie',beep:'dźwięki',jg:'dżingiel',egg:'easter eggi',lock:'blokadę',sync:'rytm',tkill:'ochronę',tkall:'ochronę',thurt:'ochronę',pwk:'ochronę',tkint:'ochronę',theal:'leczenie',pwh:'leczenie',tammo:'amunicję',pwa:'amunicję'};
 /* akcje ACT */
 var ALAB={respawn:'Respawn',ammo:'Amunicja',heal:'Leczenie',healammo:'Leczenie + amunicja',rad:'Radiacja',recharge:'Uzupełnij ładunki',kill:'Strzał ochrony',sleep:'Uśpij',wake:'Obudź',findon:'Znajdź',findoff:'Wyłącz syrenę'};
 var lastAct=M();
@@ -1519,7 +1540,7 @@ function teamTxt(t){return t==null||!TN[t]?'—':TL[t]+' · '+TN[t]}
 /* R7: ekran wyboru zaczyna się od nieklikalnego bloku „Obecnie: …” (≥ 72 px; zakres jako plakietka) – pierwsza opcja nie leży pod wierszem, który ją otworzył */
 function qBox(parent,title,h){var q=el('details','q pu'),sm=el('summary'),sv=el('span','h');sm.appendChild(el('span','qt',title));sm.appendChild(sv);q.appendChild(sm);q._sv=sv;var l=el('div','ql now');l.appendChild(el('span','qlt',title));if(h){l.appendChild(el('span','h',h))}var c=el('span','cur');l.appendChild(c);q._cur=c;var v=el('span','v');l.appendChild(v);q.appendChild(l);parent.appendChild(q);q._v=v;return q}
 function splitTxt(f,L,fn){if(L.length<2||!mixed(f,L))return '';return 'różne: '+L.map(function(d){return d.name+' '+(d[f]==null?'—':(fn?fn(d[f]):d[f]))}).join(' · ')}
-function slider(parent,ctx,onSet){var c=el('div','sl');c.innerHTML='<button type="button" class="ch" aria-label="minus 5 %">−</button><input type="range" min="1" max="100" step="1" aria-label="Zasięg w procentach"><button type="button" class="ch" aria-label="plus 5 %">+</button><b>–</b>';
+function slider(parent,ctx,onSet){var c=el('div','sl');c.innerHTML='<button type="button" class="ch" aria-label="minus 5 %">−</button><input type="range" min="1" max="100" step="1" aria-label="Moc IR (zasięg) w procentach"><button type="button" class="ch" aria-label="plus 5 %">+</button><b>–</b>';
  var r=c.children[1],b=c.children[3];c._r=r;c._b=b;function go(){c._drag=0;onSet(+r.value,c)}
  r.addEventListener('input',function(){c._drag=1;txt(b,r.value+' %')});r.addEventListener('change',go);
  hold(c.children[0],ctx.hm,function(){r.value=Math.max(1,+r.value-5);txt(b,r.value+' %');go()},'Runda trwa – przytrzymaj');
@@ -1534,7 +1555,9 @@ function SetUI(box,ctx,kind){var S={c:[]};function add(u){S.c.push(u)}
  function sc(pf,l,b,o){o=o||{};o.grp=ctx.grp;o.hold=!!(ctx.hm&&ctx.hm());sendCfg(o.T||T(),pf,l,b,o)}
  if(kind==='game'){
   /* tryb */
-  var qm=qBox(box,'Tryb gry'),mg=el('div','modes');qm.appendChild(mg);var mb=[];
+  var qm=qBox(box,'Tryb gry'),mg=el('div','modes');qm.dataset.k='wm';qm.appendChild(mg);var mb=[];
+  /* R9c: wiersz „Tryb gry · Respawn AUTO” – sama nazwa trybu (bez opisu WSD), przy różnych „różne” */
+  qm._val=function(){var L=wmT().filter(online);if(!L.length)return '';var c=common('wm',L);return c==null?'różne':(WS[c]||'—')};
   WS.forEach(function(n,i){var b=el('button','mode opt'+(i===4?' r':''));var bl=el('span','wml');bl.appendChild(el('span',null,n));bl.appendChild(el('small','wmd',WSD[i]));b.appendChild(bl);b.setAttribute('aria-pressed','false');b._n0=n;var sm=el('small','hide');b.appendChild(sm);b._sm=sm;b.dataset.v=i;
    hold(b,ctx.hm,function(){setWm(i,b)},'Runda trwa – przytrzymaj, żeby zmienić tryb');mg.appendChild(b);mb.push(b)});
   if(!ctx.grp){var qn=qm.querySelector('.ql.now');if(qn)qn.classList.add('hide')}   /* R9b: przy jednej apteczce ✓ przy opcji wystarcza */
@@ -1552,27 +1575,31 @@ function SetUI(box,ctx,kind){var S={c:[]};function add(u){S.c.push(u)}
    qt._val=function(){var L=T().filter(isBase),c=common('tm',L);return c==null?'':teamTxt(c)};
    add(function(dis){var L=T().filter(isBase);cl(qt,'hide',!L.length);var cur=common('tm',L);tb.forEach(function(b,i){cl(b,'act',cur===i);cl(b,'dis',dis);optP(b)})})}
   /* zasięg: przyciski (każda apteczka SWOJA wartość zp), − 5 % +, suwak */
-  var qr=qBox(box,'Zasięg'),zc=el('div','c4');qr.dataset.k='zas';qr.appendChild(zc);var zb=[];
+  var qr=qBox(box,'Moc IR (zasięg)'),zc=el('div','c4');   /* R9c: „Zasięg” → „Moc IR (zasięg)” */qr.dataset.k='zas';qr.appendChild(zc);var zb=[];
   ZPN.forEach(function(n,i){var b=el('button','ch opt');b.appendChild(el('span',null,n));b.setAttribute('aria-pressed','false');var s=el('small',null,'');b.appendChild(s);b._s=s;b._n0=n;
    hold(b,ctx.hm,function(){zpAll(i,b)},'Runda trwa – przytrzymaj');zc.appendChild(b);zb.push(b)});
   var zn=el('div','note hide');qr.appendChild(zn);
-  function zpOf(d){var I=infos[d.name];return I&&I.zp?I.zp:null}
+  var zpOf=zpOfD;
   function zpAll(i,b){var L=T(),no=L.filter(function(d){return online(d)&&!zpOf(d)});
-   sc(function(d){var z=zpOf(d);if(!z)return null;return isBase(d)?[['pwr',z[i]],['pwh',z[i]],['pwa',z[i]]]:[['power',z[i]]]},'Zasięg: '+ZPN[i]+(L.length===1&&zpOf(L[0])?' ('+zpOf(L[0])[i]+' %)':''),b,{skipTxt:'brak danych o przyciskach: '})}
+   sc(function(d){var z=zpOf(d);if(!z)return null;return isBase(d)?[['pwr',z[i]],['pwh',z[i]],['pwa',z[i]]]:[['power',z[i]]]},'Moc IR (zasięg): '+ZPN[i]+(L.length===1&&zpOf(L[0])?' ('+zpOf(L[0])[i]+' %)':''),b,{skipTxt:'brak danych o przyciskach: '})}
   /* R7: suwak i − / + tylko w arkuszu jednej apteczki (dla wszystkich – same presety) */
-  var sld=ctx.grp?null:slider(qr,ctx,function(v,c){sc(function(d){return isBase(d)?[['pwr',v]]:[['power',v]]},'Zasięg '+v+' %',c)});
-  function zpName(d){var z=zpOf(d),c=isBase(d)?d.pwr:d.power,j=z?z.indexOf(c):-1;return j>=0?ZPN[j]:V(c,' %')}
-  qr._val=function(){var L=T().filter(online);if(!L.length)return '';var n=L.map(zpName),u=n.filter(function(x,i){return n.indexOf(x)===i});return u.length===1?u[0]:'różne'};
+  var sld=ctx.grp?null:slider(qr,ctx,function(v,c){sc(function(d){return isBase(d)?[['pwr',v]]:[['power',v]]},'Moc IR (zasięg) '+v+' %',c)});
+  var zpName=zpNameD;
+  /* R9c: wiersz „Moc IR (zasięg) · Daleko · 75 %” – przycisk i procent, gdy wspólne; sam przycisk, gdy procenty różne; „różne” */
+  qr._val=function(){var L=T().filter(online);if(!L.length)return '';var n=L.map(zpName),u=n.filter(function(x,i){return n.indexOf(x)===i});if(u.length!==1)return 'różne';
+   var pc=L.map(pwrOf),c=pc.every(function(x){return x===pc[0]})?pc[0]:null;return /%/.test(u[0])||c==null?u[0]:u[0]+' · '+V(c,' %')};
   add(function(dis){var L=T().filter(online);var z=L.map(zpOf),have=z.filter(Boolean);
    var am=-1;zb.forEach(function(b,i){if(am<0&&L.length>0&&L.every(function(d,j){var zz=z[j];if(!zz)return false;return (isBase(d)?d.pwr:d.power)===zz[i]}))am=i});   /* R6: zaznaczony tylko jeden (pierwszy pasujący) */
    zb.forEach(function(b,i){var vals=have.map(function(x){return x[i]}),u=vals.filter(function(x,j){return vals.indexOf(x)===j});txt(b._s,!have.length?'brak danych':(u.length===1?u[0]+'\u00a0%':Math.min.apply(null,u)+'–'+Math.max.apply(null,u)+'\u00a0%'));
     cl(b,'act',i===am);cl(b,'dis',dis||!have.length);optP(b)});
-   var miss=L.filter(function(d,j){return !z[j]});cl(zn,'hide',!miss.length);if(ctx.grp){var bz=qr.querySelector('.ql.now .badge');if(bz)bz._sc=miss.length?(L.length-miss.length)+' z '+L.length:''}txt(zn,miss.length?'Brak danych o przyciskach zasięgu: '+names(miss)+(miss.some(function(d){return !admOk(d)})?' (wymaga firmware 1.1.14)':' (czekam na odpowiedź)'):'');
+   var miss=L.filter(function(d,j){return !z[j]});cl(zn,'hide',!miss.length);if(ctx.grp){var bz=qr.querySelector('.ql.now .badge');if(bz)bz._sc=miss.length?(L.length-miss.length)+' z '+L.length:''}txt(zn,miss.length?'Brak danych o przyciskach mocy IR (zasięgu): '+names(miss)+(miss.some(function(d){return !admOk(d)})?' (wymaga firmware 1.1.14)':' (czekam na odpowiedź)'):'');
    var NB=L.filter(nb),B=L.filter(isBase),f=NB.length?'power':'pwr',LL=NB.length?NB:B;if(sld)updSlider(sld,f,LL,dis||L.some(function(d){return !pctOk(d)})&&L.every(function(d){return !pctOk(d)}));
    var old=L.filter(function(d){return !pctOk(d)}),nm=L.map(function(d){return d.name+' '+zpName(d)}),un=L.map(zpName).filter(function(x,i,a){return a.indexOf(x)===i});
    txt(qr._v,old.length?'stary firmware: '+names(old)+' – zaktualizuj':(L.length>1&&un.length>1?nm.join(' · '):''))});
   /* R4c: dla wszystkich – rzadsze ustawienia zwinięte (Gra krótsza) */
-  var box2=box;   /* R6: rzadsze ustawienia to i tak osobne wiersze „Nazwa ›” – bez dodatkowego rozwijacza */
+  var box2=box,more=null;   /* R6: rzadsze ustawienia to i tak osobne wiersze „Nazwa ›” – bez dodatkowego rozwijacza */
+  /* R9c: dla wszystkich (zakładka Gra) – na górze tylko Tryb gry, Moc IR i Odstęp przycisku (gdy są RĘCZNE); reszta za „Więcej ustawień ›” (budżet ≤ 7 celów) */
+  if(ctx.grp){more=el('details','pu nav more9');more.id='sMoreSet';var ms=el('summary');ms.dataset.t='Więcej ustawień';ms.appendChild(document.createTextNode('Więcej ustawień'));var mh=el('span','h');ms.appendChild(mh);more.appendChild(ms);more._h=mh;box2=el('div','in');more.appendChild(box2)}
   /* wysyłka */
   var qi=qBox(box2,'Wysyłka co'),ic=chipRow(qi,OPT.int,'',function(v,b){sc(function(){return [['int',v]]},'Wysyłka co '+v/1000+' s',b)},ctx);
   if(!ctx.grp)customVal(qi,300,60000,'Wysyłka (ms)',ctx,function(v,b){sc(function(){return [['int',v]]},'Wysyłka co '+v/1000+' s',b)});
@@ -1582,7 +1609,7 @@ function SetUI(box,ctx,kind){var S={c:[]};function add(u){S.c.push(u)}
   if(!ctx.grp)customVal(qc,0,200,'Ładunki',ctx,function(v,b){sc(function(){return [['chg',v]]},'Ładunki '+v,b)});
   add(function(dis){var L=T().filter(function(d){return nb(d)&&d.wm!==4});cl(qc,'hide',!L.length);updChipRow(cc,'chm',L,dis);var ch=common('chm',L);txt(qc._v,splitTxt('chm',L,function(v){return v||'∞'})||(L.length===1&&ch>0?'zostało '+V(L[0].chl)+'/'+ch:''))});
   /* R9b (Mati 05.12): odstęp przycisku w trybie RĘCZNY – CFG mcd=<s>, HB mcd (fw 1.1.17); widoczne, gdy apteczka / któraś z grupy jest RĘCZNA i ma pole mcd */
-  var qm2=qBox(box2,'Odstęp przycisku (RĘCZNY)');qm2.dataset.k='mcd';qm2.appendChild(el('div','note','Ile sekund musi minąć między respawnami z przycisku'));
+  var qm2=qBox(box,'Odstęp przycisku (RĘCZNY)');   /* R9c: zawsze na górze (przy RĘCZNYCH) */qm2.dataset.k='mcd';qm2.appendChild(el('div','note','Ile sekund musi minąć między respawnami z przycisku'));
   function mcdT(){return T().filter(function(d){return d.wm===1})}
   var mcc=chipRow(qm2,OPT.mcd,'',function(v,b){var L=mcdT();if(!L.length)return warn('Brak apteczek w trybie RĘCZNY');sc(function(d){return d.mcd!=null?[['mcd',v]]:null},v?'Odstęp przycisku '+v+' s':'Odstęp przycisku bez limitu',b,{T:L,skipTxt:'wymaga 1.1.17: '})},ctx);
   var mcn=el('div','note hide');qm2.appendChild(mcn);
@@ -1593,22 +1620,22 @@ function SetUI(box,ctx,kind){var S={c:[]};function add(u){S.c.push(u)}
   if(!ctx.grp)customVal(qd,1,100,'Obrażenia radiacji (HP)',ctx,function(v,b){sc(function(d){return d.wm===4?[['rad',v]]:null},'Radiacja '+v+' HP',b)});
   add(function(dis){var L=T().filter(function(d){return d.wm===4});cl(qd,'hide',!L.length);updChipRow(dc,'rad',L,dis);txt(qd._v,splitTxt('rad',L))});
   /* opcje bazy */
-  var bx=el('div');box2.appendChild(bx);
+  var bx=el('div');box2.appendChild(bx);if(more)box.appendChild(more);   /* R9c: „Więcej ustawień ›” pod Odstępem przycisku */
   function sdet(title){var d=el('details','sd pu'),s=el('summary',null,title),h=el('span','h');s.appendChild(h);d.appendChild(s);var i=el('div','in');d.appendChild(i);var c=el('div','ql now'),cs=el('span','cur');c.appendChild(cs);i.appendChild(c);d._cur=cs;bx.appendChild(d);d._h=h;d._i=i;return d}
   function BT(){return T().filter(isBase)}
   function bc(pf,l,b){sc(function(d){return isBase(d)?pf(d):null},l,b,{T:BT()})}
   var d1=sdet('Ochrona bazy'),tkc=chipRow(d1._i,OPT.tk,'',function(v,b){bc(function(){return v?[['tkill',1],['tkmode',v-1]]:[['tkill',0]]},'Ochrona: '+OPT.tk[v][1],b)},ctx);
   var qka=qBox(d1._i,'Kogo'),kac=chipRow(qka,OPT.tka,'',function(v,b){bc(function(){return [['tkall',v]]},'Ochrona: '+OPT.tka[v][1],b)},ctx);
   var qhu=qBox(d1._i,'Obrażenia'),huc=chipRow(qhu,OPT.thu,'',function(v,b){bc(function(){return [['thurt',v]]},'Obrażenia ochrony '+v+' HP',b)},ctx);
-  var qpk=qBox(d1._i,'Zasięg ochrony'),pks=slider(qpk,ctx,function(v,c){bc(function(){return [['pwk',v]]},'Zasięg ochrony '+v+' %',c)});
+  var qpk=qBox(d1._i,'Moc IR ochrony (zasięg)'),pks=slider(qpk,ctx,function(v,c){bc(function(){return [['pwk',v]]},'Moc IR ochrony (zasięg) '+v+' %',c)});
   var qki=qBox(d1._i,'Ochrona co'),kic=chipRow(qki,OPT.tki,'',function(v,b){bc(function(){return [['tkint',v]]},'Ochrona co '+v/1000+' s',b)},ctx);
   var d2=sdet('Leczenie przy respawnie'),thc=chipRow(d2._i,OPT.th,'',function(v,b){bc(function(){return v?[['theal',1],['thp',v]]:[['theal',0]]},v?'Leczenie +'+v+' HP':'Leczenie wył.',b)},ctx);
-  var qph=qBox(d2._i,'Zasięg leczenia'),phs=slider(qph,ctx,function(v,c){bc(function(){return [['pwh',v]]},'Zasięg leczenia '+v+' %',c)});
+  var qph=qBox(d2._i,'Moc IR leczenia (zasięg)'),phs=slider(qph,ctx,function(v,c){bc(function(){return [['pwh',v]]},'Moc IR leczenia (zasięg) '+v+' %',c)});
   var d3=sdet('Amunicja przy respawnie'),tac=chipRow(d3._i,OPT.ta,'',function(v,b){bc(function(){return [['tammo',v]]},v?'Amunicja przy respawnie wł.':'Amunicja przy respawnie wył.',b)},ctx);
-  var qpa=qBox(d3._i,'Zasięg amunicji'),pas=slider(qpa,ctx,function(v,c){bc(function(){return [['pwa',v]]},'Zasięg amunicji '+v+' %',c)});
+  var qpa=qBox(d3._i,'Moc IR amunicji (zasięg)'),pas=slider(qpa,ctx,function(v,c){bc(function(){return [['pwa',v]]},'Moc IR amunicji (zasięg) '+v+' %',c)});
   if(ctx.grp){var bh=el('div','note','Opcje baz poniżej zmieniają wszystkie bazy naraz.');bx.insertBefore(bh,bx.firstChild)}
   /* R8 (decyzja 5): Easter eggi – przełącznik (CFG egg, HB eg od fw 1.1.15; dostępność po obecności pola eg) */
-  var eg=el('button','swr egg');eg.setAttribute('role','switch');eg.setAttribute('aria-checked','false');eg.innerHTML='<span class="swt"><b>Easter eggi</b><small></small></span><span class="tr"><span class="kn"></span></span>';box.appendChild(eg);var egS=eg.querySelector('small');
+  var eg=el('button','swr egg');eg.setAttribute('role','switch');eg.setAttribute('aria-checked','false');eg.innerHTML='<span class="swt"><b>Easter eggi</b><small></small></span><span class="tr"><span class="kn"></span></span>';box2.appendChild(eg);   /* R9c: dla wszystkich – w „Więcej ustawień” */var egS=eg.querySelector('small');
   /* R9 (QA P3-10): bez latest.json (offline) nie każemy aktualizować – Serwis i tak nie wie, czy wersja jest dostępna */
   function egWhy(){return FWL===false||!FWL?'wymaga firmware 1.1.15':(FWL.v&&vcmp(FWL.v,'1.1.15')<0?'wymaga firmware 1.1.15 – jeszcze niedostępny w Serwisie':'wymaga firmware 1.1.15 – zaktualizuj w Serwisie')}
   hold(eg,ctx.hm,function(){var L=T().filter(online),LL=L.filter(function(d){return d.eg!=null});if(!LL.length)return;var v=LL.every(function(d){return d.eg===1})?0:1;
@@ -1621,6 +1648,7 @@ function SetUI(box,ctx,kind){var S={c:[]};function add(u){S.c.push(u)}
    eg.setAttribute('aria-label','Easter eggi'+(L.length===1?' '+L[0].name:' – dla wszystkich'));
    /* R9 (QA P3-10): podpis maks. 2 linie – „Różne · 4 z 6 (VA-05, VA-06: fw 1.1.15)” */
    txt(egS,no?egWhy():((mx?'Różne':(on?'Wł.':'Wył.'))+(od.length?' · dotyczy '+LL.length+' z '+L.length+' ('+shortN(od)+': fw 1.1.15)':(mx?' – wł.: '+shortN(LL.filter(function(d){return d.eg===1})):''))))});
+  if(more)add(function(){var L=T().filter(online),p=[],iv=common('int',L),nl=L.filter(function(d){return nb(d)&&d.wm!==4}),ch=common('chm',nl);if(L.length){p.push('wysyłka '+(iv!=null?String(iv/1000).replace('.',',')+' s':'różna'));if(nl.length)p.push('ładunki '+(ch==null?'różne':(ch||'∞')));if(L.some(isBase))p.push('bazy')}txt(more._h,p.join(' · '))});
   add(function(dis){var B=BT();cl(bx,'hide',!B.length);if(!B.length)return;function s(f,fn){if(B.every(function(d){return d[f]==null}))return 'brak danych';var c=common(f,B);return c===null?'różne':fn(c,B[0])}
    updChipRow(tkc,'tkx',B,dis);updChipRow(kac,'tka',B,dis);updChipRow(huc,'thu',B,dis);updSlider(pks,'pwk',B,dis);updChipRow(kic,'tki',B,dis);updChipRow(thc,'thx',B,dis);updSlider(phs,'pwh',B,dis);updChipRow(tac,'ta',B,dis);updSlider(pas,'pwa',B,dis);
    cl(qka,'hide',B.every(function(d){return d.tkx===0}));cl(qhu,'hide',!B.some(function(d){return d.tkx===2}));cl(qpk,'hide',B.every(function(d){return d.tkx===0}));cl(qki,'hide',B.every(function(d){return d.tkx===0}));
@@ -1686,9 +1714,9 @@ function fwUpd(){var b=$('bFw');cl($('bFwRe'),'hide',FWL!==false);if(!FWL){txt($
 tap($('bFwRe'),function(){FWL=null;fwCheck();sr()});
 
 /* ---------- arkusz apteczki (pełna wysokość, wstecz zamyka, powiązanie po mac) ---------- */
-var shKey=null,shName=null,shSeg='T',shScrollY=0;
+var shKey=null,shName=null,shSeg='T',shScrollY=0,shRet=0;   /* R9c: shRet – lista w segmencie Gra otwarta z wiersza w Teraz */
 function shDev(){if(!shKey)return null;var c=null;if(shKey.mac)Object.keys(devs).forEach(function(k){var d=devs[k];if(d.mac===shKey.mac&&(!c||d.t>c.t))c=d});return c||devs[shKey.name]||null}
-function openSheet(name,seg){var d=devs[name];manAllClose();if(shName!==name||$('sheet').classList.contains('hide'))pkCloseAll($('shBody'));var sf=document.querySelector('.shf');if($('toast').parentNode!==sf)sf.insertBefore($('toast'),sf.firstChild);shKey={mac:d&&d.mac||'',name:name};shName=name;seg=seg||'T';
+function openSheet(name,seg){var d=devs[name];manAllClose();if(shName!==name||$('sheet').classList.contains('hide'))pkCloseAll($('shBody'));var sf=document.querySelector('.shf');if($('toast').parentNode!==sf)sf.insertBefore($('toast'),sf.firstChild);shKey={mac:d&&d.mac||'',name:name};shName=name;seg=seg||'T';shRet=0;
  if($('sheet').classList.contains('hide')){shScrollY=scrollY;document.body.style.top=-shScrollY+'px';document.body.style.position='fixed';document.body.style.left='0';document.body.style.right='0';document.body.classList.add('sh');
   cl($('sheet'),'hide',false);cl($('shBg'),'hide',false);
   /* R7: arkusz aria-modal – tło wyłączone (inert), fokus na nazwie apteczki, po zamknięciu wraca */
@@ -1696,7 +1724,7 @@ function openSheet(name,seg){var d=devs[name];manAllClose();if(shName!==name||$(
  armG();sheetGuard=Date.now()+200;shSegSet(seg);$('shBody').scrollTop=0;resetSv();$('tPop').classList.add('hide');
  sheetUpd();puVals();fitSheet();hSync()}
 function closeSheet(fromPop){if($('sheet').classList.contains('hide'))return;document.body.appendChild($('toast'));cl($('sheet'),'hide',true);cl($('shBg'),'hide',true);document.body.classList.remove('sh');
- document.body.style.position='';document.body.style.top='';document.body.style.left='';document.body.style.right='';try{scrollTo(0,shScrollY)}catch(e){}shKey=null;
+ document.body.style.position='';document.body.style.top='';document.body.style.left='';document.body.style.right='';try{scrollTo(0,shScrollY)}catch(e){}shKey=null;shRet=0;
  tabSeq++;SHI.forEach(function(e){if(e)e.inert=false});try{if(shFocus&&shFocus.focus&&document.contains(shFocus))shFocus.focus({preventScroll:true})}catch(_){}shFocus=null;armG();hSync();sr()}
 var shFocus=null,SHI=['top','critBar','banner','manDock','nextHint','tPop','tRun','dock','tabs'].map($).concat([document.querySelector('main')]);
 /* ---------- R7: systemowy „wstecz” (Android, gest) – jeden wpis historii na każdą otwartą warstwę: Serwis, ekrany „›” zakładki, arkusz, ekrany „›” arkusza, okienko czasu.
@@ -1714,7 +1742,10 @@ window.addEventListener('popstate',function(){if(hPend){hPend=0;clearTimeout(hPe
 window.addEventListener('beforeunload',function(e){if(running()){e.preventDefault();e.returnValue=''}});
 function shSegSet(s){manAllClose();shSeg=s;[].forEach.call(document.querySelectorAll('.seg button'),function(b){b.setAttribute('aria-selected',b.dataset.s===s?'true':'false')});['T','G','S'].forEach(function(k){cl($('seg'+k),'hide',k!==s)});$('shBody').scrollTop=0;
  if(s==='S'){var d=shDev();if(d&&admOk(d)&&net())send('ADM;dst='+d.name+';a=info',1)}sheetUpd();puVals()}
-[].forEach.call(document.querySelectorAll('.seg button'),function(b){b.addEventListener('click',function(){shSegSet(b.dataset.s)})});
+[].forEach.call(document.querySelectorAll('.seg button'),function(b){b.addEventListener('click',function(){if(shRet){shRet=0;pkCloseAll($('segG'))}shSegSet(b.dataset.s)})});   /* R9c: ręczna zmiana segmentu kończy „powrót do Teraz” */
+/* R9c: wiersz w Teraz → od razu lista opcji (segment Gra, otwarta jednostka); 1 stuknięcie */
+function shQOpen(k){var q=$('setOne').querySelector('details.q[data-k='+k+']');if(!q||q.classList.contains('hide')||!shDev())return;pkCloseAll($('segG'));shSegSet('G');shRet=1;reveal(q.querySelector('.ql'));armG();shFootUpd();hSync()}
+tap($('shQm'),function(){shQOpen('wm')});tap($('shQp'),function(){shQOpen('zas')});
 tap($('shX'),function(){closeSheet()});tap($('shClose'),function(){closeSheet()});$('shBg').addEventListener('click',function(){closeSheet()});
 /* przeciągnięcie w dół tylko za nagłówek */
 (function(){var h=$('shH'),y0=null,dy=0;h.addEventListener('pointerdown',function(e){if(e.target.closest('button'))return;y0=e.clientY;dy=0;try{h.setPointerCapture(e.pointerId)}catch(_){}});
@@ -1789,7 +1820,7 @@ var zpTun=[];ZPN.forEach(function(n,i){var q=qBox($('svZp'),n),s=slider(q,ctxOne
 function resetSv(){['svName','svSs','svPs','svPin','svCap','svVm','svJit','svWr','svWg','svWb'].forEach(function(i){$(i)._for=null});$('svPinAsk').innerHTML='';txt($('svNameN'),'');cl($('svLog'),'hide',true)}
 function fill(id,v,key){var e=$(id);if(document.activeElement===e)return;if(e._for!==key){e._for=key;e.value=v==null?'':v}}
 /* kopiowanie ustawień jednej apteczki na wszystkie */
-var CPK=[['cpA','Tryb',[['wm','wm']]],['cpP','Zasięg',[['power','power']]],['cpB','Wysyłka co',[['int','int']]],['cpC','Ładunki, radiacja, odstęp przycisku',[['chg','chm'],['rad','rad'],['mcd','mcd']]],   /* R9b: mcd (fw 1.1.17) */
+var CPK=[['cpA','Tryb',[['wm','wm']]],['cpP','Moc IR (zasięg)',[['power','power']]],['cpB','Wysyłka co',[['int','int']]],['cpC','Ładunki, radiacja, odstęp przycisku',[['chg','chm'],['rad','rad'],['mcd','mcd']]],   /* R9b: mcd (fw 1.1.17) */
  ['cpD','Dźwięki, jasność, Easter eggi',[['beep','bp'],['jg','jg'],['bri','bri'],['egg','eg']]],   /* R9 (decyzja 9): Easter eggi (pole eg, fw 1.1.15) */['cpF','Blokada i wygaszanie',[['lock','lk'],['slp','slp']]],
  ['cpE','Opcje bazy (ochrona, leczenie, zasięgi)',[['tkill','tk'],['tkall','tka'],['tkmode','tkm'],['thurt','thu'],['theal','th'],['thp','thp'],['tammo','ta'],['pwr','pwr'],['pwk','pwk'],['pwh','pwh'],['pwa','pwa'],['tkint','tki']]]];
 CPK.forEach(function(k,i){var l=el('label','cb'),c=el('input');c.type='checkbox';c.id=k[0];c.checked=false;   /* R4c: nic domyślnie zaznaczone */l.appendChild(c);var s=el('span');s.appendChild(el('span',null,k[1]));var sm=el('small');sm.id=k[0]+'s';s.appendChild(sm);l.appendChild(s);$('cpBox').appendChild(l);c.addEventListener('change',sr)});
@@ -1827,6 +1858,9 @@ function sheetUpd(){var d=shDev(),s=$('sheet');if(!d||s.classList.contains('hide
  txt($('shZzL'),'Czuwanie '+d.name);txt($('shZzS'),zp!=null?(zz?'Śpi – czekam na potwierdzenie…':'Czuwa – czekam na potwierdzenie…'):(zz?'Śpi · stuknij, żeby obudzić':'Czuwa · '+(inRound(d)?'przytrzymaj, żeby uśpić':'stuknij, żeby uśpić')));
  sz.setAttribute('aria-label','Czuwanie '+d.name+': '+(zz?'śpi':'czuwa')+(zp!=null?' (w toku)':''));
  txt($('shFunV'),d.fun>0?(FUN[d.fun]||'efekt '+d.fun):'');cl($('shGone'),'hide',o);
+ /* R9c: bieżący tryb i moc IR w wierszach Teraz */
+ var qmv=isBase(d)&&d.tm!=null?WS[5]+' · '+teamTxt(d.tm):(WS[d.wm]||'—'),qpv=pwrTxt(d);txt($('shQmV'),qmv);txt($('shQpV'),qpv);
+ $('shQm').setAttribute('aria-label','Tryb gry '+d.name+': '+qmv+' – zmień');$('shQp').setAttribute('aria-label','Moc IR (zasięg) '+d.name+': '+qpv.replace(/\u00a0/g,' ')+' – zmień');
  if(shSeg==='T')funOneU();if(shSeg==='G'){setOneUI.upd()}
  if(shSeg==='S'){var ok=admOk(d);txt($('svNote'),!o?d.name+' bez sygnału – zmiany nie dojdą.':(!ok?d.name+' ma firmware '+V(d.fw||null)+'. Nazwa, Wi-Fi, PIN, statystyki i restart wymagają 1.1.14 – zaktualizuj w Serwisie (klucz u góry).':''));   /* R8: PIN domyślny tylko w wierszu PIN (bez dubla) */
   fill('svName',d.name,d.name);var W=wifis[d.name],wb=$('svWifi'),wk=(W||[]).join('|')+'#'+d.name+'#'+(I?I.ssid:'');
@@ -1872,6 +1906,7 @@ function render(){rq=0;var A=all(),on=A.filter(online),off=A.filter(function(d){
  else if(bs==='arena'){txt($('bannerT'),'Arena bez internetu. Apteczki grają dalej.');txt($('bannerS'),'Sterowanie awaryjne: Wi-Fi areny → panel apteczki (Serwis → Sterowanie bez internetu).')}
  else if(bs==='nowa'){txt($('bannerT'),'Nowa wersja panelu – stuknij tutaj, żeby odświeżyć');txt($('bannerS'),'')}
  document.querySelectorAll('.aAll').forEach(function(e){txt(e,badgeTxt())});
+ (function(){var o=onl().length,a=all().length;txt($('allHdT'),'Dla wszystkich apteczek'+(a>o?' online ('+o+' z '+a+')':' ('+o+')'))})();   /* R9c: nagłówek ustawień na górze zakładki Gra – zakres z liczbą */
  /* dok */
  var now=Date.now();if(startPend&&(realRun||now-startPend>7000))startPend=0;if(endPend&&(!realRun||now-endPend>7000))endPend=0;
  /* R4c: dok przechodzi w „runda” od razu po wysłaniu START; „startuję” tylko na przycisku KONIEC */
@@ -1990,7 +2025,7 @@ var manLk=M();function manTap(b){var d=devs[b._n];if(!d)return;var now=Date.now(
 (function(){var mm=el('button','btn manMore');mm.id='manMore';manMoreB=mm;tap(mm,manAllOpen);tap($('manAllX'),function(){manAllClose();armG()})})();
 function fixDup(t,b){var L=onl().filter(function(d){return isBase(d)&&d.tm===t}),used=onl().filter(isBase).map(function(d){return d.tm});if(L.length<2)return;
  var x=L[L.length-1],pref=[t^1,0,1,2,3].filter(function(v){return v!==t&&used.indexOf(v)<0}),nt=pref.length?pref[0]:(t^1);sendCfg([x],function(){return [['team',nt]]},'Drużyna '+TN[nt],b)}
-function preUpd(){var pa=preActive();txt($('preSt'),pa?(pa.ok?'Aktywny: '+pa.p.n:pa.p.n+' · zmieniony'):(PRE.list.length?'Żaden scenariusz nie pasuje do obecnych ustawień':''));
+function preUpd(){var pa=preActive(),pn=PRE.list.length;txt($('sPreH'),pa?(pa.ok?pa.p.n:pa.p.n+' · zmieniony'):(pn?(pn===1?'1 zapisany':(pn%10>=2&&pn%10<=4&&(pn%100<10||pn%100>=20)?pn+' zapisane':pn+' zapisanych')):'brak zapisanych'));   /* R9c: wiersz „Scenariusze ›” z aktywnym / liczbą */txt($('preSt'),pa?(pa.ok?'Aktywny: '+pa.p.n:pa.p.n+' · zmieniony'):(PRE.list.length?'Żaden scenariusz nie pasuje do obecnych ustawień':''));
  preTiles.forEach(function(b){var on=pa&&pa.p===b._p;cl(b._c,'on',on);txt(b._s,(on&&!pa.ok?'zmieniony · ':'')+preDesc(b._p))   /* R8: „aktywny” tylko w linii „Aktywny: …” (bez dubla) */})}
 function gTable(A){cl($('gEmpty'),'hide',A.length>0);A.forEach(function(d){var r=gRows[d.name];
   if(!r){r=el('details','gr pu');var sm=el('summary','grs');sm.innerHTML='<span class="pl"></span><span class="m"><b></b><small></small></span>';r.appendChild(sm);r._sm=sm;var l1=el('div','l1'),nbt=el('button','btn nb');var nh=el('span');nh.style.cssText='display:flex;align-items:center;gap:6px;max-width:100%';var pl0=el('span','pl');nh.appendChild(pl0);nh.appendChild(el('b'));nbt.appendChild(nh);nbt.appendChild(el('small'));r._pl=pl0;var n=d.name;tap(nbt,function(){openSheet(n,'G')});
@@ -2001,8 +2036,8 @@ function gTable(A){cl($('gEmpty'),'hide',A.length>0);A.forEach(function(d){var r
    l1.appendChild(nbt);l1.appendChild(s);r.appendChild(l1);var pl=el('div','pills');r._pills=pl;TN.forEach(function(tn,i){var b=teamOpt(i);b.setAttribute('aria-label',n+': '+TL[i]+' · '+tn);
     hold(b,function(){return running()?600:0},function(){var dd=devs[n];if(dd)sendCfg([dd],function(){return [['team',i]]},'Drużyna '+tn,b)},'Runda trwa – przytrzymaj, żeby zmienić drużynę');pl.appendChild(b)});r.appendChild(pl);r._nb=nbt;r._s=s;gRows[d.name]=r}
   var o=online(d),I=infos[d.name],cur=isBase(d)?d.pwr:d.power,zn='';if(I&&I.zp){var j=I.zp.indexOf(cur);if(j>=0)zn=ZPN[j]+' '}
-  plSet(r._pl,d);plSet(r._sm.children[0],d);txt(r._nb.children[0].children[1],'Arkusz '+d.name);txt(r._nb.children[1],!o?sigTxt(d):'zasięg '+zn+V(cur,' %'));   /* R7: „%” zawsze ze słowem */
-  txt(r._sm.querySelector('b'),d.name);var smk=!o?'o'+sigTxt(d):(isBase(d)?'b'+d.tm:'m'+d.wm)+'|'+zn+V(cur,' %'),sme=r._sm.querySelector('small');if(sme._k!==smk){sme._k=smk;sme.textContent='';if(!o)sme.textContent=sigTxt(d);else{if(isBase(d)){sme.appendChild(document.createTextNode('Baza '));if(d.tm!=null)sme.appendChild(tpill(d.tm,1))}else sme.appendChild(document.createTextNode(WSS[d.wm]||'—'));sme.appendChild(document.createTextNode(' · zasięg '+zn+V(cur,' %')))}}   /* R8: „Baza Y” z kolorową literą */
+  plSet(r._pl,d);plSet(r._sm.children[0],d);txt(r._nb.children[0].children[1],'Arkusz '+d.name);txt(r._nb.children[1],!o?sigTxt(d):'moc IR '+zn+V(cur,' %'));   /* R9c: „zasięg” → „moc IR” */   /* R7: „%” zawsze ze słowem */
+  txt(r._sm.querySelector('b'),d.name);var smk=!o?'o'+sigTxt(d):(isBase(d)?'b'+d.tm:'m'+d.wm)+'|'+zn+V(cur,' %'),sme=r._sm.querySelector('small');if(sme._k!==smk){sme._k=smk;sme.textContent='';if(!o)sme.textContent=sigTxt(d);else{if(isBase(d)){sme.appendChild(document.createTextNode('Baza '));if(d.tm!=null)sme.appendChild(tpill(d.tm,1))}else sme.appendChild(document.createTextNode(WSS[d.wm]||'—'));sme.appendChild(document.createTextNode(' · moc IR '+zn+V(cur,' %')))}}   /* R8: „Baza Y” z kolorową literą */
   if(document.activeElement!==r._s&&r._s.value!==String(d.wm))r._s.value=d.wm==null?'':String(d.wm);r._s.disabled=!o||!net();
   [].forEach.call(r._s.options,function(op,i){op.disabled=i===5&&!baseOk(d)});
   cl(r._pills,'hide',!isBase(d));[].forEach.call(r._pills.children,function(b,i){cl(b,'act',d.tm===i);cl(b,'dis',!o||!net());optP(b)})});
